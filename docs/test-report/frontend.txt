@@ -1,0 +1,86 @@
+
+ RUN  v5.1.2 /home/user/incubyte/frontend
+      Coverage enabled with v8
+
+ ✓ src/components/BookingRow.test.tsx > BookingRow > shows tickets, total and a Confirmed status 37ms
+ ✓ src/components/BookingModal.test.tsx > BookingModal > starts at 1 ticket and shows the total 60ms
+ ✓ src/components/EventRow.test.tsx > EventRow > shows the event name, venue, category code and price 35ms
+ ✓ src/components/BookingRow.test.tsx > BookingRow > offers Cancel on a confirmed booking for an upcoming event 77ms
+ ✓ src/components/BookingRow.test.tsx > BookingRow > does not offer Cancel on a cancelled booking 7ms
+ ✓ src/components/BookingRow.test.tsx > BookingRow > does not offer Cancel once the event has started 4ms
+ ✓ src/components/BookingModal.test.tsx > BookingModal > updates the total as the quantity changes 53ms
+ ✓ src/components/BookingModal.test.tsx > BookingModal > cannot go below 1 or above the seats available 19ms
+ ✓ src/components/BookingModal.test.tsx > BookingModal > books the chosen number of tickets 32ms
+ ✓ src/components/BookingModal.test.tsx > BookingModal > shows the server error if booking fails 24ms
+ ✓ src/components/EventRow.test.tsx > EventRow > opens booking when Book is pressed 90ms
+ ✓ src/components/EventRow.test.tsx > EventRow > disables Book and says why when the event is sold out 10ms
+ ✓ src/components/EventRow.test.tsx > EventRow > disables Book once the event has started 7ms
+ ✓ src/components/EventRow.test.tsx > EventRow > warns when only a few seats are left 5ms
+ ✓ src/utils/eventStatus.test.ts > bookability > can be booked when there are seats and it has not started 3ms
+ ✓ src/utils/eventStatus.test.ts > bookability > cannot be booked when sold out 1ms
+ ✓ src/utils/eventStatus.test.ts > bookability > cannot be booked once it has started, even with seats left 0ms
+ ✓ src/utils/eventStatus.test.ts > bookability > reports "Started" before "Sold out" when both apply 0ms
+ ✓ src/utils/eventStatus.test.ts > seatsLabel > shows the plain count when plenty are left 0ms
+ ✓ src/utils/eventStatus.test.ts > seatsLabel > flags low availability 0ms
+ ✓ src/utils/eventStatus.test.ts > seatsLabel > shows sold out 0ms
+ ✓ src/utils/eventStatus.test.ts > canCancel > allows cancelling a confirmed booking for an event that has not started 0ms
+ ✓ src/utils/eventStatus.test.ts > canCancel > does not allow cancelling a cancelled booking 0ms
+ ✓ src/utils/eventStatus.test.ts > canCancel > does not allow cancelling once the event has started 0ms
+ ✓ src/components/ProtectedRoute.test.tsx > ProtectedRoute > sends visitors who are not logged in to the login page 36ms
+ ✓ src/components/ProtectedRoute.test.tsx > ProtectedRoute > shows the page to a logged-in user 3ms
+ ✓ src/components/ProtectedRoute.test.tsx > ProtectedRoute > keeps regular users out of admin pages 3ms
+ ✓ src/components/ProtectedRoute.test.tsx > ProtectedRoute > lets admins into admin pages 2ms
+ ✓ src/utils/format.test.ts > formatPrice > formats paise as Indian rupees without decimals for whole amounts 2ms
+ ✓ src/utils/format.test.ts > formatPrice > keeps paise when there are any 0ms
+ ✓ src/utils/format.test.ts > formatPrice > shows free events as Free 0ms
+ ✓ src/utils/format.test.ts > rupee and paise conversion > converts rupees typed in a form to paise 0ms
+ ✓ src/utils/format.test.ts > rupee and paise conversion > returns NaN for input that is not a number 0ms
+ ✓ src/utils/format.test.ts > rupee and paise conversion > converts paise back to a rupee string for editing 0ms
+ ✓ src/utils/format.test.ts > categoryCode > gives each category a three-letter board code 0ms
+
+ Test Files  6 passed (6)
+      Tests  35 passed (35)
+   Start at  21:07:26
+   Duration  1.99s (environment 59%, setup 18%, tests 12%, worker 5%, import 4%, transform 1%)
+
+Environment  jsdom was created 6 times · 2.68s total, 59% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   23.88 |    20.46 |   23.12 |   24.13 |                   
+ src               |       0 |      100 |       0 |       0 |                   
+  App.tsx          |       0 |      100 |       0 |       0 | 12-23             
+ src/api           |    15.9 |     6.89 |      10 |    17.5 |                   
+  client.ts        |    15.9 |     6.89 |      10 |    17.5 | ...28,38-75,80-93 
+ src/components    |   39.51 |    27.61 |    37.2 |   41.66 |                   
+  BoardStates.tsx  |       0 |      100 |       0 |       0 | 5-30              
+  BookingModal.tsx |   88.88 |    91.66 |   71.42 |   93.33 | 48                
+  BookingRow.tsx   |     100 |       90 |     100 |     100 | 32                
+  ...FormModal.tsx |       0 |        0 |       0 |       0 | 17-90             
+  FilterBar.tsx    |       0 |        0 |       0 |       0 | 9-65              
+  Flap.tsx         |     100 |    66.66 |     100 |     100 | 23-30             
+  Layout.tsx       |       0 |        0 |       0 |       0 | 6-13              
+  Modal.tsx        |   92.85 |       40 |      80 |     100 | 21-32             
+ src/context       |      32 |    38.46 |      25 |    37.5 |                   
+  AuthContext.tsx  |   61.53 |    83.33 |   55.55 |    62.5 | ...32,36-38,48-49 
+  ToastContext.tsx |       0 |        0 |       0 |       0 | 16-67             
+ src/hooks         |       0 |        0 |       0 |       0 |                   
+  useNow.ts        |       0 |        0 |       0 |       0 | 5-10              
+  useTheme.ts      |       0 |        0 |       0 |       0 | 7-24              
+ src/pages         |       0 |        0 |       0 |       0 |                   
+  AdminPage.tsx    |       0 |        0 |       0 |       0 | 20-199            
+  AuthPages.tsx    |       0 |        0 |       0 |       0 | 8-138             
+  EventsPage.tsx   |       0 |        0 |       0 |       0 | 11-73             
+  ...kingsPage.tsx |       0 |        0 |       0 |       0 | 13-85             
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 23.88% ( 102/427 )
+Branches     : 20.46% ( 62/303 )
+Functions    : 23.12% ( 34/147 )
+Lines        : 24.13% ( 91/377 )
+================================================================================

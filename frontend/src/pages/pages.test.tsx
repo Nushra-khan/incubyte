@@ -1,0 +1,249 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { api, ApiError } from '../api/client';
+import { makeBooking, makeEvent } from '../test/fixtures';
+import { admin, renderPage, riya } from '../test/renderWithProviders';
+import { AdminPage } from './AdminPage';
+import { LoginPage, RegisterPage } from './AuthPages';
+import { EventsPage } from './EventsPage';
+import { MyBookingsPage } from './MyBookingsPage';
+
+vi.mock('../api/client', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../api/client')>();
+  return {
+    ...actual,
+    api: Object.fromEntries(Object.keys(actual.api).map((key) => [key, vi.fn()])) as unknown as typeof actual.api,
+  };
+});
+
+const mocked = vi.mocked(api);
+// Events far in the future so they are always bookable whatever today's date is.
+const upcoming = (overrides = {}) => makeEvent({ startsAt: '2099-02-14T14:00:00.000Z', ...overrides });
+
+beforeEach(() => vi.clearAllMocks());
+
+describe('LoginPage', () => {
+  it('logs in and stores the session', async () => {
+    mocked.login.mockResolvedValue({ user: riya, token: 'jwt' });
+    renderPage(<LoginPage />, { path: '/login' });
+
+    await userEvent.type(screen.getByLabelText('Email'), 'riya@example.com');
+    await userEvent.type(screen.getByLabelText('Password'), 'secret-pass');
+    await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
+
+    await waitFor(() => expect(localStorage.getItem('token')).toBe('jwt'));
+    expect(mocked.login).toHaveBeenCalledWith({ email: 'riya@example.com', password: 'secret-pass' });
+  });
+
+  it('shows the error from the server', async () => {
+    mocked.login.mockRejectedValue(new ApiError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.'));
+    renderPage(<LoginPage />, { path: '/login' });
+
+    await userEvent.type(screen.getByLabelText('Email'), 'riya@example.com');
+    await userEvent.type(screen.getByLabelText('Password'), 'wrong');
+    await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Email or password is incorrect.');
+  });
+});
+
+describe('RegisterPage', () => {
+  it('checks the password length before calling the server', async () => {
+    renderPage(<RegisterPage />, { path: '/register' });
+    await userEvent.type(screen.getByLabelText('Name'), 'Riya');
+    await userEvent.type(screen.getByLabelText('Email'), 'riya@example.com');
+    await userEvent.type(screen.getByLabelText('Password'), 'short');
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+
+    expect(screen.getByText('Password must be at least 8 characters.')).toBeInTheDocument();
+    expect(mocked.register).not.toHaveBeenCalled();
+  });
+
+  it('shows field errors from the server next to the field', async () => {
+    mocked.register.mockRejectedValue(
+      new ApiError(400, 'VALIDATION_ERROR', 'Some fields are invalid.', [
+        { field: 'email', message: 'Enter a valid email address.' },
+      ]),
+    );
+    renderPage(<RegisterPage />, { path: '/register' });
+    await userEvent.type(screen.getByLabelText('Name'), 'Riya');
+    await userEvent.type(screen.getByLabelText('Email'), 'riya@bad');
+    await userEvent.type(screen.getByLabelText('Password'), 'long-enough-1');
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+
+    expect(await screen.findByText('Enter a valid email address.')).toBeInTheDocument();
+  });
+
+  it('creates the account', async () => {
+    mocked.register.mockResolvedValue({ user: riya, token: 'jwt' });
+    renderPage(<RegisterPage />, { path: '/register' });
+    await userEvent.type(screen.getByLabelText('Name'), 'Riya');
+    await userEvent.type(screen.getByLabelText('Email'), 'riya@example.com');
+    await userEvent.type(screen.getByLabelText('Password'), 'long-enough-1');
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+
+    await waitFor(() => expect(localStorage.getItem('token')).toBe('jwt'));
+  });
+});
+
+describe('EventsPage', () => {
+  it('shows the upcoming events on the board', async () => {
+    mocked.listEvents.mockResolvedValue([upcoming(), upcoming({ id: 'evt-2', name: 'DevCon India', category: 'CONFERENCE' })]);
+    renderPage(<EventsPage />, { user: riya });
+
+    expect(await screen.findByText('Rock Night Live')).toBeInTheDocument();
+    expect(screen.getByText('DevCon India')).toBeInTheDocument();
+  });
+
+  it('books tickets and refreshes the board', async () => {
+    mocked.listEvents.mockResolvedValueOnce([upcoming()]).mockResolvedValueOnce([upcoming({ seatsAvailable: 118 })]);
+    mocked.book.mockResolvedValue({} as never);
+    renderPage(<EventsPage />, { user: riya });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Book Rock Night Live' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add a ticket' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Book 2 tickets' }));
+
+    expect(mocked.book).toHaveBeenCalledWith('evt-1', 2);
+    expect(await screen.findByRole('status')).toHaveTextContent('Booked 2 tickets for Rock Night Live');
+    expect(await screen.findByText('118')).toBeInTheDocument();
+  });
+
+  it('searches with the filters', async () => {
+    mocked.listEvents.mockResolvedValue([upcoming()]);
+    mocked.searchEvents.mockResolvedValue([]);
+    renderPage(<EventsPage />, { user: riya });
+    await screen.findByText('Rock Night Live');
+
+    await userEvent.type(screen.getByLabelText('Venue'), 'Pune');
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    expect(await screen.findByText(/No events match these filters/)).toBeInTheDocument();
+    expect(mocked.searchEvents).toHaveBeenCalledWith(expect.objectContaining({ venue: 'Pune' }));
+  });
+
+  it('offers a retry when the board cannot load', async () => {
+    mocked.listEvents.mockRejectedValueOnce(new Error('Cannot reach the server.')).mockResolvedValueOnce([upcoming()]);
+    renderPage(<EventsPage />, { user: riya });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('Rock Night Live')).toBeInTheDocument();
+  });
+});
+
+describe('MyBookingsPage', () => {
+  const booking = makeBooking({ event: { ...makeBooking().event, startsAt: '2099-02-14T14:00:00.000Z' } });
+
+  it('shows an empty state with a link to the board', async () => {
+    mocked.myBookings.mockResolvedValue([]);
+    renderPage(<MyBookingsPage />, { user: riya });
+    expect(await screen.findByRole('link', { name: 'Browse upcoming events' })).toBeInTheDocument();
+  });
+
+  it('asks for confirmation, then cancels the booking', async () => {
+    mocked.myBookings
+      .mockResolvedValueOnce([booking])
+      .mockResolvedValueOnce([{ ...booking, status: 'CANCELLED' }]);
+    mocked.cancelBooking.mockResolvedValue({} as never);
+    renderPage(<MyBookingsPage />, { user: riya });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel booking' }));
+    const dialog = screen.getByRole('dialog', { name: 'Cancel this booking?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel booking' }));
+
+    expect(mocked.cancelBooking).toHaveBeenCalledWith('bkg-1');
+    expect(await screen.findByText('Cancelled')).toBeInTheDocument();
+  });
+
+  it('shows the server error if cancelling fails', async () => {
+    mocked.myBookings.mockResolvedValue([booking]);
+    mocked.cancelBooking.mockRejectedValue(new ApiError(409, 'EVENT_ALREADY_STARTED', 'This event has already started.'));
+    renderPage(<MyBookingsPage />, { user: riya });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel booking' }));
+    const dialog = screen.getByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel booking' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('This event has already started.');
+  });
+});
+
+describe('AdminPage', () => {
+  beforeEach(() => mocked.listEvents.mockResolvedValue([upcoming()]));
+
+  it('adds an event with the price converted to paise', async () => {
+    mocked.createEvent.mockResolvedValue(upcoming());
+    renderPage(<AdminPage />, { user: admin });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add event' }));
+    const dialog = screen.getByRole('dialog', { name: 'New event' });
+    await userEvent.type(within(dialog).getByLabelText('Event code'), 'thr-macbeth');
+    await userEvent.type(within(dialog).getByLabelText('Name'), 'Macbeth');
+    await userEvent.type(within(dialog).getByLabelText('Venue'), 'Prithvi Theatre');
+    await userEvent.selectOptions(within(dialog).getByLabelText('Category'), 'THEATRE');
+    await userEvent.type(within(dialog).getByLabelText('Date and time'), '2099-03-01T19:30');
+    await userEvent.type(within(dialog).getByLabelText('Ticket price (₹)'), '650');
+    await userEvent.type(within(dialog).getByLabelText('Seats available'), '90');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add event' }));
+
+    await waitFor(() =>
+      expect(mocked.createEvent).toHaveBeenCalledWith(
+        expect.objectContaining({ code: 'thr-macbeth', category: 'THEATRE', ticketPrice: 65000, seatsAvailable: 90 }),
+      ),
+    );
+  });
+
+  it('shows a duplicate code error on the code field', async () => {
+    mocked.updateEvent.mockRejectedValue(
+      new ApiError(409, 'EVENT_CODE_TAKEN', 'Another event already uses the code CNC-JAZZ.'),
+    );
+    renderPage(<AdminPage />, { user: admin });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    const dialog = screen.getByRole('dialog', { name: 'Edit event' });
+    expect(within(dialog).getByLabelText('Seats available')).toBeDisabled();
+    await userEvent.clear(within(dialog).getByLabelText('Event code'));
+    await userEvent.type(within(dialog).getByLabelText('Event code'), 'CNC-JAZZ');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }));
+
+    expect(await within(dialog).findByText('Another event already uses the code CNC-JAZZ.')).toBeInTheDocument();
+    expect(mocked.updateEvent.mock.calls[0][1]).not.toHaveProperty('seatsAvailable');
+  });
+
+  it('adds seats', async () => {
+    mocked.addSeats.mockResolvedValue(upcoming({ seatsAvailable: 170 }));
+    renderPage(<AdminPage />, { user: admin });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add seats' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add seats' });
+    await userEvent.type(within(dialog).getByLabelText('Seats to add'), '50');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add seats' }));
+
+    expect(mocked.addSeats).toHaveBeenCalledWith('evt-1', 50);
+  });
+
+  it('refuses a non-whole number of seats', async () => {
+    renderPage(<AdminPage />, { user: admin });
+    await userEvent.click(await screen.findByRole('button', { name: 'Add seats' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add seats' });
+    await userEvent.type(within(dialog).getByLabelText('Seats to add'), '2.5');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add seats' }));
+
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('whole number');
+    expect(mocked.addSeats).not.toHaveBeenCalled();
+  });
+
+  it('explains why an event with bookings cannot be deleted', async () => {
+    mocked.deleteEvent.mockRejectedValue(
+      new ApiError(409, 'EVENT_HAS_BOOKINGS', 'This event has bookings, so it cannot be deleted.'),
+    );
+    renderPage(<AdminPage />, { user: admin });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+    const dialog = screen.getByRole('dialog', { name: 'Delete this event?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete event' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('cannot be deleted');
+  });
+});

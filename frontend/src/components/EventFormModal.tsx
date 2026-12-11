@@ -77,15 +77,15 @@ export function EventFormModal({ event, onSave, onClose }: EventFormModalProps) 
   return (
     <Modal title={editing ? 'Edit event' : 'New event'} tone="platform" onClose={onClose}>
       <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2" noValidate>
-        <label className="sm:col-span-1">
-          <span className="label">Event code</span>
-          <input className="field font-board uppercase" value={form.code} onChange={set('code')} placeholder="CNC-ROCK" required />
+        <div className="sm:col-span-1">
+          <label htmlFor="ev-event-code" className="label">Event code</label>
+          <input id="ev-event-code" className="field font-board uppercase" value={form.code} onChange={set('code')} placeholder="CNC-ROCK" required />
           {form.code && <FlapWord text={form.code.toUpperCase().slice(0, 12)} size="sm" label="" className="mt-2" />}
           {error('code')}
-        </label>
-        <label>
-          <span className="label">Category</span>
-          <select className="field" value={form.category} onChange={set('category')}>
+        </div>
+        <div>
+          <label htmlFor="ev-category" className="label">Category</label>
+          <select id="ev-category" className="field" value={form.category} onChange={set('category')}>
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>
                 {categoryName(c)}
@@ -93,30 +93,30 @@ export function EventFormModal({ event, onSave, onClose }: EventFormModalProps) 
             ))}
           </select>
           {error('category')}
-        </label>
-        <label className="sm:col-span-2">
-          <span className="label">Name</span>
-          <input className="field" value={form.name} onChange={set('name')} required />
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="ev-name" className="label">Name</label>
+          <input id="ev-name" className="field" value={form.name} onChange={set('name')} required />
           {error('name')}
-        </label>
-        <label className="sm:col-span-2">
-          <span className="label">Venue</span>
-          <input className="field" value={form.venue} onChange={set('venue')} required />
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="ev-venue" className="label">Venue</label>
+          <input id="ev-venue" className="field" value={form.venue} onChange={set('venue')} required />
           {error('venue')}
-        </label>
-        <label>
-          <span className="label">Date and time</span>
-          <input type="datetime-local" className="field" value={form.startsAt} onChange={set('startsAt')} required />
+        </div>
+        <div>
+          <label htmlFor="ev-date-and-time" className="label">Date and time</label>
+          <input id="ev-date-and-time" type="datetime-local" className="field" value={form.startsAt} onChange={set('startsAt')} required />
           {error('startsAt')}
-        </label>
-        <label>
-          <span className="label">Ticket price (₹)</span>
-          <input inputMode="decimal" className="field" value={form.price} onChange={set('price')} placeholder="1200" required />
+        </div>
+        <div>
+          <label htmlFor="ev-ticket-price" className="label">Ticket price (₹)</label>
+          <input id="ev-ticket-price" inputMode="decimal" className="field" value={form.price} onChange={set('price')} placeholder="1200" required />
           {error('ticketPrice')}
-        </label>
-        <label>
-          <span className="label">Seats available</span>
-          <input
+        </div>
+        <div>
+          <label htmlFor="ev-seats-available" className="label">Seats available</label>
+          <input id="ev-seats-available"
             inputMode="numeric"
             className="field"
             value={form.seats}
@@ -126,7 +126,7 @@ export function EventFormModal({ event, onSave, onClose }: EventFormModalProps) 
           />
           {editing && <p className="mt-1 text-sm text-muted">Use Add seats to change this.</p>}
           {error('seatsAvailable')}
-        </label>
+        </div>
         {errors.form && (
           <p role="alert" className="text-stop-text sm:col-span-2">
             {errors.form}
