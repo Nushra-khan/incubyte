@@ -116,6 +116,19 @@ export class EventRepository {
     return (result.rowCount ?? 0) > 0;
   }
 
+  /** Loads an event and locks its row until the transaction ends, so seat checks cannot race. */
+  async findByIdForUpdate(id: string, db: Queryable): Promise<Event | null> {
+    const { rows } = await db.query<EventRow>('SELECT * FROM events WHERE id = $1 FOR UPDATE', [id]);
+    return rows[0] ? toEvent(rows[0]) : null;
+  }
+
+  async removeSeats(id: string, seats: number, db: Queryable): Promise<void> {
+    await db.query(
+      'UPDATE events SET seats_available = seats_available - $2, updated_at = now() WHERE id = $1',
+      [id, seats],
+    );
+  }
+
   /** Atomically increases seats. */
   async addSeats(id: string, seats: number, db: Queryable = this.db): Promise<Event | null> {
     const { rows } = await db.query<EventRow>(
