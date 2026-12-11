@@ -32,10 +32,10 @@
    {
     "name": "flap",
     "value": {
-     "dark": "#2F333A",
+     "dark": "#16181C",
      "light": "#2F333A"
     },
-    "usage": "A single split-flap tile. Always charcoal in both themes, because it's a physical object on the board."
+    "usage": "A single split-flap tile. Near-black at night so it stands out on the panel, charcoal by day."
    },
    {
     "name": "flap-text",
@@ -48,7 +48,7 @@
    {
     "name": "flap-seam",
     "value": {
-     "dark": "#22252A",
+     "dark": "#2F333A",
      "light": "#22252A"
     },
     "usage": "The 1px horizontal split line across the middle of each flap."

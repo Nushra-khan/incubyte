@@ -23,7 +23,7 @@ The board is the one bold element. Everything around it (forms, My Bookings, adm
 | Theme | Ground | Notes |
 |---|---|---|
 | **Night board** (dark, default) | `board` #22252A charcoal, `panel` #2F333A | The identity: a lit board in a dark hall. |
-| **Day board** (light) | `board` #F2F2EE chalk, `panel` white | The flaps stay charcoal, because they're a physical object. Text and status colours darken to keep contrast. |
+| **Day board** (light) | `board` #F2F2EE chalk, `panel` white | The flaps stay dark, because they're a physical object. Text and status colours darken to keep contrast. |
 
 Follow `prefers-color-scheme`, with a toggle in the navbar. Components only use tokens, so they never branch on theme.
 
@@ -33,7 +33,7 @@ Follow `prefers-color-scheme`, with a toggle in the navbar. Components only use 
 |---|---|---|
 | `board` | #22252A / #F2F2EE | Page ground |
 | `panel` | #2F333A / #FFFFFF | Selected event, forms, modals, toasts |
-| `flap` + `flap-text` | #2F333A + #F2F2EE | Flap tiles, the same in both themes |
+| `flap` + `flap-text` | #16181C / #2F333A + #F2F2EE | Flap tiles: near-black at night so they stand out on the panel, charcoal by day |
 | `signal` | #F7C600 | The only action colour: Book, selected filter, focus ring |
 | `go` | #3DD68C | Confirmed, success |
 | `hot` | #FF6B4A / #A82F0C | Few seats left, starting soon (text only) |

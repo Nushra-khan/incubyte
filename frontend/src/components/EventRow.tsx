@@ -26,7 +26,7 @@ export function EventRow({ event, now, onBook }: EventRowProps) {
       <span className="hidden font-board text-[15px] md:block">{date.time}</span>
 
       <div className="min-w-0">
-        <p className="truncate font-board text-[15px] font-semibold [font-stretch:85%]">{event.name}</p>
+        <p className="font-board text-[15px] font-semibold [font-stretch:85%] md:truncate">{event.name}</p>
         <p className="truncate text-sm text-muted">{event.venue}</p>
         <p className="mt-1 font-board text-xs text-muted">{event.code}</p>
       </div>

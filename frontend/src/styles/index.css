@@ -33,6 +33,9 @@
 .dark {
   --board: #22252a;
   --panel: #2f333a;
+  /* Flaps sit on the panel, so at night they are darker than it to stay visible. */
+  --flap: #16181c;
+  --flap-seam: #2f333a;
   --text: #f2f2ee;
   --text-muted: #c9ccd1;
   --hairline: #3a3e45;
