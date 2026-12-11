@@ -2,22 +2,61 @@
  RUN  v5.1.2 /home/user/incubyte/frontend
       Coverage enabled with v8
 
- ✓ src/components/BookingRow.test.tsx > BookingRow > shows tickets, total and a Confirmed status 37ms
- ✓ src/components/BookingModal.test.tsx > BookingModal > starts at 1 ticket and shows the total 60ms
- ✓ src/components/EventRow.test.tsx > EventRow > shows the event name, venue, category code and price 35ms
- ✓ src/components/BookingRow.test.tsx > BookingRow > offers Cancel on a confirmed booking for an upcoming event 77ms
- ✓ src/components/BookingRow.test.tsx > BookingRow > does not offer Cancel on a cancelled booking 7ms
- ✓ src/components/BookingRow.test.tsx > BookingRow > does not offer Cancel once the event has started 4ms
- ✓ src/components/BookingModal.test.tsx > BookingModal > updates the total as the quantity changes 53ms
- ✓ src/components/BookingModal.test.tsx > BookingModal > cannot go below 1 or above the seats available 19ms
- ✓ src/components/BookingModal.test.tsx > BookingModal > books the chosen number of tickets 32ms
- ✓ src/components/BookingModal.test.tsx > BookingModal > shows the server error if booking fails 24ms
- ✓ src/components/EventRow.test.tsx > EventRow > opens booking when Book is pressed 90ms
- ✓ src/components/EventRow.test.tsx > EventRow > disables Book and says why when the event is sold out 10ms
+ ✓ src/components/BookingModal.test.tsx > BookingModal > starts at 1 ticket and shows the total 84ms
+ ✓ src/components/BookingModal.test.tsx > BookingModal > updates the total as the quantity changes 58ms
+ ✓ src/components/BookingModal.test.tsx > BookingModal > cannot go below 1 or above the seats available 23ms
+ ✓ src/components/BookingModal.test.tsx > BookingModal > books the chosen number of tickets 51ms
+ ✓ src/components/BookingModal.test.tsx > BookingModal > shows the server error if booking fails 29ms
+ ✓ src/components/FilterBar.test.tsx > FilterBar > sends the filters with prices converted to paise 220ms
+ ✓ src/components/FilterBar.test.tsx > FilterBar > turns a date range into whole local days 91ms
+ ✓ src/pages/pages.test.tsx > LoginPage > logs in and stores the session 267ms
+ ✓ src/components/FilterBar.test.tsx > FilterBar > explains a reversed price range instead of searching 60ms
+ ✓ src/components/FilterBar.test.tsx > FilterBar > rejects prices that are not numbers 51ms
+ ✓ src/components/FilterBar.test.tsx > FilterBar > clears every filter 42ms
+ ✓ src/pages/pages.test.tsx > LoginPage > shows the error from the server 114ms
+ ✓ src/pages/pages.test.tsx > RegisterPage > checks the password length before calling the server 163ms
+ ✓ src/pages/pages.test.tsx > RegisterPage > shows field errors from the server next to the field 164ms
+ ✓ src/pages/pages.test.tsx > RegisterPage > creates the account 192ms
+ ✓ src/components/EventRow.test.tsx > EventRow > shows the event name, venue, category code and price 39ms
+ ✓ src/pages/pages.test.tsx > EventsPage > shows the upcoming events on the board 43ms
+ ✓ src/pages/pages.test.tsx > EventsPage > books tickets and refreshes the board 78ms
+ ✓ src/components/EventRow.test.tsx > EventRow > opens booking when Book is pressed 93ms
+ ✓ src/components/EventRow.test.tsx > EventRow > disables Book and says why when the event is sold out 8ms
  ✓ src/components/EventRow.test.tsx > EventRow > disables Book once the event has started 7ms
- ✓ src/components/EventRow.test.tsx > EventRow > warns when only a few seats are left 5ms
+ ✓ src/components/EventRow.test.tsx > EventRow > warns when only a few seats are left 7ms
+ ✓ src/pages/pages.test.tsx > EventsPage > searches with the filters 62ms
+ ✓ src/pages/pages.test.tsx > EventsPage > offers a retry when the board cannot load 31ms
+ ✓ src/pages/pages.test.tsx > MyBookingsPage > shows an empty state with a link to the board 10ms
+ ✓ src/pages/pages.test.tsx > MyBookingsPage > asks for confirmation, then cancels the booking 52ms
+ ✓ src/pages/pages.test.tsx > MyBookingsPage > shows the server error if cancelling fails 43ms
+ ✓ src/components/BookingRow.test.tsx > BookingRow > shows tickets, total and a Confirmed status 42ms
+ ✓ src/components/BookingRow.test.tsx > BookingRow > offers Cancel on a confirmed booking for an upcoming event 100ms
+ ✓ src/components/BookingRow.test.tsx > BookingRow > does not offer Cancel on a cancelled booking 7ms
+ ✓ src/components/BookingRow.test.tsx > BookingRow > does not offer Cancel once the event has started 7ms
+ ✓ src/pages/pages.test.tsx > AdminPage > adds an event with the price converted to paise 355ms
+ ✓ src/pages/pages.test.tsx > AdminPage > shows a duplicate code error on the code field 86ms
+ ✓ src/pages/pages.test.tsx > AdminPage > adds seats 47ms
+ ✓ src/pages/pages.test.tsx > AdminPage > refuses a non-whole number of seats 59ms
+ ✓ src/pages/pages.test.tsx > AdminPage > explains why an event with bookings cannot be deleted 63ms
+ ✓ src/components/ProtectedRoute.test.tsx > ProtectedRoute > sends visitors who are not logged in to the login page 34ms
+ ✓ src/components/ProtectedRoute.test.tsx > ProtectedRoute > shows the page to a logged-in user 3ms
+ ✓ src/components/ProtectedRoute.test.tsx > ProtectedRoute > keeps regular users out of admin pages 4ms
+ ✓ src/components/ProtectedRoute.test.tsx > ProtectedRoute > lets admins into admin pages 2ms
+ ✓ src/api/client.test.ts > api client > sends the token and a JSON body 5ms
+ ✓ src/api/client.test.ts > api client > builds a search query from the filters that are set 1ms
+ ✓ src/api/client.test.ts > api client > turns an error response into an ApiError 2ms
+ ✓ src/api/client.test.ts > api client > logs out when a stored token is rejected 1ms
+ ✓ src/api/client.test.ts > api client > reports a network failure clearly 1ms
+ ✓ src/api/client.test.ts > api client > returns nothing for 204 responses 1ms
+ ✓ src/utils/format.test.ts > formatPrice > formats paise as Indian rupees without decimals for whole amounts 2ms
+ ✓ src/utils/format.test.ts > formatPrice > keeps paise when there are any 0ms
+ ✓ src/utils/format.test.ts > formatPrice > shows free events as Free 0ms
+ ✓ src/utils/format.test.ts > rupee and paise conversion > converts rupees typed in a form to paise 0ms
+ ✓ src/utils/format.test.ts > rupee and paise conversion > returns NaN for input that is not a number 0ms
+ ✓ src/utils/format.test.ts > rupee and paise conversion > converts paise back to a rupee string for editing 0ms
+ ✓ src/utils/format.test.ts > categoryCode > gives each category a three-letter board code 0ms
  ✓ src/utils/eventStatus.test.ts > bookability > can be booked when there are seats and it has not started 3ms
- ✓ src/utils/eventStatus.test.ts > bookability > cannot be booked when sold out 1ms
+ ✓ src/utils/eventStatus.test.ts > bookability > cannot be booked when sold out 0ms
  ✓ src/utils/eventStatus.test.ts > bookability > cannot be booked once it has started, even with seats left 0ms
  ✓ src/utils/eventStatus.test.ts > bookability > reports "Started" before "Sold out" when both apply 0ms
  ✓ src/utils/eventStatus.test.ts > seatsLabel > shows the plain count when plenty are left 0ms
@@ -26,24 +65,13 @@
  ✓ src/utils/eventStatus.test.ts > canCancel > allows cancelling a confirmed booking for an event that has not started 0ms
  ✓ src/utils/eventStatus.test.ts > canCancel > does not allow cancelling a cancelled booking 0ms
  ✓ src/utils/eventStatus.test.ts > canCancel > does not allow cancelling once the event has started 0ms
- ✓ src/components/ProtectedRoute.test.tsx > ProtectedRoute > sends visitors who are not logged in to the login page 36ms
- ✓ src/components/ProtectedRoute.test.tsx > ProtectedRoute > shows the page to a logged-in user 3ms
- ✓ src/components/ProtectedRoute.test.tsx > ProtectedRoute > keeps regular users out of admin pages 3ms
- ✓ src/components/ProtectedRoute.test.tsx > ProtectedRoute > lets admins into admin pages 2ms
- ✓ src/utils/format.test.ts > formatPrice > formats paise as Indian rupees without decimals for whole amounts 2ms
- ✓ src/utils/format.test.ts > formatPrice > keeps paise when there are any 0ms
- ✓ src/utils/format.test.ts > formatPrice > shows free events as Free 0ms
- ✓ src/utils/format.test.ts > rupee and paise conversion > converts rupees typed in a form to paise 0ms
- ✓ src/utils/format.test.ts > rupee and paise conversion > returns NaN for input that is not a number 0ms
- ✓ src/utils/format.test.ts > rupee and paise conversion > converts paise back to a rupee string for editing 0ms
- ✓ src/utils/format.test.ts > categoryCode > gives each category a three-letter board code 0ms
 
- Test Files  6 passed (6)
-      Tests  35 passed (35)
-   Start at  21:07:26
-   Duration  1.99s (environment 59%, setup 18%, tests 12%, worker 5%, import 4%, transform 1%)
+ Test Files  9 passed (9)
+      Tests  63 passed (63)
+   Start at  21:09:28
+   Duration  3.73s (environment 46%, tests 32%, setup 13%, import 4%, worker 4%, transform 1%)
 
-Environment  jsdom was created 6 times · 2.68s total, 59% of tracked time
+Environment  jsdom was created 9 times · 4.17s total, 46% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 
@@ -51,36 +79,35 @@ Environment  jsdom was created 6 times · 2.68s total, 59% of tracked time
 -------------------|---------|----------|---------|---------|-------------------
 File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -------------------|---------|----------|---------|---------|-------------------
-All files          |   23.88 |    20.46 |   23.12 |   24.13 |                   
+All files          |   85.94 |    79.86 |   79.59 |   88.59 |                   
  src               |       0 |      100 |       0 |       0 |                   
   App.tsx          |       0 |      100 |       0 |       0 | 12-23             
- src/api           |    15.9 |     6.89 |      10 |    17.5 |                   
-  client.ts        |    15.9 |     6.89 |      10 |    17.5 | ...28,38-75,80-93 
- src/components    |   39.51 |    27.61 |    37.2 |   41.66 |                   
-  BoardStates.tsx  |       0 |      100 |       0 |       0 | 5-30              
+ src/api           |   81.81 |     86.2 |      55 |    82.5 |                   
+  client.ts        |   81.81 |     86.2 |      55 |    82.5 | ...81,85-87,89,93 
+ src/components    |    87.9 |     79.1 |   88.37 |   90.74 |                   
   BookingModal.tsx |   88.88 |    91.66 |   71.42 |   93.33 | 48                
   BookingRow.tsx   |     100 |       90 |     100 |     100 | 32                
-  ...FormModal.tsx |       0 |        0 |       0 |       0 | 17-90             
-  FilterBar.tsx    |       0 |        0 |       0 |       0 | 9-65              
+  ...FormModal.tsx |   82.05 |       82 |      90 |   90.62 | 46,64,68          
+  FilterBar.tsx    |   95.65 |    96.42 |     100 |      95 | 29                
   Flap.tsx         |     100 |    66.66 |     100 |     100 | 23-30             
   Layout.tsx       |       0 |        0 |       0 |       0 | 6-13              
-  Modal.tsx        |   92.85 |       40 |      80 |     100 | 21-32             
- src/context       |      32 |    38.46 |      25 |    37.5 |                   
-  AuthContext.tsx  |   61.53 |    83.33 |   55.55 |    62.5 | ...32,36-38,48-49 
-  ToastContext.tsx |       0 |        0 |       0 |       0 | 16-67             
- src/hooks         |       0 |        0 |       0 |       0 |                   
-  useNow.ts        |       0 |        0 |       0 |       0 | 5-10              
+  Modal.tsx        |     100 |       60 |     100 |     100 | 21-32             
+ src/context       |      78 |    84.61 |      70 |    87.5 |                   
+  AuthContext.tsx  |   80.76 |    83.33 |   88.88 |   83.33 | 22,36-38          
+  ToastContext.tsx |      75 |    85.71 |   54.54 |   93.75 | 54                
+ src/hooks         |   38.88 |       20 |   44.44 |   33.33 |                   
+  useNow.ts        |    87.5 |      100 |      80 |     100 |                   
   useTheme.ts      |       0 |        0 |       0 |       0 | 7-24              
- src/pages         |       0 |        0 |       0 |       0 |                   
-  AdminPage.tsx    |       0 |        0 |       0 |       0 | 20-199            
-  AuthPages.tsx    |       0 |        0 |       0 |       0 | 8-138             
-  EventsPage.tsx   |       0 |        0 |       0 |       0 | 11-73             
-  ...kingsPage.tsx |       0 |        0 |       0 |       0 | 13-85             
+ src/pages         |   91.82 |    77.88 |   92.85 |   93.91 |                   
+  AdminPage.tsx    |    90.9 |       80 |     100 |   90.56 | 30,49,135,156-157 
+  AuthPages.tsx    |   96.15 |    81.81 |     100 |     100 | 8,77,133-152      
+  EventsPage.tsx   |      92 |    77.77 |    87.5 |   95.45 | 73                
+  ...kingsPage.tsx |   85.18 |    66.66 |   71.42 |   88.46 | 25,75-85          
 -------------------|---------|----------|---------|---------|-------------------
 
 =============================== Coverage summary ===============================
-Statements   : 23.88% ( 102/427 )
-Branches     : 20.46% ( 62/303 )
-Functions    : 23.12% ( 34/147 )
-Lines        : 24.13% ( 91/377 )
+Statements   : 85.94% ( 367/427 )
+Branches     : 79.86% ( 242/303 )
+Functions    : 79.59% ( 117/147 )
+Lines        : 88.59% ( 334/377 )
 ================================================================================

@@ -2,92 +2,92 @@
  RUN  v5.1.2 /home/user/incubyte/backend
       Coverage enabled with v8
 
- ✓ tests/integration/events.test.ts > POST /api/events > lets an admin create an event with every required field 236ms
- ✓ tests/integration/events.test.ts > POST /api/events > stores event codes in upper case 188ms
- ✓ tests/integration/events.test.ts > POST /api/events > rejects a duplicate event code with a clear error 184ms
- ✓ tests/integration/events.test.ts > POST /api/events > is admin only 154ms
- ✓ tests/integration/events.test.ts > POST /api/events > rejects a negative price 197ms
- ✓ tests/integration/events.test.ts > POST /api/events > rejects a decimal price 146ms
- ✓ tests/integration/events.test.ts > POST /api/events > rejects negative seats 146ms
- ✓ tests/integration/events.test.ts > POST /api/events > rejects an unknown category 147ms
- ✓ tests/integration/events.test.ts > POST /api/events > rejects a missing name 146ms
- ✓ tests/integration/events.test.ts > POST /api/events > rejects a date in the past 147ms
- ✓ tests/integration/events.test.ts > POST /api/events > rejects a date without a time zone 146ms
- ✓ tests/integration/events.test.ts > GET /api/events > requires a logged-in user 145ms
- ✓ tests/integration/events.test.ts > GET /api/events > lists only upcoming events, soonest first 163ms
- ✓ tests/integration/events.test.ts > GET /api/events/search > matches part of the name, ignoring case 158ms
- ✓ tests/integration/events.test.ts > GET /api/events/search > matches part of the venue 155ms
- ✓ tests/integration/events.test.ts > GET /api/events/search > filters by category 153ms
+ ✓ tests/integration/events.test.ts > POST /api/events > lets an admin create an event with every required field 216ms
+ ✓ tests/integration/events.test.ts > POST /api/events > stores event codes in upper case 155ms
+ ✓ tests/integration/events.test.ts > POST /api/events > rejects a duplicate event code with a clear error 158ms
+ ✓ tests/integration/events.test.ts > POST /api/events > is admin only 163ms
+ ✓ tests/integration/events.test.ts > POST /api/events > rejects a negative price 155ms
+ ✓ tests/integration/events.test.ts > POST /api/events > rejects a decimal price 152ms
+ ✓ tests/integration/events.test.ts > POST /api/events > rejects negative seats 170ms
+ ✓ tests/integration/events.test.ts > POST /api/events > rejects an unknown category 156ms
+ ✓ tests/integration/events.test.ts > POST /api/events > rejects a missing name 159ms
+ ✓ tests/integration/events.test.ts > POST /api/events > rejects a date in the past 151ms
+ ✓ tests/integration/events.test.ts > POST /api/events > rejects a date without a time zone 152ms
+ ✓ tests/integration/events.test.ts > GET /api/events > requires a logged-in user 187ms
+ ✓ tests/integration/events.test.ts > GET /api/events > lists only upcoming events, soonest first 161ms
+ ✓ tests/integration/events.test.ts > GET /api/events/search > matches part of the name, ignoring case 173ms
+ ✓ tests/integration/events.test.ts > GET /api/events/search > matches part of the venue 166ms
+ ✓ tests/integration/events.test.ts > GET /api/events/search > filters by category 171ms
  ✓ tests/integration/events.test.ts > GET /api/events/search > filters by an inclusive date range 164ms
- ✓ tests/integration/events.test.ts > GET /api/events/search > filters by an inclusive price range 169ms
- ✓ tests/integration/events.test.ts > GET /api/events/search > combines filters 167ms
- ✓ tests/integration/events.test.ts > GET /api/events/search > returns every upcoming event when no filters are given 166ms
- ✓ tests/integration/events.test.ts > GET /api/events/search > never returns events that have started 203ms
- ✓ tests/integration/events.test.ts > GET /api/events/search > rejects an unknown category 197ms
+ ✓ tests/integration/events.test.ts > GET /api/events/search > filters by an inclusive price range 159ms
+ ✓ tests/integration/events.test.ts > GET /api/events/search > combines filters 192ms
+ ✓ tests/integration/events.test.ts > GET /api/events/search > returns every upcoming event when no filters are given 211ms
+ ✓ tests/integration/events.test.ts > GET /api/events/search > never returns events that have started 226ms
+ ✓ tests/integration/events.test.ts > GET /api/events/search > rejects an unknown category 217ms
  ✓ tests/integration/events.test.ts > GET /api/events/search > rejects a reversed price range 162ms
- ✓ tests/integration/events.test.ts > GET /api/events/search > rejects a reversed date range 170ms
- ✓ tests/integration/events.test.ts > GET /api/events/search > rejects a non-numeric price 166ms
- ✓ tests/integration/events.test.ts > PUT /api/events/:id > updates the details of an event 163ms
- ✓ tests/integration/events.test.ts > PUT /api/events/:id > allows keeping the same code 168ms
- ✓ tests/integration/events.test.ts > PUT /api/events/:id > rejects another event's code 165ms
- ✓ tests/integration/events.test.ts > PUT /api/events/:id > does not let seats be changed here (use add seats) 175ms
- ✓ tests/integration/events.test.ts > PUT /api/events/:id > rejects moving an event into the past 171ms
- ✓ tests/integration/events.test.ts > PUT /api/events/:id > returns 404 for an unknown event and 403 for a non-admin 161ms
- ✓ tests/integration/events.test.ts > DELETE /api/events/:id > deletes an event without bookings 158ms
- ✓ tests/integration/events.test.ts > DELETE /api/events/:id > refuses to delete an event that has bookings, so booking records are kept 230ms
- ✓ tests/integration/events.test.ts > DELETE /api/events/:id > returns 404 for an unknown event and 403 for a non-admin 179ms
- ✓ tests/integration/events.test.ts > POST /api/events/:id/add-seats > adds seats to an event 152ms
- ✓ tests/integration/events.test.ts > POST /api/events/:id/add-seats > rejects 0 seats and leaves the count unchanged 166ms
- ✓ tests/integration/events.test.ts > POST /api/events/:id/add-seats > rejects -3 seats and leaves the count unchanged 190ms
- ✓ tests/integration/events.test.ts > POST /api/events/:id/add-seats > rejects 2.5 seats and leaves the count unchanged 168ms
- ✓ tests/integration/events.test.ts > POST /api/events/:id/add-seats > rejects 10 seats and leaves the count unchanged 156ms
- ✓ tests/integration/events.test.ts > POST /api/events/:id/add-seats > is admin only and returns 404 for an unknown event 182ms
- ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > stores the booking and reduces seats by the number of tickets 339ms
- ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > allows booking every remaining seat 236ms
- ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > rejects zero tickets and leaves seats unchanged 288ms
- ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > rejects a negative number tickets and leaves seats unchanged 254ms
- ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > rejects a decimal tickets and leaves seats unchanged 229ms
- ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > rejects a string tickets and leaves seats unchanged 230ms
- ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > rejects nothing tickets and leaves seats unchanged 232ms
- ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > rejects more tickets than seats available and leaves seats unchanged 326ms
- ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > rejects booking a sold-out event 247ms
- ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > rejects booking an event that has started 307ms
- ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > returns 404 for an unknown event and 401 without a token 298ms
- ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > never oversells when many people book the last seats at once 1177ms
- ✓ tests/integration/bookings.test.ts > GET /api/bookings/me > lists only the caller's bookings, newest first, with event details 237ms
- ✓ tests/integration/bookings.test.ts > GET /api/bookings/me > keeps the price paid even if the admin later changes the ticket price 245ms
- ✓ tests/integration/bookings.test.ts > GET /api/bookings/me > requires a logged-in user 306ms
- ✓ tests/integration/bookings.test.ts > POST /api/bookings/:id/cancel > cancels the booking and returns its tickets to the event 262ms
- ✓ tests/integration/bookings.test.ts > POST /api/bookings/:id/cancel > only lets the person who booked cancel 297ms
- ✓ tests/integration/bookings.test.ts > POST /api/bookings/:id/cancel > cannot cancel the same booking twice 249ms
- ✓ tests/integration/bookings.test.ts > POST /api/bookings/:id/cancel > returns tickets only once when two cancel requests arrive together 234ms
- ✓ tests/integration/bookings.test.ts > POST /api/bookings/:id/cancel > cannot cancel once the event has started 232ms
- ✓ tests/integration/bookings.test.ts > POST /api/bookings/:id/cancel > returns 404 for an unknown booking 256ms
- ✓ tests/integration/auth.test.ts > POST /api/auth/register > creates a user and returns a token without the password hash 168ms
- ✓ tests/integration/auth.test.ts > POST /api/auth/register > always creates a USER, even if the body asks for ADMIN 97ms
+ ✓ tests/integration/events.test.ts > GET /api/events/search > rejects a reversed date range 165ms
+ ✓ tests/integration/events.test.ts > GET /api/events/search > rejects a non-numeric price 180ms
+ ✓ tests/integration/events.test.ts > PUT /api/events/:id > updates the details of an event 188ms
+ ✓ tests/integration/events.test.ts > PUT /api/events/:id > allows keeping the same code 213ms
+ ✓ tests/integration/events.test.ts > PUT /api/events/:id > rejects another event's code 225ms
+ ✓ tests/integration/events.test.ts > PUT /api/events/:id > does not let seats be changed here (use add seats) 182ms
+ ✓ tests/integration/events.test.ts > PUT /api/events/:id > rejects moving an event into the past 174ms
+ ✓ tests/integration/events.test.ts > PUT /api/events/:id > returns 404 for an unknown event and 403 for a non-admin 160ms
+ ✓ tests/integration/events.test.ts > DELETE /api/events/:id > deletes an event without bookings 160ms
+ ✓ tests/integration/events.test.ts > DELETE /api/events/:id > refuses to delete an event that has bookings, so booking records are kept 267ms
+ ✓ tests/integration/events.test.ts > DELETE /api/events/:id > returns 404 for an unknown event and 403 for a non-admin 215ms
+ ✓ tests/integration/events.test.ts > POST /api/events/:id/add-seats > adds seats to an event 155ms
+ ✓ tests/integration/events.test.ts > POST /api/events/:id/add-seats > rejects 0 seats and leaves the count unchanged 162ms
+ ✓ tests/integration/events.test.ts > POST /api/events/:id/add-seats > rejects -3 seats and leaves the count unchanged 163ms
+ ✓ tests/integration/events.test.ts > POST /api/events/:id/add-seats > rejects 2.5 seats and leaves the count unchanged 204ms
+ ✓ tests/integration/events.test.ts > POST /api/events/:id/add-seats > rejects 10 seats and leaves the count unchanged 149ms
+ ✓ tests/integration/events.test.ts > POST /api/events/:id/add-seats > is admin only and returns 404 for an unknown event 150ms
+ ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > stores the booking and reduces seats by the number of tickets 276ms
+ ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > allows booking every remaining seat 223ms
+ ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > rejects zero tickets and leaves seats unchanged 218ms
+ ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > rejects a negative number tickets and leaves seats unchanged 233ms
+ ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > rejects a decimal tickets and leaves seats unchanged 249ms
+ ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > rejects a string tickets and leaves seats unchanged 238ms
+ ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > rejects nothing tickets and leaves seats unchanged 290ms
+ ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > rejects more tickets than seats available and leaves seats unchanged 294ms
+ ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > rejects booking a sold-out event 275ms
+ ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > rejects booking an event that has started 278ms
+ ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > returns 404 for an unknown event and 401 without a token 277ms
+ ✓ tests/integration/bookings.test.ts > POST /api/events/:id/book > never oversells when many people book the last seats at once 1004ms
+ ✓ tests/integration/bookings.test.ts > GET /api/bookings/me > lists only the caller's bookings, newest first, with event details 257ms
+ ✓ tests/integration/bookings.test.ts > GET /api/bookings/me > keeps the price paid even if the admin later changes the ticket price 295ms
+ ✓ tests/integration/bookings.test.ts > GET /api/bookings/me > requires a logged-in user 328ms
+ ✓ tests/integration/bookings.test.ts > POST /api/bookings/:id/cancel > cancels the booking and returns its tickets to the event 344ms
+ ✓ tests/integration/bookings.test.ts > POST /api/bookings/:id/cancel > only lets the person who booked cancel 344ms
+ ✓ tests/integration/bookings.test.ts > POST /api/bookings/:id/cancel > cannot cancel the same booking twice 345ms
+ ✓ tests/integration/bookings.test.ts > POST /api/bookings/:id/cancel > returns tickets only once when two cancel requests arrive together 348ms
+ ✓ tests/integration/bookings.test.ts > POST /api/bookings/:id/cancel > cannot cancel once the event has started 244ms
+ ✓ tests/integration/bookings.test.ts > POST /api/bookings/:id/cancel > returns 404 for an unknown booking 220ms
+ ✓ tests/integration/auth.test.ts > POST /api/auth/register > creates a user and returns a token without the password hash 131ms
+ ✓ tests/integration/auth.test.ts > POST /api/auth/register > always creates a USER, even if the body asks for ADMIN 80ms
  ✓ tests/integration/auth.test.ts > POST /api/auth/register > rejects an email that is already registered, ignoring case 154ms
- ✓ tests/integration/auth.test.ts > POST /api/auth/register > rejects missing name with field details 13ms
- ✓ tests/integration/auth.test.ts > POST /api/auth/register > rejects invalid email with field details 10ms
- ✓ tests/integration/auth.test.ts > POST /api/auth/register > rejects short password with field details 9ms
- ✓ tests/integration/auth.test.ts > POST /api/auth/login > returns a signed token carrying the user id and role 157ms
- ✓ tests/integration/auth.test.ts > POST /api/auth/login > gives the same error for a wrong password and an unknown email 167ms
- ✓ tests/unit/authMiddleware.test.ts > authenticate > rejects a request without a token 27ms
- ✓ tests/unit/authMiddleware.test.ts > authenticate > rejects a tampered token 8ms
- ✓ tests/unit/authMiddleware.test.ts > authenticate > rejects an expired token 2ms
+ ✓ tests/integration/auth.test.ts > POST /api/auth/register > rejects missing name with field details 11ms
+ ✓ tests/integration/auth.test.ts > POST /api/auth/register > rejects invalid email with field details 7ms
+ ✓ tests/integration/auth.test.ts > POST /api/auth/register > rejects short password with field details 7ms
+ ✓ tests/integration/auth.test.ts > POST /api/auth/login > returns a signed token carrying the user id and role 150ms
+ ✓ tests/integration/auth.test.ts > POST /api/auth/login > gives the same error for a wrong password and an unknown email 153ms
+ ✓ tests/unit/authMiddleware.test.ts > authenticate > rejects a request without a token 21ms
+ ✓ tests/unit/authMiddleware.test.ts > authenticate > rejects a tampered token 7ms
+ ✓ tests/unit/authMiddleware.test.ts > authenticate > rejects an expired token 3ms
  ✓ tests/unit/authMiddleware.test.ts > authenticate > attaches the user from a valid token 4ms
  ✓ tests/unit/authMiddleware.test.ts > requireRole > rejects a user without the role 3ms
- ✓ tests/unit/authMiddleware.test.ts > requireRole > lets an admin through 3ms
- ✓ tests/unit/errorHandler.test.ts > error handling > reports malformed JSON as a 400 29ms
- ✓ tests/unit/errorHandler.test.ts > error handling > reports unknown endpoints as a 404 in the standard error shape 4ms
- ✓ tests/unit/errorHandler.test.ts > error handling > hides the details of unexpected errors 4ms
- ✓ tests/unit/errorHandler.test.ts > error handling > answers the health check 3ms
- ✓ tests/unit/bookingRules.test.ts > calculateTotalPrice > multiplies the ticket price by the number of tickets 2ms
+ ✓ tests/unit/authMiddleware.test.ts > requireRole > lets an admin through 2ms
+ ✓ tests/unit/errorHandler.test.ts > error handling > reports malformed JSON as a 400 25ms
+ ✓ tests/unit/errorHandler.test.ts > error handling > reports unknown endpoints as a 404 in the standard error shape 3ms
+ ✓ tests/unit/errorHandler.test.ts > error handling > hides the details of unexpected errors 3ms
+ ✓ tests/unit/errorHandler.test.ts > error handling > answers the health check 2ms
+ ✓ tests/unit/bookingRules.test.ts > calculateTotalPrice > multiplies the ticket price by the number of tickets 1ms
  ✓ tests/unit/bookingRules.test.ts > calculateTotalPrice > is zero for free events 0ms
  ✓ tests/unit/bookingRules.test.ts > hasStarted > is false for an event in the future 0ms
  ✓ tests/unit/bookingRules.test.ts > hasStarted > is true for an event in the past 0ms
  ✓ tests/unit/bookingRules.test.ts > hasStarted > is true at the exact start time 0ms
  ✓ tests/unit/bookingRules.test.ts > assertCanBook > allows a whole number of tickets up to the seats available 1ms
- ✓ tests/unit/bookingRules.test.ts > assertCanBook > rejects 0 tickets as invalid 1ms
+ ✓ tests/unit/bookingRules.test.ts > assertCanBook > rejects 0 tickets as invalid 0ms
  ✓ tests/unit/bookingRules.test.ts > assertCanBook > rejects -1 tickets as invalid 0ms
  ✓ tests/unit/bookingRules.test.ts > assertCanBook > rejects 2.5 tickets as invalid 0ms
  ✓ tests/unit/bookingRules.test.ts > assertCanBook > rejects NaN tickets as invalid 0ms
@@ -101,8 +101,8 @@
 
  Test Files  6 passed (6)
       Tests  96 passed (96)
-   Start at  21:07:09
-   Duration  16.04s (tests 93%, import 5%, transform 1%, worker 1%)
+   Start at  21:09:11
+   Duration  16.16s (tests 94%, import 5%, transform 1%, worker 1%)
 
  % Coverage report from v8
 -------------------|---------|----------|---------|---------|-------------------
