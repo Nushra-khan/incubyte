@@ -8,7 +8,7 @@ const sizes: Record<FlapSize, string> = {
 
 interface FlapWordProps {
   text: string;
-  /** What a screen reader should hear, e.g. "Tickets: 2". Defaults to the text. */
+  /** What a screen reader should hear, e.g. "Tickets: 2". Defaults to the text. Pass "" for purely decorative flaps. */
   label?: string;
   size?: FlapSize;
   className?: string;
@@ -20,7 +20,10 @@ interface FlapWordProps {
  */
 export function FlapWord({ text, label, size = 'md', className = '' }: FlapWordProps) {
   return (
-    <span role="img" aria-label={label ?? text} className={`inline-flex gap-[2px] ${className}`}>
+    <span
+      {...(label === '' ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label ?? text })}
+      className={`inline-flex gap-[2px] ${className}`}
+    >
       {Array.from(text).map((char, index) => (
         <span
           key={`${index}-${char}`}

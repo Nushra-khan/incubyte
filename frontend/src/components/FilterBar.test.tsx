@@ -59,3 +59,13 @@ describe('FilterBar', () => {
     expect(onSearch).toHaveBeenLastCalledWith({});
   });
 });
+
+describe('FilterBar on small screens', () => {
+  it('folds the filters behind a Filters button', async () => {
+    render(<FilterBar onSearch={vi.fn()} />);
+    const toggle = screen.getByRole('button', { name: 'Filters' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(toggle);
+    expect(screen.getByRole('button', { name: 'Hide filters' })).toHaveAttribute('aria-expanded', 'true');
+  });
+});

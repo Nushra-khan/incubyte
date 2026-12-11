@@ -40,3 +40,12 @@ describe('EventRow', () => {
     expect(screen.getByText('4 left')).toBeInTheDocument();
   });
 });
+
+describe('FlapWord accessibility', () => {
+  it('hides purely decorative flaps from screen readers', async () => {
+    const { FlapWord } = await import('./Flap');
+    const { container } = render(<FlapWord text="DEP" label="" />);
+    expect(container.firstChild).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+});

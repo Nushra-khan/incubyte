@@ -18,7 +18,7 @@ export function EventRow({ event, now, onBook }: EventRowProps) {
   const seats = seatsLabel(event.seatsAvailable);
 
   return (
-    <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 border-t border-hairline px-4 py-4 first:border-t-0 md:grid-cols-[7.5rem_4.5rem_minmax(0,1fr)_5rem_6.5rem_6rem_8rem] md:items-center md:gap-y-0">
+    <li className="grid grid-cols-[auto_minmax(0,1fr)] hover:shadow-[inset_3px_0_0_var(--signal)] focus-within:shadow-[inset_3px_0_0_var(--signal)] gap-x-4 gap-y-3 border-t border-hairline px-4 py-4 first:border-t-0 md:grid-cols-[7.5rem_4.5rem_minmax(0,1fr)_5rem_6.5rem_6rem_8rem] md:items-center md:gap-y-0">
       <div className="row-span-2 flex flex-col items-start gap-1 md:row-span-1">
         <FlapWord text={date.day + date.month} label={`${date.weekday} ${date.day} ${date.month}`} />
         <span className="font-board text-sm text-muted md:hidden">{date.time}</span>

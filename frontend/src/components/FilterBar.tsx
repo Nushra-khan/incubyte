@@ -15,6 +15,8 @@ const empty = { name: '', venue: '', category: '', dateFrom: '', dateTo: '', min
 export function FilterBar({ onSearch }: FilterBarProps) {
   const [form, setForm] = useState(empty);
   const [error, setError] = useState<string | null>(null);
+  // On phones the filters start folded behind a "Filters" button so the board is visible first.
+  const [open, setOpen] = useState(false);
   const set = (key: keyof typeof empty) => (e: { target: { value: string } }) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
 
@@ -48,6 +50,16 @@ export function FilterBar({ onSearch }: FilterBarProps) {
 
   return (
     <form onSubmit={submit} className="mb-6 rounded-xl border border-hairline bg-panel p-4" aria-label="Search events">
+      <button
+        type="button"
+        className="btn-quiet w-full md:hidden"
+        aria-expanded={open}
+        aria-controls="event-filters"
+        onClick={() => setOpen((o) => !o)}
+      >
+        {open ? 'Hide filters' : 'Filters'}
+      </button>
+      <div id="event-filters" className={`${open ? 'mt-4 block' : 'hidden'} md:mt-0 md:block`}>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_2fr_1.3fr_1.2fr_1.2fr_1fr_1fr]">
         <label>
           <span className="label">Event name</span>
@@ -97,6 +109,7 @@ export function FilterBar({ onSearch }: FilterBarProps) {
             {error}
           </p>
         )}
+      </div>
       </div>
     </form>
   );
