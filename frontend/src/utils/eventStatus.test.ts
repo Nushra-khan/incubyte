@@ -21,7 +21,7 @@ describe('bookability', () => {
   });
 
   it('reports "Started" before "Sold out" when both apply', () => {
-    expect(bookability({ startsAt: '2027-01-01T00:00:00Z', seatsAvailable: 0 }, now).reason).toBe('Started');
+    expect(bookability({ startsAt: '2027-01-01T00:00:00Z', seatsAvailable: 0 }, now)).toEqual({ canBook: false, reason: 'Started' });
   });
 });
 

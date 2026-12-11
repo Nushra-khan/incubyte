@@ -88,29 +88,33 @@
   }
 }
 
-@layer components {
-  .btn {
+@utility btn {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 font-semibold transition-colors disabled:cursor-not-allowed;
   }
-  .btn-primary {
+
+@utility btn-primary {
     @apply btn bg-signal text-on-signal hover:brightness-95 disabled:bg-transparent disabled:text-muted disabled:border disabled:border-dashed disabled:border-hairline;
   }
-  .btn-quiet {
+
+@utility btn-quiet {
     @apply btn border border-hairline text-ink hover:border-muted;
   }
-  .btn-danger {
+
+@utility btn-danger {
     @apply btn bg-stop text-on-stop hover:brightness-95;
   }
-  .field {
+
+@utility field {
     @apply block w-full min-h-11 rounded-md border border-hairline bg-panel px-3 text-ink placeholder:text-muted focus:border-signal;
   }
-  .label {
+
+@utility label {
     @apply mb-1 block text-sm font-semibold text-muted;
   }
-  .tabular {
+
+@utility tabular {
     font-variant-numeric: tabular-nums;
   }
-}
 
 /* The one motion in the system: a flap flipping when its value changes. */
 @keyframes flap-flip {
