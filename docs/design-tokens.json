@@ -1,0 +1,297 @@
+{
+ "name": "Departures",
+ "version": 2,
+ "color": {
+  "themes": [
+   {
+    "id": "dark",
+    "name": "Night board"
+   },
+   {
+    "id": "light",
+    "name": "Day board"
+   }
+  ],
+  "tokens": [
+   {
+    "name": "board",
+    "value": {
+     "dark": "#22252A",
+     "light": "#F2F2EE"
+    },
+    "usage": "Page background. Night board is charcoal, Day board is chalk. Never pure black (#000), never cream."
+   },
+   {
+    "name": "panel",
+    "value": {
+     "dark": "#2F333A",
+     "light": "#FFFFFF"
+    },
+    "usage": "Raised surfaces: the selected-event panel, forms, modals, toasts."
+   },
+   {
+    "name": "flap",
+    "value": {
+     "dark": "#2F333A",
+     "light": "#2F333A"
+    },
+    "usage": "A single split-flap tile. Always charcoal in both themes, because it's a physical object on the board."
+   },
+   {
+    "name": "flap-text",
+    "value": {
+     "dark": "#F2F2EE",
+     "light": "#F2F2EE"
+    },
+    "usage": "Characters printed on a flap (11.3:1)."
+   },
+   {
+    "name": "flap-seam",
+    "value": {
+     "dark": "#22252A",
+     "light": "#22252A"
+    },
+    "usage": "The 1px horizontal split line across the middle of each flap."
+   },
+   {
+    "name": "text",
+    "value": {
+     "dark": "#F2F2EE",
+     "light": "#1B1D21"
+    },
+    "usage": "Body text and headings on board or panel (13.7:1 night, 15:1 day)."
+   },
+   {
+    "name": "text-muted",
+    "value": {
+     "dark": "#C9CCD1",
+     "light": "#4A4F57"
+    },
+    "usage": "Secondary text: venue, booked-at time, helper text, column headers (7.9:1+ both themes)."
+   },
+   {
+    "name": "hairline",
+    "value": {
+     "dark": "#3A3E45",
+     "light": "#D5D6D2"
+    },
+    "usage": "Row dividers on the board and input borders at rest."
+   },
+   {
+    "name": "signal",
+    "value": {
+     "dark": "#F7C600",
+     "light": "#F7C600"
+    },
+    "usage": "Signal yellow. The one action colour: Book button, selected filter, focus ring, current row marker. Text on it is on-signal."
+   },
+   {
+    "name": "on-signal",
+    "value": {
+     "dark": "#22252A",
+     "light": "#22252A"
+    },
+    "usage": "Text on a signal fill (9.5:1)."
+   },
+   {
+    "name": "signal-text",
+    "value": {
+     "dark": "#F7C600",
+     "light": "#7A5E00"
+    },
+    "usage": "Signal yellow used as text or a link (7.9:1 on night panel, 5.5:1 on day board)."
+   },
+   {
+    "name": "go",
+    "value": {
+     "dark": "#3DD68C",
+     "light": "#3DD68C"
+    },
+    "usage": "Go green fill: Confirmed badge, success toast tile. Text on it is on-signal."
+   },
+   {
+    "name": "go-text",
+    "value": {
+     "dark": "#3DD68C",
+     "light": "#11703F"
+    },
+    "usage": "Go green as text: 'Confirmed', 'Seats available' (6.8:1 night panel, 5.5:1 day)."
+   },
+   {
+    "name": "hot",
+    "value": {
+     "dark": "#FF6B4A",
+     "light": "#A82F0C"
+    },
+    "usage": "Urgency text: '4 left', 'Starts in 2 h'. Text only (4.5:1 on night panel, 6.1:1 day). Use at 14px semibold or larger."
+   },
+   {
+    "name": "stop",
+    "value": {
+     "dark": "#E0243B",
+     "light": "#E0243B"
+    },
+    "usage": "Stop red fill: destructive buttons (Delete event, Cancel booking), error toast tile. Text on it is on-stop."
+   },
+   {
+    "name": "on-stop",
+    "value": {
+     "dark": "#FFFFFF",
+     "light": "#FFFFFF"
+    },
+    "usage": "Text on a stop fill (4.7:1)."
+   },
+   {
+    "name": "stop-text",
+    "value": {
+     "dark": "#FF7A85",
+     "light": "#B8162C"
+    },
+    "usage": "Error messages, 'Sold out', 'Cancelled' as text (5.1:1 night panel, 5.9:1 day)."
+   },
+   {
+    "name": "platform",
+    "value": {
+     "dark": "#5AA9FF",
+     "light": "#1F5FB8"
+    },
+    "usage": "Platform blue: admin area marker, info messages, links in body copy (5.2:1 night panel, 5.5:1 day)."
+   },
+   {
+    "name": "on-platform",
+    "value": {
+     "dark": "#22252A",
+     "light": "#FFFFFF"
+    },
+    "usage": "Text on a platform fill."
+   }
+  ]
+ },
+ "type": {
+  "fonts": [],
+  "families": {
+   "board": "\"Martian Mono\", ui-monospace, monospace",
+   "sans": "\"Hanken Grotesk\", system-ui, sans-serif"
+  },
+  "groups": [
+   {
+    "name": "Board",
+    "family": "board",
+    "styles": [
+     {
+      "name": "flap-xl",
+      "fontSize": "40px",
+      "lineHeight": "48px",
+      "fontWeight": 600
+     },
+     {
+      "name": "flap",
+      "fontSize": "20px",
+      "lineHeight": "28px",
+      "fontWeight": 600
+     },
+     {
+      "name": "board-title",
+      "fontSize": "28px",
+      "lineHeight": "32px",
+      "fontWeight": 600
+     },
+     {
+      "name": "board-row",
+      "fontSize": "15px",
+      "lineHeight": "22px",
+      "fontWeight": 500
+     },
+     {
+      "name": "code",
+      "fontSize": "13px",
+      "lineHeight": "18px",
+      "fontWeight": 500
+     }
+    ]
+   },
+   {
+    "name": "Text",
+    "family": "sans",
+    "styles": [
+     {
+      "name": "body",
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "fontWeight": 400
+     },
+     {
+      "name": "body-strong",
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "fontWeight": 600
+     },
+     {
+      "name": "small",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "fontWeight": 400
+     }
+    ]
+   }
+  ]
+ },
+ "spacing": {
+  "tokens": [
+   {
+    "name": "space-flap",
+    "value": "2px",
+    "usage": "Gap between neighbouring flaps in a word."
+   },
+   {
+    "name": "space-1",
+    "value": "4px",
+    "usage": "Icon to label, badge padding."
+   },
+   {
+    "name": "space-2",
+    "value": "8px",
+    "usage": "Gap between flap groups (words); button inner gap."
+   },
+   {
+    "name": "space-3",
+    "value": "12px",
+    "usage": "Board row vertical padding; label to input."
+   },
+   {
+    "name": "space-4",
+    "value": "16px",
+    "usage": "Panel padding on mobile; grid gap."
+   },
+   {
+    "name": "space-6",
+    "value": "24px",
+    "usage": "Panel and modal padding on desktop."
+   },
+   {
+    "name": "space-8",
+    "value": "32px",
+    "usage": "Section spacing."
+   }
+  ]
+ },
+ "radius": {
+  "tokens": [
+   {
+    "name": "radius-flap",
+    "value": "3px",
+    "usage": "Each flap tile."
+   },
+   {
+    "name": "radius-sm",
+    "value": "6px",
+    "usage": "Buttons, inputs, chips, toasts."
+   },
+   {
+    "name": "radius-md",
+    "value": "10px",
+    "usage": "Panels, modals, the board frame."
+   }
+  ]
+ }
+}
