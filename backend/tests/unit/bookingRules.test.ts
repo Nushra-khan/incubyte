@@ -55,7 +55,7 @@ describe('assertCanBook', () => {
     expect(() => assertCanBook(event, 5, now)).not.toThrow();
   });
 
-  it.each([0, -1, 2.5, Number.NaN])('rejects %s tickets as invalid', (tickets) => {
+  it.each([0, -1, 2.5, Number.NaN, '2' as unknown as number])('rejects %s tickets as invalid', (tickets) => {
     expectAppError(() => assertCanBook(event, tickets, now), 'INVALID_TICKET_COUNT', 400);
   });
 

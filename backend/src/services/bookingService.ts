@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import { assertCanBook, assertCanCancel, calculateTotalPrice } from '../domain/bookingRules.js';
+import { assertCanBook, assertCanCancel, assertValidTicketCount, calculateTotalPrice } from '../domain/bookingRules.js';
 import { Errors } from '../domain/errors.js';
 import type { Clock } from '../lib/clock.js';
 import type { Booking, BookingRepository, BookingWithEvent } from '../repositories/bookingRepository.js';
@@ -22,9 +22,8 @@ export class BookingService {
    * the transaction rolls back and seats are left unchanged.
    */
   async book(userId: string, eventId: string, tickets: unknown): Promise<Booking> {
-    if (typeof tickets !== 'number' || !Number.isInteger(tickets) || tickets < 1) {
-      throw Errors.invalidTicketCount();
-    }
+    // Checked before opening a transaction so invalid requests never touch the database.
+    assertValidTicketCount(tickets);
 
     return this.inTransaction(async (tx) => {
       const event = await this.events.findByIdForUpdate(eventId, tx);

@@ -69,11 +69,6 @@ export class EventRepository {
     return toEvent(rows[0]);
   }
 
-  async findById(id: string, db: Queryable = this.db): Promise<Event | null> {
-    const { rows } = await db.query<EventRow>('SELECT * FROM events WHERE id = $1', [id]);
-    return rows[0] ? toEvent(rows[0]) : null;
-  }
-
   /** Upcoming events matching every given filter, soonest first. */
   async search(filters: SearchEventsInput, now: Date): Promise<Event[]> {
     const conditions = ['starts_at > $1'];

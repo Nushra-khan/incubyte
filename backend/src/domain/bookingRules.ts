@@ -12,6 +12,13 @@ export function hasStarted(startsAt: Date, now: Date): boolean {
   return startsAt.getTime() <= now.getTime();
 }
 
+/** A ticket count must be a whole number of at least 1 (a string such as "2" is not accepted). */
+export function assertValidTicketCount(tickets: unknown): asserts tickets is number {
+  if (typeof tickets !== 'number' || !Number.isInteger(tickets) || tickets < 1) {
+    throw Errors.invalidTicketCount();
+  }
+}
+
 /**
  * Business rules for booking: a whole number of tickets of at least 1,
  * no more than the seats available, and only for events that have not started.
@@ -21,7 +28,7 @@ export function assertCanBook(
   tickets: number,
   now: Date,
 ): void {
-  if (!Number.isInteger(tickets) || tickets < 1) throw Errors.invalidTicketCount();
+  assertValidTicketCount(tickets);
   if (hasStarted(event.startsAt, now)) throw Errors.eventStarted();
   if (tickets > event.seatsAvailable) throw Errors.insufficientSeats(event.seatsAvailable);
 }
