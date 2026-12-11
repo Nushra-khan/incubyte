@@ -1,0 +1,134 @@
+/*
+ * Departures design system tokens (see docs/05-design-system.md).
+ * Night board (dark) is the default; .dark is toggled on <html>.
+ * Colour means status: signal = act, go = confirmed, hot = running out, stop = destructive.
+ */
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --board: #f2f2ee;
+  --panel: #ffffff;
+  --flap: #2f333a;
+  --flap-text: #f2f2ee;
+  --flap-seam: #22252a;
+  --text: #1b1d21;
+  --text-muted: #4a4f57;
+  --hairline: #d5d6d2;
+  --signal: #f7c600;
+  --on-signal: #22252a;
+  --signal-text: #7a5e00;
+  --go: #3dd68c;
+  --go-text: #11703f;
+  --hot: #a82f0c;
+  --stop: #e0243b;
+  --on-stop: #ffffff;
+  --stop-text: #b8162c;
+  --platform: #1f5fb8;
+  --on-platform: #ffffff;
+  color-scheme: light;
+}
+
+.dark {
+  --board: #22252a;
+  --panel: #2f333a;
+  --text: #f2f2ee;
+  --text-muted: #c9ccd1;
+  --hairline: #3a3e45;
+  --signal-text: #f7c600;
+  --go-text: #3dd68c;
+  --hot: #ff6b4a;
+  --stop-text: #ff7a85;
+  --platform: #5aa9ff;
+  --on-platform: #22252a;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-board: var(--board);
+  --color-panel: var(--panel);
+  --color-flap: var(--flap);
+  --color-flap-text: var(--flap-text);
+  --color-flap-seam: var(--flap-seam);
+  --color-ink: var(--text);
+  --color-muted: var(--text-muted);
+  --color-hairline: var(--hairline);
+  --color-signal: var(--signal);
+  --color-on-signal: var(--on-signal);
+  --color-signal-text: var(--signal-text);
+  --color-go: var(--go);
+  --color-go-text: var(--go-text);
+  --color-hot: var(--hot);
+  --color-stop: var(--stop);
+  --color-on-stop: var(--on-stop);
+  --color-stop-text: var(--stop-text);
+  --color-platform: var(--platform);
+  --color-on-platform: var(--on-platform);
+  --font-board: 'Martian Mono', ui-monospace, monospace;
+  --font-sans: 'Hanken Grotesk', system-ui, sans-serif;
+  --radius-flap: 3px;
+}
+
+@layer base {
+  body {
+    @apply bg-board text-ink font-sans antialiased;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--signal);
+    outline-offset: 2px;
+  }
+
+  input,
+  select {
+    font-size: 16px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 font-semibold transition-colors disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-signal text-on-signal hover:brightness-95 disabled:bg-transparent disabled:text-muted disabled:border disabled:border-dashed disabled:border-hairline;
+  }
+  .btn-quiet {
+    @apply btn border border-hairline text-ink hover:border-muted;
+  }
+  .btn-danger {
+    @apply btn bg-stop text-on-stop hover:brightness-95;
+  }
+  .field {
+    @apply block w-full min-h-11 rounded-md border border-hairline bg-panel px-3 text-ink placeholder:text-muted focus:border-signal;
+  }
+  .label {
+    @apply mb-1 block text-sm font-semibold text-muted;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* The one motion in the system: a flap flipping when its value changes. */
+@keyframes flap-flip {
+  0% {
+    transform: rotateX(90deg);
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}
+
+.flap-flip {
+  animation: flap-flip 120ms ease-out both;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flap-flip {
+    animation: none;
+  }
+}

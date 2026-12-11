@@ -1,0 +1,42 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { makeEvent, NOW } from '../test/fixtures';
+import { EventRow } from './EventRow';
+
+function renderRow(event = makeEvent(), onBook = vi.fn()) {
+  render(<EventRow event={event} now={NOW} onBook={onBook} />);
+  return { onBook };
+}
+
+describe('EventRow', () => {
+  it('shows the event name, venue, category code and price', () => {
+    renderRow();
+    expect(screen.getByText('Rock Night Live')).toBeInTheDocument();
+    expect(screen.getByText('Phoenix Arena, Mumbai')).toBeInTheDocument();
+    expect(screen.getByLabelText('Category: Concert')).toBeInTheDocument();
+    expect(screen.getByText('₹1,200')).toBeInTheDocument();
+  });
+
+  it('opens booking when Book is pressed', async () => {
+    const event = makeEvent();
+    const { onBook } = renderRow(event);
+    await userEvent.click(screen.getByRole('button', { name: /book/i }));
+    expect(onBook).toHaveBeenCalledWith(event);
+  });
+
+  it('disables Book and says why when the event is sold out', () => {
+    renderRow(makeEvent({ seatsAvailable: 0 }));
+    expect(screen.getByRole('button', { name: /sold out/i })).toBeDisabled();
+  });
+
+  it('disables Book once the event has started', () => {
+    renderRow(makeEvent({ startsAt: '2027-01-10T11:00:00.000Z' }));
+    expect(screen.getByRole('button', { name: /started/i })).toBeDisabled();
+  });
+
+  it('warns when only a few seats are left', () => {
+    renderRow(makeEvent({ seatsAvailable: 4 }));
+    expect(screen.getByText('4 left')).toBeInTheDocument();
+  });
+});
