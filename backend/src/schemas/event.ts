@@ -21,6 +21,14 @@ const startsAt = z.iso
 /** Price in paise (minor units). */
 const ticketPrice = z.number().int('Price must be a whole number of paise.').min(0, 'Price cannot be negative.');
 
+/** Optional link to the organiser's own page. Only https, so tickets never point at unsafe pages. */
+const organiserUrl = z
+  .url({ protocol: /^https$/, message: 'Organiser link must be a full https:// address.' })
+  .trim()
+  .max(500)
+  .nullable()
+  .optional();
+
 export const createEventSchema = z.object({
   code,
   name: text('Name'),
@@ -29,6 +37,7 @@ export const createEventSchema = z.object({
   startsAt,
   ticketPrice,
   seatsAvailable: z.number().int('Seats must be a whole number.').min(0, 'Seats cannot be negative.'),
+  organiserUrl,
 });
 
 export const updateEventSchema = createEventSchema

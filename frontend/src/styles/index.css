@@ -1,7 +1,7 @@
 /*
  * Departures design system tokens (see docs/05-design-system.md).
  * Night board (dark) is the default; .dark is toggled on <html>.
- * Colour means status: signal = act, go = confirmed, hot = running out, stop = destructive.
+ * Colour means status: signal (violet) = act, go = confirmed, hot = running out, stop = destructive.
  * Tickets are printed paper: each category has its own ticket colour, the same in both themes,
  * always with dark ticket ink on it.
  */
@@ -18,9 +18,9 @@
   --text: #1b1d21;
   --text-muted: #4a4f57;
   --hairline: #d5d6d2;
-  --signal: #f7c600;
-  --on-signal: #22252a;
-  --signal-text: #7a5e00;
+  --signal: #6a45f5;
+  --on-signal: #ffffff;
+  --signal-text: #5532e0;
   --go: #3dd68c;
   --go-text: #11703f;
   --hot: #a82f0c;
@@ -30,6 +30,9 @@
   --platform: #1f5fb8;
   --on-platform: #ffffff;
   --ticket-ink: #1b1b1f;
+  --ticket-paper: #ffffff;
+  /* The action colour printed on paper tickets, the same in both themes. */
+  --ticket-action: #6a45f5;
   --ticket-concert: #c9a2ff;
   --ticket-conference: #62c6f2;
   --ticket-sports: #86e05a;
@@ -47,7 +50,9 @@
   --text: #f2f2ee;
   --text-muted: #c9ccd1;
   --hairline: #3a3e45;
-  --signal-text: #f7c600;
+  --signal: #a48cff;
+  --on-signal: #1b1b1f;
+  --signal-text: #bba8ff;
   --go-text: #3dd68c;
   --hot: #ff6b4a;
   --stop-text: #ff7a85;
@@ -77,6 +82,8 @@
   --color-platform: var(--platform);
   --color-on-platform: var(--on-platform);
   --color-ticket-ink: var(--ticket-ink);
+  --color-ticket-paper: var(--ticket-paper);
+  --color-ticket-action: var(--ticket-action);
   --color-ticket-concert: var(--ticket-concert);
   --color-ticket-conference: var(--ticket-conference);
   --color-ticket-sports: var(--ticket-sports);
@@ -156,105 +163,15 @@
   );
 }
 
-/* Category bullets as pool balls: a glossy sphere with a white disc carrying the letter. */
-.pool-ball {
-  display: inline-grid;
-  flex-shrink: 0;
-  place-items: center;
-  border-radius: 9999px;
-  border: 2px solid var(--ticket-ink);
-  background-image:
-    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.85) 0 8%, rgba(255, 255, 255, 0) 28%),
-    radial-gradient(circle at 70% 75%, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0) 60%);
-}
-
-.pool-ball-disc {
-  display: grid;
-  place-items: center;
-  width: 62%;
-  height: 62%;
-  border-radius: 9999px;
-  background: #fff;
-  color: var(--ticket-ink);
-  font-family: var(--font-board);
-  font-size: 0.62rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
-/* The metro track: two steel rails over timber sleepers. */
-.rail-track {
+/* A railway track running down the page: two steel rails over timber sleepers. */
+.rail-track-vertical {
   background:
-    linear-gradient(#9aa0a8, #9aa0a8) top / 100% 2px no-repeat,
-    linear-gradient(#9aa0a8, #9aa0a8) bottom / 100% 2px no-repeat,
-    repeating-linear-gradient(90deg, #3b2f25 0 6px, transparent 6px 18px);
+    linear-gradient(var(--text-muted), var(--text-muted)) left / 3px 100% no-repeat,
+    linear-gradient(var(--text-muted), var(--text-muted)) right / 3px 100% no-repeat,
+    repeating-linear-gradient(180deg, var(--hairline) 0 6px, transparent 6px 16px);
 }
 
-.rail-wheel {
-  width: 14px;
-  height: 14px;
-  border-radius: 9999px;
-  border: 2px solid #9aa0a8;
-  background:
-    linear-gradient(#9aa0a8, #9aa0a8) center / 2px 100% no-repeat,
-    linear-gradient(#9aa0a8, #9aa0a8) center / 100% 2px no-repeat,
-    #1b1b1f;
-}
-
-/* The flaps flip when a value changes; the train runs along the board's track. */
-@keyframes rail-run {
-  from {
-    left: -30rem;
-  }
-  to {
-    left: 100%;
-  }
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes ball-roll-in {
-  from {
-    transform: translateX(6rem) rotate(540deg);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-.rail-train {
-  animation: rail-run 16s linear infinite;
-}
-
-.rail-wheel {
-  animation: spin 0.6s linear infinite;
-}
-
-.rail-ball {
-  animation: spin 2.4s linear infinite;
-}
-
-.rail-headlight {
-  box-shadow: 0 0 12px 4px rgba(255, 255, 255, 0.6);
-}
-
-/* Board line bullets roll into place when the board appears. */
-.ball-roll-in {
-  animation: ball-roll-in 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-/* Hovering a ticket gives its pool ball a spin. */
-.group:hover .ball-spin {
-  animation: spin 700ms ease-out;
-}
-
-/* A flap flipping when its value changes. */
+/* A flap flipping when its value changes. (The other motion, the train pulling in, is SVG in MetroMap.) */
 @keyframes flap-flip {
   0% {
     transform: rotateX(90deg);
@@ -270,16 +187,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flap-flip,
-  .rail-wheel,
-  .rail-ball,
-  .ball-roll-in,
-  .group:hover .ball-spin {
+  .flap-flip {
     animation: none;
-  }
-
-  .rail-train {
-    animation: none;
-    left: calc(50% - 12rem);
   }
 }

@@ -4,11 +4,12 @@ import { api } from '../api/client';
 import type { EventFilters, TicketEvent } from '../api/types';
 import { EmptyBoard, ErrorBoard, LoadingBoard } from '../components/BoardStates';
 import { BookingModal } from '../components/BookingModal';
-import { DepartureBoard } from '../components/DepartureBoard';
 import { EventRow } from '../components/EventRow';
 import { FilterBar } from '../components/FilterBar';
+import { Hero } from '../components/Hero';
 import { useToast } from '../context/ToastContext';
 import { useNow } from '../hooks/useNow';
+import { ticketColour } from '../utils/categoryStyle';
 
 const hasFilters = (filters: EventFilters) => Object.values(filters).some((value) => value);
 
@@ -17,20 +18,28 @@ function resultsLabel(count: number, filtered: boolean): string {
   return `${count} upcoming ${count === 1 ? 'event' : 'events'}`;
 }
 
-/** The home page: every upcoming event on a departures board, with search and booking. */
+/** The home page: every upcoming event as a ticket, with search and booking. */
 export function EventsPage() {
   const now = useNow();
   const toast = useToast();
   const navigate = useNavigate();
   const [filters, setFilters] = useState<EventFilters>({});
   const [events, setEvents] = useState<TicketEvent[] | null>(null);
+  // The unfiltered list, kept so the on-sale count stays the same while filters are applied.
+  const [allEvents, setAllEvents] = useState<TicketEvent[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [booking, setBooking] = useState<TicketEvent | null>(null);
 
   const load = useCallback(async () => {
     setError(null);
     try {
-      setEvents(hasFilters(filters) ? await api.searchEvents(filters) : await api.listEvents());
+      if (hasFilters(filters)) {
+        setEvents(await api.searchEvents(filters));
+      } else {
+        const upcoming = await api.listEvents();
+        setEvents(upcoming);
+        setAllEvents(upcoming);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not load events.');
     }
@@ -53,14 +62,7 @@ export function EventsPage() {
 
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-board text-4xl font-semibold uppercase leading-none [font-stretch:75%] sm:text-6xl">Upcoming events</h1>
-          <p className="mt-2 text-muted">Pick an event and book your tickets.</p>
-        </div>
-      </div>
-
-      {events && events.length > 0 && !hasFilters(filters) && <DepartureBoard events={events} now={now} />}
+      <Hero events={hasFilters(filters) ? allEvents : events} now={now} />
 
       <FilterBar onSearch={setFilters} />
 
@@ -79,9 +81,18 @@ export function EventsPage() {
           <p className="mb-3 text-sm font-semibold text-muted" aria-live="polite">
             {resultsLabel(events.length, hasFilters(filters))}
           </p>
-          <ul className="grid gap-4 xl:grid-cols-2" aria-label="Events">
+          {/* On wide screens the tickets hang off a railway track, one station stop per event. */}
+          <ul className="relative grid gap-5 lg:pl-20" aria-label="Events">
+            <span aria-hidden="true" className="rail-track-vertical absolute inset-y-0 left-6 hidden w-8 lg:block" />
             {events.map((event) => (
-              <EventRow key={event.id} event={event} now={now} onBook={setBooking} />
+              <li key={event.id} className="relative">
+                <span aria-hidden="true" className="absolute -left-[1.625rem] top-1/2 hidden h-[3px] w-[1.625rem] -translate-y-1/2 bg-ink lg:block" />
+                <span
+                  aria-hidden="true"
+                  className={`absolute -left-[3.375rem] top-1/2 hidden h-7 w-7 -translate-y-1/2 rounded-full border-[5px] border-ink lg:block ${ticketColour[event.category]}`}
+                />
+                <EventRow event={event} now={now} onBook={setBooking} />
+              </li>
             ))}
           </ul>
         </>

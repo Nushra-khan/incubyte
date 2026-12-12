@@ -30,6 +30,7 @@ export function EventFormModal({ event, onSave, onClose }: EventFormModalProps) 
     startsAt: event ? toLocalInput(event.startsAt) : '',
     price: event ? paiseToRupees(event.ticketPrice) : '',
     seats: event ? String(event.seatsAvailable) : '',
+    organiserUrl: event?.organiserUrl ?? '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
@@ -58,6 +59,8 @@ export function EventFormModal({ event, onSave, onClose }: EventFormModalProps) 
         startsAt: new Date(form.startsAt).toISOString(),
         ticketPrice,
         seatsAvailable,
+        // An empty box clears the link.
+        organiserUrl: form.organiserUrl.trim() || null,
       });
     } catch (err) {
       if (err instanceof ApiError && err.details.length) {
@@ -126,6 +129,20 @@ export function EventFormModal({ event, onSave, onClose }: EventFormModalProps) 
           />
           {editing && <p className="mt-1 text-sm text-muted">Use Add seats to change this.</p>}
           {error('seatsAvailable')}
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="ev-organiser-url" className="label">Organiser's site (optional)</label>
+          <input
+            id="ev-organiser-url"
+            type="url"
+            inputMode="url"
+            className="field"
+            value={form.organiserUrl}
+            onChange={set('organiserUrl')}
+            placeholder="https://organiser.example/tickets"
+          />
+          <p className="mt-1 text-sm text-muted">Shown on the ticket so people can see details or pay on the organiser's own page.</p>
+          {error('organiserUrl')}
         </div>
         {errors.form && (
           <p role="alert" className="text-stop-text sm:col-span-2">

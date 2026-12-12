@@ -25,6 +25,8 @@ export interface TicketEvent {
   startsAt: string;
   ticketPrice: number;
   seatsAvailable: number;
+  /** Optional https link to the organiser's own page. */
+  organiserUrl?: string | null;
 }
 
 export interface Booking {

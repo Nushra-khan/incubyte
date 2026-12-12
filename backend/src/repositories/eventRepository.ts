@@ -10,6 +10,7 @@ export interface Event {
   startsAt: Date;
   ticketPrice: number;
   seatsAvailable: number;
+  organiserUrl: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -23,6 +24,7 @@ interface EventRow {
   starts_at: Date;
   ticket_price: number;
   seats_available: number;
+  organiser_url: string | null;
   created_at: Date;
   updated_at: Date;
 }
@@ -37,6 +39,7 @@ export function toEvent(row: EventRow): Event {
     startsAt: row.starts_at,
     ticketPrice: row.ticket_price,
     seatsAvailable: row.seats_available,
+    organiserUrl: row.organiser_url,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -50,6 +53,7 @@ const columns: Record<keyof UpdateEventInput, string> = {
   category: 'category',
   startsAt: 'starts_at',
   ticketPrice: 'ticket_price',
+  organiserUrl: 'organiser_url',
 };
 
 /** Escapes LIKE wildcards so user input is matched literally. */
@@ -62,9 +66,18 @@ export class EventRepository {
 
   async create(input: CreateEventInput): Promise<Event> {
     const { rows } = await this.db.query<EventRow>(
-      `INSERT INTO events (code, name, venue, category, starts_at, ticket_price, seats_available)
-       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
-      [input.code, input.name, input.venue, input.category, input.startsAt, input.ticketPrice, input.seatsAvailable],
+      `INSERT INTO events (code, name, venue, category, starts_at, ticket_price, seats_available, organiser_url)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
+      [
+        input.code,
+        input.name,
+        input.venue,
+        input.category,
+        input.startsAt,
+        input.ticketPrice,
+        input.seatsAvailable,
+        input.organiserUrl ?? null,
+      ],
     );
     return toEvent(rows[0]);
   }

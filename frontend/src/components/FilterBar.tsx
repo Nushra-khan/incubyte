@@ -50,16 +50,22 @@ export function FilterBar({ onSearch }: FilterBarProps) {
   }
 
   const fieldClass =
-    'block w-full min-h-11 rounded-sm border-2 border-ticket-ink bg-white/80 px-3 font-board text-sm text-ticket-ink placeholder:text-ticket-ink/50 focus:bg-white focus:outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ticket-ink';
+    'block w-full min-h-11 rounded-sm border-2 border-ticket-ink bg-[#f3f2ef] px-3 font-board text-sm text-ticket-ink placeholder:text-ticket-ink/50 focus:bg-white focus:outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ticket-ink';
   const labelClass = 'mb-1 block font-board text-[11px] font-semibold uppercase tracking-wide';
 
   return (
     <form
       onSubmit={submit}
-      className="relative mb-8 rounded-md bg-signal text-ticket-ink lg:grid lg:grid-cols-[minmax(0,1fr)_11rem] lg:ticket-notch lg:[--tear:calc(100%-11rem)]"
+      className="relative mb-8 overflow-hidden rounded-md bg-ticket-paper text-ticket-ink [color-scheme:light] shadow-[0_14px_32px_-20px_rgba(0,0,0,0.6)] lg:grid lg:grid-cols-[minmax(0,1fr)_11rem] lg:ticket-notch lg:[--tear:calc(100%-11rem)]"
       aria-label="Search events"
     >
-      <div className="p-4 sm:p-5">
+      <div className="relative p-4 pl-6 sm:p-5 sm:pl-7">
+        <span aria-hidden="true" className="absolute inset-y-0 left-0 flex w-2 flex-col">
+          <span className="flex-1 bg-ticket-concert" />
+          <span className="flex-1 bg-ticket-conference" />
+          <span className="flex-1 bg-ticket-sports" />
+          <span className="flex-1 bg-ticket-theatre" />
+        </span>
         <div className="flex items-center justify-between gap-3">
           <p className="font-board text-sm font-semibold uppercase tracking-wide">Find your ticket</p>
           <button
@@ -106,7 +112,7 @@ export function FilterBar({ onSearch }: FilterBarProps) {
               {[{ value: '', label: 'Any' }, ...CATEGORIES.map((c) => ({ value: c, label: categoryName(c) }))].map((option) => (
                 <label
                   key={option.value || 'any'}
-                  className="flex cursor-pointer items-center gap-2 rounded-full border-2 border-ticket-ink py-1 pl-1 pr-3 font-board text-xs font-semibold has-[:checked]:bg-ticket-ink has-[:checked]:text-white has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ticket-ink"
+                  className="flex cursor-pointer items-center gap-2 rounded-full border-2 border-ticket-ink py-1 pl-1 pr-3 font-board text-xs font-semibold has-[:checked]:border-ticket-action has-[:checked]:bg-ticket-action has-[:checked]:text-white has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ticket-ink"
                 >
                   <input
                     type="radio"
@@ -142,7 +148,7 @@ export function FilterBar({ onSearch }: FilterBarProps) {
         className={`${open ? 'flex' : 'hidden'} flex-col gap-2 border-t-2 border-dashed border-ticket-ink/70 p-4 md:flex lg:justify-center lg:border-l-2 lg:border-t-0`}
       >
         <span className="hidden font-board text-[11px] font-semibold uppercase tracking-wide lg:block">Admit one</span>
-        <button type="submit" className="btn w-full bg-ticket-ink text-white hover:bg-black">
+        <button type="submit" className="btn w-full bg-ticket-action text-white hover:brightness-110">
           Search
         </button>
         <button type="button" className="btn w-full border-2 border-ticket-ink" onClick={clear}>

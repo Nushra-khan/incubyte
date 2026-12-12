@@ -20,7 +20,7 @@ interface FlapWordProps {
   /** What a screen reader should hear, e.g. "Tickets: 2". Defaults to the text. Pass "" for purely decorative flaps. */
   label?: string;
   size?: FlapSize;
-  /** Character colour: the default flap text, or signal yellow for headline boards. */
+  /** Character colour: the default flap text, or the signal accent for headline boards. */
   tone?: FlapTone;
   className?: string;
 }

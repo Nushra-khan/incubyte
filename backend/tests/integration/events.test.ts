@@ -163,6 +163,41 @@ describe('GET /api/events/search', () => {
   });
 });
 
+describe("an event's organiser link", () => {
+  it('is empty unless the admin sets one', async () => {
+    const event = await createEvent();
+    expect(event.organiserUrl).toBeNull();
+  });
+
+  it('is stored when the admin gives an https link', async () => {
+    const event = await createEvent({ organiserUrl: 'https://www.ncpamumbai.com/' });
+    expect(event.organiserUrl).toBe('https://www.ncpamumbai.com/');
+  });
+
+  it.each([
+    ['plain text', 'not a link'],
+    ['an http link', 'http://example.com/tickets'],
+    ['a script link', 'javascript:alert(1)'],
+  ])('rejects %s, so tickets only ever link to secure pages', async (_label, organiserUrl) => {
+    const res = await request(app).post('/api/events').set(auth(adminToken)).send(newEvent({ organiserUrl }));
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('can be changed and removed later', async () => {
+    const event = await createEvent();
+    const set = await request(app)
+      .put(`/api/events/${event.id}`)
+      .set(auth(adminToken))
+      .send({ organiserUrl: 'https://example.com/tickets' });
+    const cleared = await request(app).put(`/api/events/${event.id}`).set(auth(adminToken)).send({ organiserUrl: null });
+
+    expect(set.body.organiserUrl).toBe('https://example.com/tickets');
+    expect(cleared.status).toBe(200);
+    expect(cleared.body.organiserUrl).toBeNull();
+  });
+});
+
 describe('PUT /api/events/:id', () => {
   it('updates the details of an event', async () => {
     const event = await createEvent();

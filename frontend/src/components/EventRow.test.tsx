@@ -40,6 +40,19 @@ describe('EventRow', () => {
     expect(screen.getByText('In 3 days')).toBeInTheDocument();
   });
 
+  it("links to the organiser's site in a new tab when the event has one", () => {
+    renderRow(makeEvent({ organiserUrl: 'https://example.com/rock-night' }));
+    const link = screen.getByRole('link', { name: "Organiser's site for Rock Night Live (opens in a new tab)" });
+    expect(link).toHaveAttribute('href', 'https://example.com/rock-night');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('shows no organiser link when the event has none', () => {
+    renderRow();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
   it('warns when only a few seats are left', () => {
     renderRow(makeEvent({ seatsAvailable: 4 }));
     expect(screen.getByText('4 left')).toBeInTheDocument();

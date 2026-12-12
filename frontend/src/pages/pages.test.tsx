@@ -226,11 +226,18 @@ describe('AdminPage', () => {
     await userEvent.type(within(dialog).getByLabelText('Date and time'), '2099-03-01T19:30');
     await userEvent.type(within(dialog).getByLabelText('Ticket price (₹)'), '650');
     await userEvent.type(within(dialog).getByLabelText('Seats available'), '90');
+    await userEvent.type(within(dialog).getByLabelText("Organiser's site (optional)"), 'https://example.com/macbeth');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Add event' }));
 
     await waitFor(() =>
       expect(mocked.createEvent).toHaveBeenCalledWith(
-        expect.objectContaining({ code: 'thr-macbeth', category: 'THEATRE', ticketPrice: 65000, seatsAvailable: 90 }),
+        expect.objectContaining({
+          code: 'thr-macbeth',
+          category: 'THEATRE',
+          ticketPrice: 65000,
+          seatsAvailable: 90,
+          organiserUrl: 'https://example.com/macbeth',
+        }),
       ),
     );
   });

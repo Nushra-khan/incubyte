@@ -21,8 +21,8 @@ export function EventRow({ event, now, onBook }: EventRowProps) {
   const paper = status.canBook ? ticketColour[event.category] : 'bg-ticket-void';
 
   return (
-    <li
-      className={`group relative grid grid-cols-[4.5rem_minmax(0,1fr)] text-ticket-ink sm:grid-cols-[5.5rem_minmax(0,1fr)_10.5rem] md:ticket-notch md:[--tear:calc(100%-10.5rem)] ${paper} rounded-md shadow-[0_10px_24px_-14px_rgba(0,0,0,0.7)] transition-transform hover:-translate-y-1 hover:rotate-0 xl:odd:-rotate-[0.5deg] xl:even:rotate-[0.5deg]`}
+    <article
+      className={`relative grid grid-cols-[4.5rem_minmax(0,1fr)] text-ticket-ink sm:grid-cols-[5.5rem_minmax(0,1fr)_10.5rem] md:ticket-notch md:[--tear:calc(100%-10.5rem)] ${paper} rounded-md shadow-[0_10px_24px_-14px_rgba(0,0,0,0.7)] transition-transform hover:-translate-y-1`}
     >
       {/* Date block */}
       <div
@@ -53,7 +53,20 @@ export function EventRow({ event, now, onBook }: EventRowProps) {
         <p className="mt-2 inline-block max-w-full truncate rounded-sm bg-ticket-ink px-2 py-0.5 font-board text-[11px] font-semibold uppercase tracking-wide text-white">
           {event.venue}
         </p>
-        <p className="mt-2 font-board text-xs">{event.code}</p>
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-board text-xs">
+          <span>{event.code}</span>
+          {event.organiserUrl && (
+            <a
+              href={event.organiserUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Organiser's site for ${event.name} (opens in a new tab)`}
+              className="font-semibold underline decoration-2 underline-offset-4 hover:decoration-4"
+            >
+              Organiser's site ↗
+            </a>
+          )}
+        </div>
       </div>
 
       {/* Tear-off stub */}
@@ -86,6 +99,6 @@ export function EventRow({ event, now, onBook }: EventRowProps) {
           {status.reason}
         </span>
       )}
-    </li>
+    </article>
   );
 }

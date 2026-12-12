@@ -90,11 +90,11 @@ cd backend
 cp .env.example .env      # then set JWT_SECRET and the ADMIN_* values
 npm install
 npm run migrate           # creates the tables
-npm run seed              # creates the admin account and sample events
+npm run seed              # creates the admin, an optional demo user and sample events
 npm run dev               # API on http://localhost:4000
 ```
 
-The seed script creates an admin from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`. Anyone who registers through the app is a regular user, so the seed script is the only way to make an admin.
+The seed script creates an admin from `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`. Anyone who registers through the app is a regular user, so the seed script is the only way to make an admin. If `DEMO_USER_EMAIL` and `DEMO_USER_PASSWORD` are set, it also creates a regular user account for trying bookings.
 
 ### 3. Start the frontend
 
@@ -104,7 +104,7 @@ npm install
 npm run dev               # app on http://localhost:5173
 ```
 
-Vite forwards `/api` requests to the backend, so no extra configuration is needed. Open http://localhost:5173, register an account, or log in as the seeded admin.
+Vite forwards `/api` requests to the backend, so no extra configuration is needed. Open http://localhost:5173, register an account, or log in as the seeded admin or demo user.
 
 ### Running the tests
 
@@ -158,6 +158,7 @@ Status codes: 400 for invalid input, 401 when not logged in, 403 for the wrong r
 - **Money as integers.** Prices are stored in paise to avoid floating-point rounding.
 - **Time is injectable.** Services read the current time from a `Clock`, so tests for "has the event started?" are exact and never flaky.
 - **Seats aren't editable through PUT.** They change only through bookings, cancellations and add-seats, so an admin saving an edit can't overwrite seats that were just booked.
+- **Payments stay with the organiser (my addition, not in the assignment).** The app never takes payment: booking only reserves seats. An admin can give each event an optional link to the organiser's own page, shown on the ticket and opened in a new tab, for details or payment there. Only `https://` links are accepted, checked by both the API and the database, so a ticket can't point at an unsafe page.
 - **Deleting an event with bookings is refused.** The assignment requires every booking to be stored, so the database foreign key blocks the delete and the API explains why.
 - **Gaps the assignment leaves open** (registration fields, how admins are created, search over past events, and so on) are listed with the choice made for each in [`docs/01-document-analysis.md`](docs/01-document-analysis.md#12-ambiguities-and-missing-information).
 

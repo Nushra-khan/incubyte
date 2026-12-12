@@ -39,7 +39,13 @@ export function Layout() {
             </button>
             {user && (
               <>
-                <span className="hidden text-sm text-muted sm:inline">{user.name}</span>
+                <span className="hidden items-center gap-2 text-sm text-muted sm:inline-flex">
+                  {isAdmin ? (
+                    <span className="rounded-full bg-platform px-2 py-0.5 text-xs font-semibold text-on-platform">Admin</span>
+                  ) : (
+                    user.name
+                  )}
+                </span>
                 <button type="button" className="btn-quiet min-h-9 px-3 text-sm" onClick={logout}>
                   Log out
                 </button>
@@ -47,11 +53,6 @@ export function Layout() {
             )}
           </div>
         </div>
-        {isAdmin && (
-          <div className="bg-platform px-4 py-1 text-center text-xs font-semibold text-on-platform">
-            Signed in as admin
-          </div>
-        )}
       </header>
       <main className="mx-auto max-w-[1240px] px-4 py-6 sm:py-10">
         <Outlet />
