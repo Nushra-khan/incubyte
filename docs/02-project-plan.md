@@ -29,7 +29,7 @@ A full-stack single-page app where logged-in users browse, search and book ticke
 | Frontend: admin | Manage events page: add, edit, delete, add seats | [REQ] |
 | Cross-cutting | Validation with field errors, one error format, security headers, CORS, health check | [REC] |
 | Deliverables | README (setup, screenshots, My AI Usage), test report, `prompts/` | [REQ] |
-| Optional | Live deployment | [REQ, optional] — not done yet |
+| Optional | Live deployment | [REQ, optional] — config ready (`render.yaml`, `frontend/vercel.json`); needs the developer's accounts |
 
 ## 4. User stories
 
@@ -209,7 +209,7 @@ Results: backend 96 tests, 96.9% statements; frontend 65 tests, ~86% statements.
 
 - **Local (documented in the README):** PostgreSQL via Docker Compose or a local install → `backend: npm install, migrate, seed, dev` → `frontend: npm install, dev`.
 - **CI:** GitHub Actions runs backend typecheck and tests against a PostgreSQL service container, and frontend tests and a production build, on every push.
-- **Live deployment (optional, not done yet):** a suitable setup is the frontend on Vercel or Netlify (`VITE_API_URL` set to the API), the backend on Render or Railway (`npm run build && npm start`, with `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`), and a hosted PostgreSQL such as Neon. Run `npm run migrate` and `npm run seed` once against the hosted database.
+- **Live deployment (optional, config ready):** the API and a PostgreSQL 16 database on Render from `render.yaml` (free plans, `JWT_SECRET` generated), the frontend on Vercel from `frontend/vercel.json` with `VITE_API_URL` pointing at the API. `npm run build` copies the SQL migrations into `dist/`, and `npm run start:deploy` runs the compiled seed (migrations, admin, sample events, all idempotent) before starting the server, so no shell access is needed on the free plan. Steps are in the README under "Deploying it".
 
 ## 13. Build order that was followed
 

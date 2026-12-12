@@ -226,7 +226,7 @@ helmet + restricted CORS; generic login error; no stack traces in production res
 - Local: Docker Compose Postgres + npm scripts; README steps verified on a clean clone [REQ: instructions].
 - `.env.example` for both apps.
 - CI on push [REC].
-- Optional live deployment (Vercel + Render + Neon) [REQ-optional].
+- Optional live deployment (Vercel for the frontend, Render for the API and PostgreSQL) [REQ-optional]; config in `render.yaml` and `frontend/vercel.json`.
 
 ## 15. Process & submission requirements [REQ]
 
@@ -275,4 +275,4 @@ Every explicit requirement, where it lives, and the test that proves it. Backend
 | README: explanation, setup, screenshots, My AI Usage | `README.md` | — |
 | Test report | `docs/test-report/` | — |
 | `prompts/` with unedited chats | `prompts/` | ⏳ to be exported by the developer |
-| Deployed app (optional) | — | Not done |
+| Deployed app (optional) | `render.yaml`, `frontend/vercel.json` | Config ready, not yet deployed |

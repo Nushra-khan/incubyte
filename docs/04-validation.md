@@ -33,7 +33,7 @@ Every explicit requirement in the assignment maps to code and to at least one te
 
 1. **Export every AI chat into `prompts/`** exactly as the tool saves it. Only the developer can do this, and the assignment says edited or summarised history may lead to rejection. Redact only credentials, personal information and local paths.
 2. **Review the "My AI Usage" section** in the README. It was drafted from this project's history in the developer's voice; every statement must be true for them.
-3. **Optional:** deploy for brownie points (`02 §12` has a ready plan).
+3. **Optional:** deploy for brownie points. `render.yaml` and `frontend/vercel.json` are in the repo, the production start path was run against an empty database, and the README lists the steps.
 4. **Submit** the public repo link, or a bundle: `git bundle create <full-name>.bundle --all` then `git bundle verify <full-name>.bundle`.
 
 ## 3. Scope check (nothing unnecessary)

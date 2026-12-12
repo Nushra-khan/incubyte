@@ -58,6 +58,7 @@ frontend/
     hooks/         current time, theme
 docs/              planning documents, design system, screenshots, test report
 prompts/           AI chat history (see "My AI Usage")
+render.yaml        Render Blueprint for the API and database
 ```
 
 ## Running it locally
@@ -112,6 +113,16 @@ cd backend && npm test            # needs the tickets_test database
 cd frontend && npm test
 npm run test:coverage             # in either folder, for a coverage report
 ```
+
+## Deploying it
+
+The repository is ready to deploy on free plans. Both steps need your own accounts.
+
+1. **API and database on Render.** In Render choose **New > Blueprint** and pick this repository. [`render.yaml`](render.yaml) creates a PostgreSQL 16 database and the API, and generates `JWT_SECRET`. Render asks for `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `CORS_ORIGIN` (the frontend URL from step 2; enter a placeholder first and update it afterwards). On every start, `npm run start:deploy` applies migrations, creates the admin and sample events if they are missing, then starts the API. Check `https://<api>.onrender.com/api/health`.
+2. **Frontend on Vercel.** Import the repository, set **Root Directory** to `frontend` and add `VITE_API_URL=https://<api>.onrender.com`. [`frontend/vercel.json`](frontend/vercel.json) sends every path to `index.html` so page refreshes work.
+3. Put the Vercel URL into the API's `CORS_ORIGIN` on Render and redeploy the API.
+
+Free-plan limits: the Render API sleeps after 15 minutes idle, so the first request can take up to a minute, and a free Render database expires after 30 days.
 
 ## API
 
