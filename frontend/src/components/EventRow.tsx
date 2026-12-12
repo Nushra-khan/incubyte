@@ -22,7 +22,7 @@ export function EventRow({ event, now, onBook }: EventRowProps) {
 
   return (
     <li
-      className={`relative grid grid-cols-[4.5rem_minmax(0,1fr)] text-ticket-ink sm:grid-cols-[5.5rem_minmax(0,1fr)_10.5rem] md:ticket-notch md:[--tear:calc(100%-10.5rem)] ${paper} rounded-md shadow-[0_10px_24px_-14px_rgba(0,0,0,0.7)] transition-transform hover:-translate-y-1 hover:rotate-0 xl:odd:-rotate-[0.5deg] xl:even:rotate-[0.5deg]`}
+      className={`group relative grid grid-cols-[4.5rem_minmax(0,1fr)] text-ticket-ink sm:grid-cols-[5.5rem_minmax(0,1fr)_10.5rem] md:ticket-notch md:[--tear:calc(100%-10.5rem)] ${paper} rounded-md shadow-[0_10px_24px_-14px_rgba(0,0,0,0.7)] transition-transform hover:-translate-y-1 hover:rotate-0 xl:odd:-rotate-[0.5deg] xl:even:rotate-[0.5deg]`}
     >
       {/* Date block */}
       <div

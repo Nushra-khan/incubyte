@@ -21,7 +21,7 @@ export function BookingRow({ booking, now, onCancel }: BookingRowProps) {
 
   return (
     <li
-      className={`relative grid grid-cols-[4.5rem_minmax(0,1fr)] rounded-md text-ticket-ink sm:grid-cols-[4.5rem_minmax(0,1fr)_12rem] md:ticket-notch md:[--tear:calc(100%-12rem)] ${paper}`}
+      className={`group relative grid grid-cols-[4.5rem_minmax(0,1fr)] rounded-md text-ticket-ink sm:grid-cols-[4.5rem_minmax(0,1fr)_12rem] md:ticket-notch md:[--tear:calc(100%-12rem)] ${paper}`}
     >
       <div
         className="flex flex-col items-center justify-center border-r-2 border-ticket-ink/80 px-2 py-3 font-board leading-none"

@@ -1,9 +1,9 @@
 import type { TicketEvent } from '../api/types';
-import { routeLetter, ticketColour } from '../utils/categoryStyle';
 import { departsIn } from '../utils/departures';
 import { bookability, LOW_SEATS_THRESHOLD } from '../utils/eventStatus';
 import { boardDate } from '../utils/format';
 import { FlapWord } from './Flap';
+import { PoolBall, RailLine } from './RailLine';
 
 /** Characters of destination shown per screen size, so the board never overflows. */
 const DESTINATION_WIDTH = { phone: 13, tablet: 16, desktop: 22 };
@@ -49,7 +49,7 @@ export function DepartureBoard({ events, now }: { events: TicketEvent[]; now: Da
         <span>DESTINATION</span>
         <span>LINE</span>
         <span className="hidden sm:block">STATUS</span>
-        {next.map((event) => {
+        {next.map((event, index) => {
           const date = boardDate(event.startsAt);
           const status = boardStatus(event, now);
           return (
@@ -68,11 +68,7 @@ export function DepartureBoard({ events, now }: { events: TicketEvent[]; now: Da
                   <FlapWord text={fit(event.name, DESTINATION_WIDTH.desktop)} size="sm" label="" />
                 </span>
               </span>
-              <span
-                className={`inline-grid h-6 w-6 place-items-center rounded-full border-2 border-ticket-ink text-xs text-ticket-ink ${ticketColour[event.category]}`}
-              >
-                {routeLetter[event.category]}
-              </span>
+              <PoolBall category={event.category} className="ball-roll-in" style={{ animationDelay: `${index * 140}ms` }} />
               <span className="hidden sm:block">
                 <FlapWord text={status.text.padEnd(8, ' ')} size="sm" tone={status.tone} label="" />
               </span>
@@ -80,6 +76,7 @@ export function DepartureBoard({ events, now }: { events: TicketEvent[]; now: Da
           );
         })}
       </div>
+      <RailLine />
     </div>
   );
 }
