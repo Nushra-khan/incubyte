@@ -170,8 +170,9 @@ Only deployment platforms are mentioned, and only as an optional extra.
 
 > **Resolved: AI co-author trailer.** This first conflicted with the developer's own rule of never
 > naming Claude in commits. On 10 Dec 2026 the developer chose to follow the assignment: the developer
-> is the author of every commit, and every AI-assisted commit ends with
-> `Co-authored-by: Claude <noreply@example.com>`. The PDF's sample address (`AI@users.noreply.github.com`)
+> is the author of every commit, and the AI-assisted build commits end with
+> `Co-authored-by: Claude <noreply@example.com>`. The first commit (planning docs) and the last two
+> (docs audit, deploy setup) were AI-assisted but carry no trailer, by the developer's choice. The PDF's sample address (`AI@users.noreply.github.com`)
 > is linked to a real GitHub account, which GitHub then lists as a contributor, so an address that
 > belongs to no account is used instead. Note that `git commit` collapses repeated
 > blank lines by default, so the two empty lines shown in the PDF appear as one; the trailer is still

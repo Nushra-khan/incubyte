@@ -232,7 +232,7 @@ helmet + restricted CORS; generic login error; no stack traces in production res
 
 - New repo; first commit after receiving the assessment; no reuse from earlier katas.
 - Frequent, descriptive commits narrating the journey (Conventional Commits style [REC]).
-- AI co-author trailer on every AI-assisted commit, in the format the PDF shows. Decided; see `04-validation.md §1`.
+- AI co-author trailer on every AI-assisted commit, in the format the PDF shows. Applied to the build commits; the first and last two commits have none (see `04-validation.md §1` and §5).
 - README: explanation, setup (backend + frontend), screenshots, "My AI Usage".
 - `prompts/`: every AI session, exported as-is (this planning conversation included).
 - Submit public GitHub link or verified git bundle.
@@ -271,7 +271,7 @@ Every explicit requirement, where it lives, and the test that proves it. Backend
 | Admin UI: add, update, delete events, add seats | `pages/AdminPage.tsx`, `EventFormModal.tsx` | `pages.test.tsx › AdminPage` |
 | Responsive, appealing design | Departures design system | Screenshots in `docs/screenshots/` (desktop, phone, both themes) |
 | TDD Red → Green → Refactor history | git history | `test:` commits followed by `feat:` / `refactor:` commits |
-| AI co-author trailer | every AI-assisted commit | `git log` |
+| AI co-author trailer | AI-assisted build commits (not the first or last two) | `git log` |
 | README: explanation, setup, screenshots, My AI Usage | `README.md` | — |
 | Test report | `docs/test-report/` | — |
 | `prompts/` with unedited chats | `prompts/` | ⏳ to be exported by the developer |

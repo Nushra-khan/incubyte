@@ -6,7 +6,7 @@
 
 | Decision | Outcome | Where it's recorded |
 |---|---|---|
-| AI co-author trailer vs. the developer's own "never credit Claude" rule | **Follow the assignment.** The developer authors every commit; AI-assisted commits end with `Co-authored-by: Claude <noreply@example.com>` (the PDF's sample address belongs to a real GitHub user) | `01 §11` |
+| AI co-author trailer vs. the developer's own "never credit Claude" rule | **Follow the assignment.** The developer authors every commit; AI-assisted build commits end with `Co-authored-by: Claude <noreply@example.com>` (the PDF's sample address belongs to a real GitHub user); the first commit and the last two have none | `01 §11` |
 | Backend stack | Node.js + TypeScript + Express 5 | `02 §6` |
 | Database | PostgreSQL 16 (Docker Compose or local) | `02 §6` |
 | Visual direction | "Departures" split-flap board, chosen from three proposals | `05-design-system.md` |
@@ -74,7 +74,7 @@ Be ready to explain these in the interview; each was a deliberate choice.
 - **No pagination.** Fine for kata-sized data; the `starts_at` index keeps queries fast as data grows.
 - **Fixed categories.** Adding one needs a migration (`ALTER TYPE … ADD VALUE`).
 - **No email verification or password reset.** Not required.
-- **Commit trailer formatting.** Git collapses the two blank lines the PDF shows into one; the `Co-authored-by` trailer itself is intact and recognised by GitHub.
+- **Commit trailers.** Git collapses the two blank lines the PDF shows into one; the trailer itself is intact and recognised by GitHub. The first commit (planning docs) and the last two (docs audit, deploy setup) were AI-assisted but have no trailer, which departs from the assignment's AI policy; the README says so openly.
 - **Default secrets in `.env.example`** (`JWT_SECRET`, `ADMIN_PASSWORD`) are placeholders and must be changed in any real deployment.
 
 ## 6. Architecture review

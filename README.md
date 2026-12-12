@@ -202,7 +202,7 @@ The backend has 96 tests at 97% statement coverage, and the frontend has 65 test
 - **Debugging.** Screenshots of the running app showed that the flap tiles disappeared in the dark theme, and a failing test showed that some admin form labels weren't linked to their inputs. Both were fixed in follow-up commits.
 - **Reviewing.** I asked Claude to audit all the documents against the assignment and the finished code. It updated them to match what was built, added a requirement-to-test traceability matrix, and fixed three small UI gaps the design system promised.
 
-Every commit where AI helped has a `Co-authored-by: Claude <noreply@example.com>` trailer, as the assignment asks. I used an address that belongs to no GitHub account, because the sample address in the assignment (`AI@users.noreply.github.com`) is linked to a real GitHub user, who would otherwise be listed as a contributor. My complete chat history is in [`prompts/`](prompts/).
+The build commits (setup through the UI fixes) end with a `Co-authored-by: Claude <noreply@example.com>` trailer, as the assignment asks. Claude also helped with the first commit (planning docs) and the last two (docs audit and deploy setup), but those three have no trailer. I used an address that belongs to no GitHub account, because the sample address in the assignment (`AI@users.noreply.github.com`) is linked to a real GitHub user, who would otherwise be listed as a contributor. My complete chat history is in [`prompts/`](prompts/).
 
 ### Reflection
 
