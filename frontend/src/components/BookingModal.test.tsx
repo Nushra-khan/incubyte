@@ -30,6 +30,11 @@ describe('BookingModal', () => {
     expect(screen.getByRole('button', { name: 'Add a ticket' })).toBeDisabled();
   });
 
+  it('says how many tickets can be booked', () => {
+    renderModal(3);
+    expect(screen.getByText('3 seats left')).toBeInTheDocument();
+  });
+
   it('books the chosen number of tickets', async () => {
     const { onConfirm } = renderModal();
     await userEvent.click(screen.getByRole('button', { name: 'Add a ticket' }));

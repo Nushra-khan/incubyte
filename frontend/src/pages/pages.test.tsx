@@ -75,6 +75,17 @@ describe('RegisterPage', () => {
     expect(await screen.findByText('Enter a valid email address.')).toBeInTheDocument();
   });
 
+  it('can show the password while typing it', async () => {
+    renderPage(<RegisterPage />, { path: '/register' });
+    const password = screen.getByLabelText('Password');
+    expect(password).toHaveAttribute('type', 'password');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(password).toHaveAttribute('type', 'text');
+    await userEvent.click(screen.getByRole('button', { name: 'Hide password' }));
+    expect(password).toHaveAttribute('type', 'password');
+  });
+
   it('creates the account', async () => {
     mocked.register.mockResolvedValue({ user: riya, token: 'jwt' });
     renderPage(<RegisterPage />, { path: '/register' });
@@ -94,6 +105,7 @@ describe('EventsPage', () => {
 
     expect(await screen.findByText('Rock Night Live')).toBeInTheDocument();
     expect(screen.getByText('DevCon India')).toBeInTheDocument();
+    expect(screen.getByText('2 upcoming events')).toBeInTheDocument();
   });
 
   it('books tickets and refreshes the board', async () => {
@@ -107,6 +119,7 @@ describe('EventsPage', () => {
 
     expect(mocked.book).toHaveBeenCalledWith('evt-1', 2);
     expect(await screen.findByRole('status')).toHaveTextContent('Booked 2 tickets for Rock Night Live');
+    expect(screen.getByRole('button', { name: 'View my bookings' })).toBeInTheDocument();
     expect(await screen.findByText('118')).toBeInTheDocument();
   });
 
@@ -121,6 +134,18 @@ describe('EventsPage', () => {
 
     expect(await screen.findByText(/No events match these filters/)).toBeInTheDocument();
     expect(mocked.searchEvents).toHaveBeenCalledWith(expect.objectContaining({ venue: 'Pune' }));
+  });
+
+  it('says how many events match the filters', async () => {
+    mocked.listEvents.mockResolvedValue([upcoming()]);
+    mocked.searchEvents.mockResolvedValue([upcoming()]);
+    renderPage(<EventsPage />, { user: riya });
+    await screen.findByText('Rock Night Live');
+
+    await userEvent.type(screen.getByLabelText('Venue'), 'Mumbai');
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    expect(await screen.findByText('1 event matches your filters')).toBeInTheDocument();
   });
 
   it('offers a retry when the board cannot load', async () => {
@@ -139,6 +164,22 @@ describe('MyBookingsPage', () => {
     mocked.myBookings.mockResolvedValue([]);
     renderPage(<MyBookingsPage />, { user: riya });
     expect(await screen.findByRole('link', { name: 'Browse upcoming events' })).toBeInTheDocument();
+  });
+
+  it('splits upcoming bookings from past and cancelled ones, with a summary', async () => {
+    const cancelled = makeBooking({
+      id: 'bkg-2',
+      status: 'CANCELLED',
+      event: { ...makeBooking().event, name: 'Hamlet', startsAt: '2099-03-01T14:00:00.000Z' },
+    });
+    mocked.myBookings.mockResolvedValue([cancelled, booking]);
+    renderPage(<MyBookingsPage />, { user: riya });
+
+    const upcomingSection = await screen.findByRole('region', { name: 'Upcoming' });
+    expect(within(upcomingSection).getByText('Rock Night Live')).toBeInTheDocument();
+    const pastSection = screen.getByRole('region', { name: 'Past and cancelled' });
+    expect(within(pastSection).getByText('Hamlet')).toBeInTheDocument();
+    expect(screen.getByText('1 upcoming booking · 2 tickets · ₹2,400')).toBeInTheDocument();
   });
 
   it('asks for confirmation, then cancels the booking', async () => {

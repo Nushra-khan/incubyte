@@ -35,6 +35,11 @@ describe('EventRow', () => {
     expect(screen.getByRole('button', { name: /started/i })).toBeDisabled();
   });
 
+  it('counts down to events in the next two weeks', () => {
+    renderRow(makeEvent({ startsAt: '2027-01-13T12:00:00.000Z' }));
+    expect(screen.getByText('In 3 days')).toBeInTheDocument();
+  });
+
   it('warns when only a few seats are left', () => {
     renderRow(makeEvent({ seatsAvailable: 4 }));
     expect(screen.getByText('4 left')).toBeInTheDocument();
