@@ -1,8 +1,13 @@
-import { render, screen } from '@testing-library/react';
+import { render as rtlRender, screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { MemoryRouter } from 'react-router';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { makeBooking, NOW } from '../test/fixtures';
 import { BookingRow } from './BookingRow';
+
+// Tickets contain links, so they render inside a router.
+const render = (ui: ReactElement) => rtlRender(ui, { wrapper: MemoryRouter });
 
 describe('BookingRow', () => {
   it('shows tickets, total and a Confirmed status', () => {

@@ -4,6 +4,7 @@ import { departsIn } from '../utils/departures';
 import { canCancel } from '../utils/eventStatus';
 import { boardDate, formatPrice, longDate } from '../utils/format';
 import { FlapWord } from './Flap';
+import { Link } from 'react-router';
 import { RouteBullet } from './RouteBullet';
 
 interface BookingRowProps {
@@ -62,6 +63,14 @@ export function BookingRow({ booking, now, onCancel }: BookingRowProps) {
           </span>
         ) : (
           <span className="rounded-sm bg-ticket-ink px-2 font-board text-xs font-semibold text-white">Confirmed</span>
+        )}
+        {!cancelled && (
+          <Link
+            to={`/bookings/${booking.id}/ticket`}
+            className="btn min-h-9 bg-ticket-ink px-3 text-sm text-white hover:bg-black sm:w-full"
+          >
+            View ticket
+          </Link>
         )}
         {canCancel(booking, now) && (
           <button

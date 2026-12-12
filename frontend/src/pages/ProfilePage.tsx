@@ -178,6 +178,67 @@ export function ProfilePage() {
           </Link>
         </div>
       </section>
+
+      <ChangePasswordForm />
     </>
+  );
+}
+
+/** Change your password: current one, then the new one twice so a typo can't lock you out. */
+function ChangePasswordForm() {
+  const toast = useToast();
+  const [form, setForm] = useState({ current: '', next: '', repeat: '' });
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (form.next.length < 8) return setError('Password must be at least 8 characters.');
+    if (form.next !== form.repeat) return setError('The new passwords do not match.');
+    setPending(true);
+    setError(null);
+    try {
+      await api.changePassword({ currentPassword: form.current, newPassword: form.next });
+      setForm({ current: '', next: '', repeat: '' });
+      toast.show('Password changed', 'success');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not change your password.');
+    } finally {
+      setPending(false);
+    }
+  }
+
+  const field = 'block min-h-11 w-full rounded-md border border-hairline bg-panel px-3 text-ink';
+  return (
+    <section aria-labelledby="password-title" className="mt-8 max-w-xl rounded-lg border border-hairline p-6">
+      <h2 id="password-title" className="mb-4 font-board text-lg font-semibold">
+        Change password
+      </h2>
+      <form onSubmit={submit} className="grid gap-4" noValidate>
+        <label>
+          <span className="label">Current password</span>
+          <input type="password" autoComplete="current-password" className={field} value={form.current} onChange={set('current')} />
+        </label>
+        <label>
+          <span className="label">New password</span>
+          <input type="password" autoComplete="new-password" className={field} value={form.next} onChange={set('next')} />
+        </label>
+        <label>
+          <span className="label">Repeat new password</span>
+          <input type="password" autoComplete="new-password" className={field} value={form.repeat} onChange={set('repeat')} />
+        </label>
+        {error && (
+          <p role="alert" className="text-sm text-stop-text">
+            {error}
+          </p>
+        )}
+        <div>
+          <button type="submit" className="btn-primary" disabled={pending || !form.current || !form.next}>
+            {pending ? 'Changing…' : 'Change password'}
+          </button>
+        </div>
+      </form>
+    </section>
   );
 }

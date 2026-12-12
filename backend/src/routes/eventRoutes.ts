@@ -25,6 +25,10 @@ export function eventRoutes(events: EventService): Router {
     res.status(201).json(await events.create(parse(createEventSchema, req.body)));
   });
 
+  router.get('/:id', async (req, res) => {
+    res.json(await events.get(parseId(req.params.id, 'Event')));
+  });
+
   router.put('/:id', adminOnly, async (req, res) => {
     const id = parseId(req.params.id, 'Event');
     const { seatsAvailable: _never, ...changes } = parse(updateEventSchema, req.body);

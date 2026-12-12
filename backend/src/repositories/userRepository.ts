@@ -54,6 +54,15 @@ export class UserRepository {
     return rows[0] ? withoutPassword(toUser(rows[0])) : null;
   }
 
+  async findPasswordHash(id: string): Promise<string | null> {
+    const { rows } = await this.db.query<{ password_hash: string }>('SELECT password_hash FROM users WHERE id = $1', [id]);
+    return rows[0]?.password_hash ?? null;
+  }
+
+  async updatePassword(id: string, passwordHash: string): Promise<void> {
+    await this.db.query('UPDATE users SET password_hash = $2 WHERE id = $1', [id, passwordHash]);
+  }
+
   /** Inserts a user. Returns null if the email is already taken (unique constraint). */
   async create(input: { name: string; email: string; passwordHash: string; role?: Role }): Promise<User | null> {
     const { rows } = await this.db.query<UserRow>(

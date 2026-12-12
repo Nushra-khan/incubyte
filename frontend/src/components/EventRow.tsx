@@ -3,6 +3,7 @@ import { ticketColour } from '../utils/categoryStyle';
 import { departsIn } from '../utils/departures';
 import { bookability, seatsLabel } from '../utils/eventStatus';
 import { boardDate, categoryName, formatPrice } from '../utils/format';
+import { Link } from 'react-router';
 import { RouteBullet } from './RouteBullet';
 
 interface EventRowProps {
@@ -48,7 +49,9 @@ export function EventRow({ event, now, onBook }: EventRowProps) {
           )}
         </div>
         <p className="font-board text-xl font-semibold uppercase leading-tight [font-stretch:75%] sm:text-2xl">
-          {event.name}
+          <Link to={`/events/${event.id}`} className="hover:underline hover:decoration-2 hover:underline-offset-4">
+            {event.name}
+          </Link>
         </p>
         <p className="mt-2 inline-block max-w-full truncate rounded-sm bg-ticket-ink px-2 py-0.5 font-board text-[11px] font-semibold uppercase tracking-wide text-white">
           {event.venue}

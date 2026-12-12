@@ -83,6 +83,7 @@ export const api = {
   login: (input: { email: string; password: string }) => request<AuthResponse>('POST', '/auth/login', input),
 
   listEvents: () => request<TicketEvent[]>('GET', '/events'),
+  getEvent: (id: string) => request<TicketEvent>('GET', `/events/${id}`),
   searchEvents: (filters: EventFilters) => request<TicketEvent[]>('GET', `/events/search${toQuery(filters)}`),
   createEvent: (input: EventInput) => request<TicketEvent>('POST', '/events', input),
   updateEvent: (id: string, input: Partial<Omit<EventInput, 'seatsAvailable'>>) =>
@@ -97,4 +98,6 @@ export const api = {
 
   myProfile: () => request<User>('GET', '/users/me'),
   updateProfile: (changes: { name?: string; avatar?: string | null }) => request<User>('PATCH', '/users/me', changes),
+  changePassword: (input: { currentPassword: string; newPassword: string }) =>
+    request<void>('POST', '/users/me/password', input),
 };

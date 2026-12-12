@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import { pool, withTransaction } from './db/pool.js';
 import { systemClock, type Clock } from './lib/clock.js';
+import { LoginThrottle } from './lib/loginThrottle.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { BookingRepository } from './repositories/bookingRepository.js';
 import { EventRepository } from './repositories/eventRepository.js';
@@ -30,7 +31,7 @@ export function createApp({ clock = systemClock }: AppDependencies = {}): Expres
   const events = new EventRepository(pool);
   const bookings = new BookingRepository(pool);
 
-  const authService = new AuthService(users);
+  const authService = new AuthService(users, new LoginThrottle(clock));
   const eventService = new EventService(events, clock);
   const bookingService = new BookingService(bookings, events, clock, withTransaction);
   const profileService = new ProfileService(users);
@@ -47,7 +48,7 @@ export function createApp({ clock = systemClock }: AppDependencies = {}): Expres
   app.use('/api/events', eventBookingRoutes(bookingService));
   app.use('/api/events', eventRoutes(eventService));
   app.use('/api/bookings', bookingRoutes(bookingService));
-  app.use('/api/users', profileRoutes(profileService));
+  app.use('/api/users', profileRoutes(profileService, authService));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

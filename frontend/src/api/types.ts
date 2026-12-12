@@ -30,6 +30,8 @@ export interface TicketEvent {
   seatsAvailable: number;
   /** Optional https link to the organiser's own page. */
   organiserUrl?: string | null;
+  /** Optional free text for the event details page. */
+  description?: string | null;
 }
 
 export interface Booking {

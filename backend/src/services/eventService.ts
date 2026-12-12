@@ -28,6 +28,12 @@ export class EventService {
     return this.events.search(filters, this.clock.now());
   }
 
+  async get(id: string): Promise<Event> {
+    const event = await this.events.findById(id);
+    if (!event) throw Errors.notFound('Event');
+    return event;
+  }
+
   async update(id: string, input: UpdateEventInput): Promise<Event> {
     if (input.startsAt) this.assertInFuture(input.startsAt);
     try {

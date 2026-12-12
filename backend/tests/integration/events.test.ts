@@ -163,6 +163,33 @@ describe('GET /api/events/search', () => {
   });
 });
 
+describe('GET /api/events/:id', () => {
+  it('returns one event with its description', async () => {
+    const event = await createEvent({ description: 'An evening of classic rock covers.\nDoors open at 7 pm.' });
+    const res = await request(app).get(`/api/events/${event.id}`).set(auth(userToken));
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ id: event.id, name: 'Rock Night Live', description: 'An evening of classic rock covers.\nDoors open at 7 pm.' });
+  });
+
+  it('has an empty description unless the admin writes one', async () => {
+    const event = await createEvent();
+    expect(event.description).toBeNull();
+  });
+
+  it('rejects a description over 2000 characters', async () => {
+    const res = await request(app).post('/api/events').set(auth(adminToken)).send(newEvent({ description: 'a'.repeat(2001) }));
+    expect(res.status).toBe(400);
+  });
+
+  it('returns 404 for an unknown event and 401 when logged out', async () => {
+    const missing = await request(app).get('/api/events/00000000-0000-4000-8000-000000000000').set(auth(userToken));
+    const anonymous = await request(app).get('/api/events/00000000-0000-4000-8000-000000000000');
+    expect(missing.status).toBe(404);
+    expect(anonymous.status).toBe(401);
+  });
+});
+
 describe("an event's organiser link", () => {
   it('is empty unless the admin sets one', async () => {
     const event = await createEvent();

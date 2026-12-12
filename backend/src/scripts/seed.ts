@@ -86,4 +86,29 @@ const events = new EventRepository(pool);
 for (const event of missing) await events.create(event);
 console.log(missing.length ? `Added ${missing.length} sample events` : 'All sample events already exist');
 
+// Give sample events a description for the details page, without overwriting one an admin wrote.
+const descriptions: Record<string, string> = {
+  'CNC-ROCK': 'Three local bands play the rock anthems of the 80s and 90s.\nDoors open at 6:30 pm. Standing only.',
+  'CNC-JAZZ': 'An intimate evening of jazz standards with a quartet and guest vocalist.\nTables are shared. Food and drinks available.',
+  'CNC-SYMPHONY': "A full orchestra and chorus perform Beethoven's Ninth Symphony.\nRunning time about 75 minutes, no interval.",
+  'CNC-SUFI': 'Qawwali and Sufi music under the open sky inside the old fort walls.\nCarry a light shawl; it gets cool after sunset.',
+  'CNC-RETRO': 'A live band and singers take you through Bollywood hits from the 70s to the 90s.\nAll ages welcome.',
+  'CNF-DEVCON': 'Two tracks of talks on web, cloud and developer tools, plus hands-on workshops.\nLunch and coffee included.',
+  'CNF-DESIGN': 'Case studies from teams building and scaling design systems.\nIncludes a panel and an evening meetup.',
+  'CNF-AI': 'Practical talks on shipping AI features: evaluation, cost, safety and product design.\nBadge pickup from 9 am.',
+  'CNF-FINTECH': 'Founders, banks and regulators on payments, lending and digital public infrastructure.\nFull-day pass.',
+  'CNF-PRODUCT': 'An evening of lightning talks and open discussion for product managers.\nSnacks provided.',
+  'SPT-FINAL': 'The season decider under lights. Gates open two hours before the first ball.\nNo outside food or bottles.',
+  'SPT-KABADDI': 'A city derby on the mat with a packed indoor crowd.\nSeating is unreserved within your block.',
+  'SPT-DERBY': 'One of the oldest football rivalries in Asia. Expect a loud, full stadium.\nArrive early for security checks.',
+  'SPT-10K': 'A timed 10 km night run through the city centre. Bib collection the day before.\nEntry includes a medal and T-shirt.',
+  'THR-HAMLET': "Shakespeare's tragedy in a tight, modern-dress staging.\nRunning time 2 hours 40 minutes with one interval.",
+  'THR-TUGHLAQ': "Girish Karnad's play about the idealist sultan whose dreams turn to ruin.\nPerformed in English.",
+  'THR-ANDHAYUG': "Dharamvir Bharati's verse drama set on the last day of the Mahabharata war.\nPerformed in Hindi.",
+  'THR-ROMEO': 'The famous love story retold in Hindustani with live music.\nSuitable for ages 12 and up.',
+};
+for (const [code, text] of Object.entries(descriptions)) {
+  await pool.query('UPDATE events SET description = $2 WHERE code = $1 AND description IS NULL', [code, text]);
+}
+
 await pool.end();

@@ -1,8 +1,13 @@
-import { render, screen } from '@testing-library/react';
+import { render as rtlRender, screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { MemoryRouter } from 'react-router';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { makeEvent, NOW } from '../test/fixtures';
 import { EventRow } from './EventRow';
+
+// Tickets contain links, so they render inside a router.
+const render = (ui: ReactElement) => rtlRender(ui, { wrapper: MemoryRouter });
 
 function renderRow(event = makeEvent(), onBook = vi.fn()) {
   render(<EventRow event={event} now={NOW} onBook={onBook} />);
@@ -50,7 +55,7 @@ describe('EventRow', () => {
 
   it('shows no organiser link when the event has none', () => {
     renderRow();
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Organiser's site/ })).not.toBeInTheDocument();
   });
 
   it('warns when only a few seats are left', () => {

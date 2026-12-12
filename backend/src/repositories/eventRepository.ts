@@ -11,6 +11,7 @@ export interface Event {
   ticketPrice: number;
   seatsAvailable: number;
   organiserUrl: string | null;
+  description: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -25,6 +26,7 @@ interface EventRow {
   ticket_price: number;
   seats_available: number;
   organiser_url: string | null;
+  description: string | null;
   created_at: Date;
   updated_at: Date;
 }
@@ -40,6 +42,7 @@ export function toEvent(row: EventRow): Event {
     ticketPrice: row.ticket_price,
     seatsAvailable: row.seats_available,
     organiserUrl: row.organiser_url,
+    description: row.description,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -54,6 +57,7 @@ const columns: Record<keyof UpdateEventInput, string> = {
   startsAt: 'starts_at',
   ticketPrice: 'ticket_price',
   organiserUrl: 'organiser_url',
+  description: 'description',
 };
 
 /** Escapes LIKE wildcards so user input is matched literally. */
@@ -66,8 +70,8 @@ export class EventRepository {
 
   async create(input: CreateEventInput): Promise<Event> {
     const { rows } = await this.db.query<EventRow>(
-      `INSERT INTO events (code, name, venue, category, starts_at, ticket_price, seats_available, organiser_url)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
+      `INSERT INTO events (code, name, venue, category, starts_at, ticket_price, seats_available, organiser_url, description)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
       [
         input.code,
         input.name,
@@ -77,6 +81,7 @@ export class EventRepository {
         input.ticketPrice,
         input.seatsAvailable,
         input.organiserUrl ?? null,
+        input.description || null,
       ],
     );
     return toEvent(rows[0]);
@@ -122,6 +127,11 @@ export class EventRepository {
   async delete(id: string): Promise<boolean> {
     const result = await this.db.query('DELETE FROM events WHERE id = $1', [id]);
     return (result.rowCount ?? 0) > 0;
+  }
+
+  async findById(id: string): Promise<Event | null> {
+    const { rows } = await this.db.query<EventRow>('SELECT * FROM events WHERE id = $1', [id]);
+    return rows[0] ? toEvent(rows[0]) : null;
   }
 
   async exists(id: string): Promise<boolean> {

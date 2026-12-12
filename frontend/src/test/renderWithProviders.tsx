@@ -6,7 +6,10 @@ import { AuthProvider } from '../context/AuthContext';
 import { ToastProvider } from '../context/ToastContext';
 
 /** Renders a page inside the app's providers, optionally logged in. */
-export function renderPage(ui: ReactElement, { path = '/', user }: { path?: string; user?: User } = {}) {
+export function renderPage(
+  ui: ReactElement,
+  { path = '/', user, route = '*' }: { path?: string; user?: User; route?: string } = {},
+) {
   if (user) {
     localStorage.setItem('token', 'test-token');
     localStorage.setItem('user', JSON.stringify(user));
@@ -16,7 +19,7 @@ export function renderPage(ui: ReactElement, { path = '/', user }: { path?: stri
       <ToastProvider>
         <MemoryRouter initialEntries={[path]}>
           <Routes>
-            <Route path="*" element={ui} />
+            <Route path={route} element={ui} />
           </Routes>
         </MemoryRouter>
       </ToastProvider>

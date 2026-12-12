@@ -29,6 +29,9 @@ const organiserUrl = z
   .nullable()
   .optional();
 
+/** Optional free text for the event details page. */
+const description = z.string().trim().max(2000, 'Description must be at most 2000 characters.').nullable().optional();
+
 export const createEventSchema = z.object({
   code,
   name: text('Name'),
@@ -38,6 +41,7 @@ export const createEventSchema = z.object({
   ticketPrice,
   seatsAvailable: z.number().int('Seats must be a whole number.').min(0, 'Seats cannot be negative.'),
   organiserUrl,
+  description,
 });
 
 export const updateEventSchema = createEventSchema

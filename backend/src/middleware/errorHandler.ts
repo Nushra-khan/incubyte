@@ -8,6 +8,7 @@ import { AppError } from '../domain/errors.js';
  */
 export function errorHandler(error: unknown, _req: Request, res: Response, _next: NextFunction): void {
   if (error instanceof AppError) {
+    if (error.headers) res.set(error.headers);
     res.status(error.status).json({
       error: { code: error.code, message: error.message, ...(error.details ? { details: error.details } : {}) },
     });

@@ -12,7 +12,7 @@ export function Layout() {
 
   return (
     <div className="min-h-screen">
-      <header className="border-b border-hairline">
+      <header className="border-b border-hairline print:hidden">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <Link to="/" className="flex items-center gap-2" aria-label="Departures, event tickets, home">
             {/* Logo: DEP on three violet split-flap tiles, clear on both the day and night boards. */}

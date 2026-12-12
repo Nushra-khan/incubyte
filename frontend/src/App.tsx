@@ -5,9 +5,11 @@ import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { AdminPage } from './pages/AdminPage';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
+import { EventDetailsPage } from './pages/EventDetailsPage';
 import { EventsPage } from './pages/EventsPage';
 import { MyBookingsPage } from './pages/MyBookingsPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { TicketPage } from './pages/TicketPage';
 
 function NotFound() {
   return (
@@ -33,6 +35,8 @@ export function App() {
                 <Route path="/" element={<EventsPage />} />
                 <Route path="/bookings" element={<MyBookingsPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
+                <Route path="/events/:id" element={<EventDetailsPage />} />
+                <Route path="/bookings/:id/ticket" element={<TicketPage />} />
               </Route>
               <Route element={<ProtectedRoute adminOnly />}>
                 <Route path="/admin" element={<AdminPage />} />

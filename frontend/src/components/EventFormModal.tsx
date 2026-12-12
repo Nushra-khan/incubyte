@@ -31,6 +31,7 @@ export function EventFormModal({ event, onSave, onClose }: EventFormModalProps) 
     price: event ? paiseToRupees(event.ticketPrice) : '',
     seats: event ? String(event.seatsAvailable) : '',
     organiserUrl: event?.organiserUrl ?? '',
+    description: event?.description ?? '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
@@ -61,6 +62,7 @@ export function EventFormModal({ event, onSave, onClose }: EventFormModalProps) 
         seatsAvailable,
         // An empty box clears the link.
         organiserUrl: form.organiserUrl.trim() || null,
+        description: form.description.trim() || null,
       });
     } catch (err) {
       if (err instanceof ApiError && err.details.length) {
@@ -129,6 +131,18 @@ export function EventFormModal({ event, onSave, onClose }: EventFormModalProps) 
           />
           {editing && <p className="mt-1 text-sm text-muted">Use Add seats to change this.</p>}
           {error('seatsAvailable')}
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="ev-description" className="label">Description (optional)</label>
+          <textarea
+            id="ev-description"
+            className="field min-h-24 py-2"
+            value={form.description}
+            onChange={set('description')}
+            maxLength={2000}
+            placeholder="What to expect, timings, age limits…"
+          />
+          {error('description')}
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="ev-organiser-url" className="label">Organiser's site (optional)</label>

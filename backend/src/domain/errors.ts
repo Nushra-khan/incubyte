@@ -8,6 +8,8 @@ export class AppError extends Error {
     public readonly code: string,
     message: string,
     public readonly details?: unknown,
+    /** Extra response headers, such as Retry-After. */
+    public readonly headers?: Record<string, string>,
   ) {
     super(message);
     this.name = 'AppError';
@@ -35,6 +37,15 @@ export const Errors = {
     ),
   eventStarted: () => new AppError(409, 'EVENT_ALREADY_STARTED', 'This event has already started.'),
   alreadyCancelled: () => new AppError(409, 'ALREADY_CANCELLED', 'This booking is already cancelled.'),
+  tooManyAttempts: (retryAfterSeconds: number) =>
+    new AppError(
+      429,
+      'TOO_MANY_ATTEMPTS',
+      `Too many wrong passwords. Try again in ${Math.ceil(retryAfterSeconds / 60)} minutes.`,
+      undefined,
+      { 'Retry-After': String(retryAfterSeconds) },
+    ),
+  wrongPassword: () => new AppError(400, 'WRONG_PASSWORD', 'Your current password is incorrect.'),
   eventHasBookings: () =>
     new AppError(409, 'EVENT_HAS_BOOKINGS', 'This event has bookings, so it cannot be deleted.'),
 };

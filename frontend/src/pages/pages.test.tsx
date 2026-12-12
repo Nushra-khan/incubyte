@@ -8,7 +8,9 @@ import { AdminPage } from './AdminPage';
 import { LoginPage, RegisterPage } from './AuthPages';
 import { EventsPage } from './EventsPage';
 import { MyBookingsPage } from './MyBookingsPage';
+import { EventDetailsPage } from './EventDetailsPage';
 import { ProfilePage } from './ProfilePage';
+import { TicketPage } from './TicketPage';
 
 vi.mock('../api/client', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../api/client')>();
@@ -358,5 +360,60 @@ describe('ProfilePage', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Remove photo' }));
     await waitFor(() => expect(mocked.updateProfile).toHaveBeenCalledWith({ avatar: null }));
+  });
+
+  it('changes my password once the new one is typed twice', async () => {
+    mocked.changePassword.mockResolvedValue(undefined);
+    renderPage(<ProfilePage />, { user: riya });
+
+    await userEvent.type(await screen.findByLabelText('Current password'), 'old-password');
+    await userEvent.type(screen.getByLabelText('New password'), 'new-password-1');
+    await userEvent.type(screen.getByLabelText('Repeat new password'), 'new-password-2');
+    await userEvent.click(screen.getByRole('button', { name: 'Change password' }));
+    expect(await screen.findByText('The new passwords do not match.')).toBeInTheDocument();
+    expect(mocked.changePassword).not.toHaveBeenCalled();
+
+    await userEvent.clear(screen.getByLabelText('Repeat new password'));
+    await userEvent.type(screen.getByLabelText('Repeat new password'), 'new-password-1');
+    await userEvent.click(screen.getByRole('button', { name: 'Change password' }));
+    await waitFor(() =>
+      expect(mocked.changePassword).toHaveBeenCalledWith({ currentPassword: 'old-password', newPassword: 'new-password-1' }),
+    );
+  });
+});
+
+describe('EventDetailsPage', () => {
+  it('shows the full description, the organiser link and Book', async () => {
+    mocked.getEvent.mockResolvedValue(
+      upcoming({ description: 'Classic rock covers.\nDoors open at 7 pm.', organiserUrl: 'https://example.com/rock' }),
+    );
+    renderPage(<EventDetailsPage />, { user: riya, path: '/events/evt-1', route: '/events/:id' });
+
+    expect(await screen.findByRole('heading', { name: 'Rock Night Live' })).toBeInTheDocument();
+    expect(screen.getByText(/Doors open at 7 pm/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Organiser's site/ })).toHaveAttribute('href', 'https://example.com/rock');
+    expect(screen.getByRole('button', { name: 'Book Rock Night Live' })).toBeEnabled();
+  });
+
+  it('says so when the event does not exist', async () => {
+    mocked.getEvent.mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'Event was not found.'));
+    renderPage(<EventDetailsPage />, { user: riya, path: '/events/missing', route: '/events/:id' });
+    expect(await screen.findByRole('alert')).toHaveTextContent('Event was not found.');
+  });
+});
+
+describe('TicketPage', () => {
+  it('shows a printable ticket with a QR code', async () => {
+    mocked.myBookings.mockResolvedValue([makeBooking({ id: 'bkg-42', tickets: 2, totalPrice: 240000 })]);
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    renderPage(<TicketPage />, { user: riya, path: '/bookings/bkg-42/ticket', route: '/bookings/:id/ticket' });
+
+    expect(await screen.findByText('Rock Night Live')).toBeInTheDocument();
+    expect(await screen.findByRole('img', { name: 'QR code for booking bkg-42' })).toHaveAttribute(
+      'src',
+      expect.stringContaining('data:image/svg+xml'),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Print ticket' }));
+    expect(print).toHaveBeenCalled();
   });
 });
