@@ -10,6 +10,8 @@ interface AuthState {
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => void;
+  /** Replaces the stored user after a profile change, keeping the same session. */
+  updateUser: (user: User) => void;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -32,6 +34,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(next.user);
   }, []);
 
+  const updateUser = useCallback((next: User) => {
+    localStorage.setItem(USER_KEY, JSON.stringify(next));
+    setUser(next);
+  }, []);
+
   const logout = useCallback(() => {
     tokenStore.clear();
     localStorage.removeItem(USER_KEY);
@@ -48,8 +55,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login: async (email, password) => save(await api.login({ email, password })),
       register: async (name, email, password) => save(await api.register({ name, email, password })),
       logout,
+      updateUser,
     }),
-    [user, save, logout],
+    [user, save, logout, updateUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

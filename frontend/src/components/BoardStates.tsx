@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { TrainIcon } from './TrainIcon';
 
 /** The frame every board sits in, with a column header row on wide screens. */
 export function Board({ columns, template, children }: { columns: string[]; template: string; children: ReactNode }) {
@@ -14,10 +15,22 @@ export function Board({ columns, template, children }: { columns: string[]; temp
   );
 }
 
-export function LoadingBoard() {
+/** While data loads: a train shuttling along a metro line between the four category stops. */
+export function LoadingBoard({ label = 'Loading events…' }: { label?: string }) {
   return (
-    <div role="status" className="rounded-xl border border-hairline bg-panel p-6 text-muted">
-      Loading the board…
+    <div role="status" className="grid justify-items-center gap-4 rounded-xl border border-dashed border-hairline px-6 py-10">
+      <div aria-hidden="true" className="relative h-10 w-full max-w-md">
+        <span className="absolute inset-x-0 top-[30px] h-1 rounded-full bg-ink/80" />
+        {['bg-ticket-concert', 'bg-ticket-conference', 'bg-ticket-sports', 'bg-ticket-theatre'].map((colour, i) => (
+          <span
+            key={colour}
+            className={`absolute top-[24px] h-4 w-4 -translate-x-1/2 rounded-full border-4 border-ink ${colour}`}
+            style={{ left: `${12 + i * 25}%` }}
+          />
+        ))}
+        <TrainIcon className="loading-train absolute top-0 h-8 w-[5.75rem]" />
+      </div>
+      <p className="font-board text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
     </div>
   );
 }

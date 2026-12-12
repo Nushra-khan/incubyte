@@ -1,5 +1,6 @@
+import { memo } from 'react';
 import type { EventCategory, TicketEvent } from '../api/types';
-import { boardDate } from '../utils/format';
+import { boardDate, categoryName } from '../utils/format';
 
 /** Category colours as CSS variables, so the SVG strokes follow the ticket palette. */
 const LINE_COLOUR: Record<EventCategory, string> = {
@@ -21,15 +22,24 @@ function fit(text: string, width: number): string {
   return upper.length > width ? upper.slice(0, width - 1) + '…' : upper;
 }
 
-/** Each category line runs in from the left and bends 45° down into the Departures interchange. */
-function linePath(index: number): string {
-  const startY = 18 + index * 16;
-  const endX = HUB_X - 30 + index * 16;
-  const turnX = endX - (TRUNK_Y - startY);
-  return `M -10 ${startY} H ${turnX} L ${endX} ${TRUNK_Y}`;
+/** Where each category line starts: a terminus station, staggered like a real map. */
+function terminus(index: number) {
+  return { x: 70 + index * 40, y: 18 + index * 16 };
 }
 
-function Train({ animate }: { animate: boolean }) {
+/**
+ * Each category line runs right from its terminus and makes one smooth 45° bend down into
+ * the Departures interchange. The lines stay 16 units apart all the way, as on a metro map.
+ */
+function linePath(index: number): string {
+  const { x, y } = terminus(index);
+  const endX = HUB_X - 30 + index * 16;
+  const turnX = endX - (TRUNK_Y - y);
+  const r = 9; // corner rounding
+  return `M ${x} ${y} H ${turnX - r} Q ${turnX} ${y} ${turnX + r * 0.7} ${y + r * 0.7} L ${endX} ${TRUNK_Y}`;
+}
+
+function Train() {
   const car = (x: number, stripe: string, key: string) => (
     <g key={key}>
       <rect x={x} y={78} width={62} height={22} rx={5} fill="var(--ticket-ink)" />
@@ -56,27 +66,8 @@ function Train({ animate }: { animate: boolean }) {
       <circle cx={engineX + 12} cy={101} r={3} fill="#9aa0a8" />
       <circle cx={TRAIN_FRONT - 14} cy={101} r={3} fill="#9aa0a8" />
       <circle cx={TRAIN_FRONT - 2} cy={96} r={2.5} fill="#fff8c4" />
-      {animate && (
-        <animateTransform
-          attributeName="transform"
-          type="translate"
-          from="-520 0"
-          to="0 0"
-          dur="3.2s"
-          calcMode="spline"
-          keyTimes="0;1"
-          keySplines="0.15 0.6 0.25 1"
-          fill="freeze"
-        />
-      )}
     </g>
   );
-}
-
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-    ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    : false;
 }
 
 /**
@@ -84,18 +75,35 @@ function prefersReducedMotion(): boolean {
  * station, a train pulls in when the page opens, and the line carries on through a stop
  * for each upcoming event. It repeats what the tickets below say, so screen readers skip it.
  */
-export function MetroMap({ events }: { events: TicketEvent[] }) {
+export const MetroMap = memo(function MetroMap({ events }: { events: TicketEvent[] }) {
   const stops = events.slice(0, STOP_XS.length);
 
   return (
     <svg viewBox="0 0 1000 150" className="block h-auto w-full" aria-hidden="true" focusable="false">
-      {LINES.map((category, i) => (
-        <path key={category} d={linePath(i)} fill="none" stroke={LINE_COLOUR[category]} strokeWidth={9} strokeLinejoin="round" />
-      ))}
+      {LINES.map((category, i) => {
+        const start = terminus(i);
+        return (
+          <g key={category}>
+            <path d={linePath(i)} fill="none" stroke={LINE_COLOUR[category]} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx={start.x} cy={start.y} r={6} fill="#fff" stroke={LINE_COLOUR[category]} strokeWidth={4} />
+            <text
+              x={start.x - 13}
+              y={start.y}
+              dominantBaseline="central"
+              textAnchor="end"
+              fontFamily="var(--font-board)"
+              fontSize={10}
+              fontWeight={700}
+              fill="var(--ticket-ink)"
+            >
+              {categoryName(category).toUpperCase()}
+            </text>
+          </g>
+        );
+      })}
 
       {/* The trunk line: track in, through the station, out past each event stop. */}
       <line x1={-10} y1={TRUNK_Y} x2={1010} y2={TRUNK_Y} stroke="var(--ticket-ink)" strokeWidth={5} />
-      <line x1={-10} y1={TRUNK_Y + 6} x2={HUB_X - 60} y2={TRUNK_Y + 6} stroke="var(--ticket-ink)" strokeWidth={1.5} strokeDasharray="2 6" />
 
       {stops.map((event, i) => {
         const x = STOP_XS[i];
@@ -113,7 +121,7 @@ export function MetroMap({ events }: { events: TicketEvent[] }) {
         );
       })}
 
-      <Train animate={!prefersReducedMotion()} />
+      <Train />
 
       {/* Departures interchange */}
       <g fontFamily="var(--font-board)" textAnchor="middle">
@@ -127,4 +135,4 @@ export function MetroMap({ events }: { events: TicketEvent[] }) {
       </g>
     </svg>
   );
-}
+});

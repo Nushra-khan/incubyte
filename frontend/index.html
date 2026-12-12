@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%225%22 fill=%22%232f333a%22/%3E%3Crect y=%2215.5%22 width=%2232%22 height=%221%22 fill=%22%2322252a%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-family=%22monospace%22 font-size=%2220%22 font-weight=%22700%22 fill=%22%23f7c600%22 text-anchor=%22middle%22%3ED%3C/text%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%225%22 fill=%22%232f333a%22/%3E%3Crect y=%2215.5%22 width=%2232%22 height=%221%22 fill=%22%2322252a%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-family=%22monospace%22 font-size=%2220%22 font-weight=%22700%22 fill=%22%23a48cff%22 text-anchor=%22middle%22%3ED%3C/text%3E%3C/svg%3E" />
     <meta name="description" content="Browse upcoming events and book tickets." />
     <title>Departures · Event tickets</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -24,8 +24,130 @@
         }
       })();
     </script>
+    <style>
+      /* Splash shown while the app loads: a split-flap board settling on DEPARTURES and a train crossing the line. */
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        background: #f2f2ee;
+        color: #1b1d21;
+        font-family: 'Martian Mono', ui-monospace, monospace;
+        transition: opacity 0.45s ease, visibility 0.45s;
+      }
+      .dark #splash { background: #22252a; color: #f2f2ee; }
+      #splash.splash-out { opacity: 0; visibility: hidden; }
+      .splash-inner { display: grid; justify-items: center; gap: 28px; padding: 24px; }
+      .splash-flaps { display: flex; gap: 4px; }
+      .splash-flap {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: clamp(22px, 7vw, 46px);
+        height: clamp(32px, 10vw, 64px);
+        border-radius: 4px;
+        background: #16181c;
+        color: #f2f2ee;
+        font-size: clamp(16px, 5vw, 34px);
+        font-weight: 600;
+        box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.8);
+      }
+      .splash-flap::after {
+        content: '';
+        position: absolute;
+        inset: 50% 0 auto;
+        height: 1px;
+        background: #2f333a;
+      }
+      .splash-flap.settled { color: #a48cff; }
+      .splash-track { position: relative; width: min(520px, 80vw); height: 46px; }
+      .splash-track::before {
+        content: '';
+        position: absolute;
+        inset: 34px 0 auto;
+        height: 4px;
+        border-radius: 2px;
+        background: currentColor;
+        opacity: 0.85;
+      }
+      .splash-stop {
+        position: absolute;
+        top: 28px;
+        width: 16px;
+        height: 16px;
+        margin-left: -8px;
+        border-radius: 50%;
+        border: 4px solid currentColor;
+        background: #fff;
+      }
+      .splash-train {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 104px;
+        height: 36px;
+        animation: splash-run 1.8s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+      }
+      .splash-caption { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; opacity: 0.7; }
+      @keyframes splash-run {
+        from { transform: translateX(-110px); opacity: 0; }
+        15% { opacity: 1; }
+        85% { opacity: 1; }
+        to { transform: translateX(min(536px, 80vw)); opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .splash-train { animation: none; left: calc(50% - 52px); }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash" role="status" aria-label="Loading Departures">
+      <div class="splash-inner" aria-hidden="true">
+        <div class="splash-flaps" id="splash-flaps"></div>
+        <div class="splash-track">
+          <span class="splash-stop" style="left: 12%; background: #c9a2ff"></span>
+          <span class="splash-stop" style="left: 37%; background: #62c6f2"></span>
+          <span class="splash-stop" style="left: 62%; background: #86e05a"></span>
+          <span class="splash-stop" style="left: 87%; background: #ff9466"></span>
+          <svg class="splash-train" viewBox="0 0 104 36"><rect x="2" y="7" width="44" height="21" rx="4" fill="#1b1b1f"/><rect x="7" y="11" width="9" height="7" rx="1.5" fill="#fff"/><rect x="19" y="11" width="9" height="7" rx="1.5" fill="#fff"/><rect x="31" y="11" width="9" height="7" rx="1.5" fill="#fff"/><rect x="5" y="21" width="38" height="2.5" rx="1.25" fill="#86e05a"/><rect x="45" y="20" width="6" height="3" fill="#1b1b1f"/><path d="M50 11a4 4 0 0 1 4-4h28c11 0 18 8 18 17v4H50z" fill="#6a45f5" stroke="#1b1b1f" stroke-width="2"/><path d="M83 10c7 1 11 5 13 10H83z" fill="#fff"/><rect x="56" y="11" width="9" height="7" rx="1.5" fill="#fff"/><rect x="68" y="11" width="9" height="7" rx="1.5" fill="#fff"/><circle cx="98" cy="24" r="1.8" fill="#fff3a0"/><circle cx="12" cy="30" r="4" fill="#1b1b1f" stroke="#9aa0a8" stroke-width="1.5"/><circle cx="36" cy="30" r="4" fill="#1b1b1f" stroke="#9aa0a8" stroke-width="1.5"/><circle cx="60" cy="30" r="4" fill="#1b1b1f" stroke="#9aa0a8" stroke-width="1.5"/><circle cx="88" cy="30" r="4" fill="#1b1b1f" stroke="#9aa0a8" stroke-width="1.5"/></svg>
+        </div>
+        <p class="splash-caption">NOW BOARDING</p>
+      </div>
+    </div>
+    <script>
+      // Each flap spins through letters, then settles on its letter of DEPARTURES, left to right.
+      (function () {
+        window.__splashStart = Date.now();
+        var word = 'DEPARTURES';
+        var glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        var box = document.getElementById('splash-flaps');
+        var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var flaps = word.split('').map(function (letter) {
+          var el = document.createElement('span');
+          el.className = 'splash-flap' + (still ? ' settled' : '');
+          el.textContent = still ? letter : ' ';
+          box.appendChild(el);
+          return el;
+        });
+        if (still) return;
+        var ticks = 0;
+        var timer = setInterval(function () {
+          ticks++;
+          flaps.forEach(function (el, i) {
+            if (el.className.indexOf('settled') > -1) return;
+            if (ticks > 6 + i * 2) {
+              el.textContent = word[i];
+              el.className += ' settled';
+            } else {
+              el.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+            }
+          });
+          if (ticks > 6 + word.length * 2) clearInterval(timer);
+        }, 55);
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

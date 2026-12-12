@@ -7,6 +7,7 @@ import { AdminPage } from './pages/AdminPage';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
 import { EventsPage } from './pages/EventsPage';
 import { MyBookingsPage } from './pages/MyBookingsPage';
+import { ProfilePage } from './pages/ProfilePage';
 
 function NotFound() {
   return (
@@ -31,6 +32,7 @@ export function App() {
               <Route element={<ProtectedRoute />}>
                 <Route path="/" element={<EventsPage />} />
                 <Route path="/bookings" element={<MyBookingsPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
               </Route>
               <Route element={<ProtectedRoute adminOnly />}>
                 <Route path="/admin" element={<AdminPage />} />

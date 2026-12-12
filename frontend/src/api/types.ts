@@ -9,6 +9,9 @@ export interface User {
   name: string;
   email: string;
   role: Role;
+  /** Profile photo as an image data URL, or null for none. */
+  avatar?: string | null;
+  createdAt?: string;
 }
 
 export interface AuthResponse {
@@ -42,6 +45,11 @@ export interface Booking {
 
 export interface BookingWithEvent extends Booking {
   event: Pick<TicketEvent, 'id' | 'code' | 'name' | 'venue' | 'category' | 'startsAt'>;
+}
+
+/** A booking as the admin sees it: who made it, with their photo. */
+export interface BookingWithAttendee extends Booking {
+  user: Pick<User, 'id' | 'name' | 'email'> & { avatar: string | null };
 }
 
 export interface EventFilters {

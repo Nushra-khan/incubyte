@@ -8,6 +8,7 @@ import { AdminPage } from './AdminPage';
 import { LoginPage, RegisterPage } from './AuthPages';
 import { EventsPage } from './EventsPage';
 import { MyBookingsPage } from './MyBookingsPage';
+import { ProfilePage } from './ProfilePage';
 
 vi.mock('../api/client', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../api/client')>();
@@ -293,5 +294,69 @@ describe('AdminPage', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Delete event' }));
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('cannot be deleted');
+  });
+
+  it('shows who booked an event, with their photo', async () => {
+    mocked.eventBookings.mockResolvedValue([
+      {
+        ...makeBooking({ id: 'bkg-1', tickets: 2, totalPrice: 240000 }),
+        user: { id: 'usr-1', name: 'Riya Sharma', email: 'riya@example.com', avatar: 'data:image/png;base64,AAAA' },
+      },
+      {
+        ...makeBooking({ id: 'bkg-2', tickets: 1, status: 'CANCELLED', cancelledAt: '2027-01-06T10:00:00.000Z' }),
+        user: { id: 'usr-2', name: 'Arjun Mehta', email: 'arjun@example.com', avatar: null },
+      },
+    ]);
+    renderPage(<AdminPage />, { user: admin });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Bookings' }));
+    const dialog = await screen.findByRole('dialog', { name: /Bookings for/ });
+
+    expect(mocked.eventBookings).toHaveBeenCalledWith('evt-1');
+    expect(await within(dialog).findByText('Riya Sharma')).toBeInTheDocument();
+    expect(within(dialog).getByRole('img', { name: 'Riya Sharma' })).toHaveAttribute('src', 'data:image/png;base64,AAAA');
+    expect(within(dialog).getByText('AM')).toBeInTheDocument();
+    expect(within(dialog).getByText('Cancelled')).toBeInTheDocument();
+    expect(within(dialog).getByText('2 tickets confirmed')).toBeInTheDocument();
+  });
+});
+
+describe('ProfilePage', () => {
+  beforeEach(() => {
+    mocked.myProfile.mockResolvedValue({ ...riya, avatar: null, createdAt: '2026-11-02T10:00:00.000Z' });
+    mocked.myBookings.mockResolvedValue([
+      makeBooking({ tickets: 2, totalPrice: 240000, event: { ...makeBooking().event, startsAt: '2099-02-14T14:00:00.000Z' } }),
+    ]);
+  });
+
+  it('shows my details and booking totals', async () => {
+    renderPage(<ProfilePage />, { user: riya });
+
+    expect(await screen.findByDisplayValue('Riya')).toBeInTheDocument();
+    expect(screen.getByText('riya@example.com')).toBeInTheDocument();
+    expect(screen.getByText('Member since November 2026')).toBeInTheDocument();
+    expect(await screen.findByText('₹2,400')).toBeInTheDocument();
+  });
+
+  it('saves a new name', async () => {
+    mocked.updateProfile.mockResolvedValue({ ...riya, name: 'Riya Sharma', avatar: null });
+    renderPage(<ProfilePage />, { user: riya });
+
+    const name = await screen.findByLabelText('Name');
+    await userEvent.clear(name);
+    await userEvent.type(name, 'Riya Sharma');
+    await userEvent.click(screen.getByRole('button', { name: 'Save name' }));
+
+    await waitFor(() => expect(mocked.updateProfile).toHaveBeenCalledWith({ name: 'Riya Sharma' }));
+    expect(JSON.parse(localStorage.getItem('user')!).name).toBe('Riya Sharma');
+  });
+
+  it('removes my photo', async () => {
+    mocked.myProfile.mockResolvedValue({ ...riya, avatar: 'data:image/png;base64,AAAA' });
+    mocked.updateProfile.mockResolvedValue({ ...riya, avatar: null });
+    renderPage(<ProfilePage />, { user: riya });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove photo' }));
+    await waitFor(() => expect(mocked.updateProfile).toHaveBeenCalledWith({ avatar: null }));
   });
 });

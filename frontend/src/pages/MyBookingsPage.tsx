@@ -89,7 +89,7 @@ export function MyBookingsPage() {
       {error ? (
         <ErrorBoard message={error} onRetry={load} />
       ) : !bookings ? (
-        <LoadingBoard />
+        <LoadingBoard label="Loading your bookings…" />
       ) : bookings.length === 0 ? (
         <EmptyBoard>
           You have no bookings yet.{' '}

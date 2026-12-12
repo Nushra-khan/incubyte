@@ -124,6 +124,11 @@ export class EventRepository {
     return (result.rowCount ?? 0) > 0;
   }
 
+  async exists(id: string): Promise<boolean> {
+    const { rows } = await this.db.query('SELECT 1 FROM events WHERE id = $1', [id]);
+    return rows.length > 0;
+  }
+
   /** Loads an event and locks its row until the transaction ends, so seat checks cannot race. */
   async findByIdForUpdate(id: string, db: Queryable): Promise<Event | null> {
     const { rows } = await db.query<EventRow>('SELECT * FROM events WHERE id = $1 FOR UPDATE', [id]);

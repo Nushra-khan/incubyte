@@ -1,10 +1,12 @@
 import type {
   AuthResponse,
   Booking,
+  BookingWithAttendee,
   BookingWithEvent,
   EventFilters,
   EventInput,
   TicketEvent,
+  User,
 } from './types';
 
 const BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
@@ -91,4 +93,8 @@ export const api = {
   book: (eventId: string, tickets: number) => request<Booking>('POST', `/events/${eventId}/book`, { tickets }),
   myBookings: () => request<BookingWithEvent[]>('GET', '/bookings/me'),
   cancelBooking: (id: string) => request<Booking>('POST', `/bookings/${id}/cancel`),
+  eventBookings: (eventId: string) => request<BookingWithAttendee[]>('GET', `/events/${eventId}/bookings`),
+
+  myProfile: () => request<User>('GET', '/users/me'),
+  updateProfile: (changes: { name?: string; avatar?: string | null }) => request<User>('PATCH', '/users/me', changes),
 };

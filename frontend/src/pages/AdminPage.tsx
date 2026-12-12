@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api } from '../api/client';
-import type { EventInput, TicketEvent } from '../api/types';
+import type { BookingWithAttendee, EventInput, TicketEvent } from '../api/types';
+import { Avatar } from '../components/Avatar';
 import { Board, EmptyBoard, ErrorBoard, LoadingBoard } from '../components/BoardStates';
 import { EventFormModal } from '../components/EventFormModal';
 import { FlapWord } from '../components/Flap';
@@ -14,6 +15,7 @@ type Dialog =
   | { kind: 'edit'; event: TicketEvent }
   | { kind: 'seats'; event: TicketEvent }
   | { kind: 'delete'; event: TicketEvent }
+  | { kind: 'bookings'; event: TicketEvent }
   | null;
 
 /** Admin-only: add, edit and delete events, and add seats. */
@@ -97,6 +99,9 @@ export function AdminPage() {
                 <span className="tabular font-board">{formatPrice(event.ticketPrice)}</span>
                 <span className="tabular font-board">{event.seatsAvailable}</span>
                 <div className="flex flex-wrap gap-2 md:justify-end">
+                  <button type="button" className="btn-quiet min-h-9 px-3 text-sm" onClick={() => setDialog({ kind: 'bookings', event })}>
+                    Bookings
+                  </button>
                   <button type="button" className="btn-quiet min-h-9 px-3 text-sm" onClick={() => setDialog({ kind: 'edit', event })}>
                     Edit
                   </button>
@@ -130,6 +135,7 @@ export function AdminPage() {
           }}
         />
       )}
+      {dialog?.kind === 'bookings' && <AttendeesModal event={dialog.event} onClose={close} />}
       {dialog?.kind === 'delete' && (
         <DeleteModal
           event={dialog.event}
@@ -219,6 +225,64 @@ function DeleteModal(props: { event: TicketEvent; onConfirm: () => Promise<void>
           Keep event
         </button>
       </div>
+    </Modal>
+  );
+}
+
+/** Who booked an event: each person's photo, name, email, tickets and whether the booking stands. */
+function AttendeesModal(props: { event: TicketEvent; onClose: () => void }) {
+  const [bookings, setBookings] = useState<BookingWithAttendee[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api
+      .eventBookings(props.event.id)
+      .then(setBookings)
+      .catch((err) => setError(err instanceof Error ? err.message : 'Could not load the bookings.'));
+  }, [props.event.id]);
+
+  const confirmedTickets = bookings?.filter((b) => b.status === 'CONFIRMED').reduce((sum, b) => sum + b.tickets, 0) ?? 0;
+
+  return (
+    <Modal title={`Bookings for ${props.event.name}`} tone="platform" onClose={props.onClose}>
+      {error ? (
+        <p role="alert" className="text-stop-text">
+          {error}
+        </p>
+      ) : !bookings ? (
+        <p role="status" className="text-muted">
+          Loading bookings…
+        </p>
+      ) : bookings.length === 0 ? (
+        <p className="text-muted">Nobody has booked this event yet.</p>
+      ) : (
+        <>
+          <p className="mb-3 font-board text-sm font-semibold">
+            {confirmedTickets} {confirmedTickets === 1 ? 'ticket' : 'tickets'} confirmed
+          </p>
+          <ul className="grid max-h-[60vh] gap-2 overflow-y-auto">
+            {bookings.map((booking) => (
+              <li key={booking.id} className="flex items-center gap-3 rounded-md border border-hairline p-3">
+                <Avatar name={booking.user.name} avatar={booking.user.avatar} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{booking.user.name}</p>
+                  <p className="truncate text-sm text-muted">{booking.user.email}</p>
+                </div>
+                <div className="text-right font-board text-sm">
+                  <p className="tabular font-semibold">
+                    {booking.tickets} × {formatPrice(booking.totalPrice / booking.tickets)}
+                  </p>
+                  {booking.status === 'CANCELLED' ? (
+                    <p className="text-stop-text">Cancelled</p>
+                  ) : (
+                    <p className="text-go-text">Confirmed</p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </Modal>
   );
 }

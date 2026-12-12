@@ -27,6 +27,18 @@ export interface BookingWithEvent extends Booking {
   event: BookingEventSummary;
 }
 
+/** Who made a booking, as shown to the admin: never the password hash. */
+export interface BookingAttendee {
+  id: string;
+  name: string;
+  email: string;
+  avatar: string | null;
+}
+
+export interface BookingWithAttendee extends Booking {
+  user: BookingAttendee;
+}
+
 interface BookingRow {
   id: string;
   user_id: string;
@@ -91,6 +103,21 @@ export class BookingRepository {
       [input.userId, input.eventId, input.tickets, input.totalPrice, input.bookedAt],
     );
     return toBooking(rows[0]);
+  }
+
+  /** Every booking for an event with the person who made it, newest first. */
+  async findByEvent(eventId: string): Promise<BookingWithAttendee[]> {
+    const { rows } = await this.db.query<BookingRow & { user_name: string; user_email: string; user_avatar: string | null }>(
+      `SELECT b.*, u.name AS user_name, u.email AS user_email, u.avatar AS user_avatar
+       FROM bookings b JOIN users u ON u.id = b.user_id
+       WHERE b.event_id = $1
+       ORDER BY b.booked_at DESC, b.id`,
+      [eventId],
+    );
+    return rows.map((row) => ({
+      ...toBooking(row),
+      user: { id: row.user_id, name: row.user_name, email: row.user_email, avatar: row.user_avatar },
+    }));
   }
 
   async findByUser(userId: string): Promise<BookingWithEvent[]> {

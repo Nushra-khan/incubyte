@@ -11,9 +11,11 @@ import { UserRepository } from './repositories/userRepository.js';
 import { authRoutes } from './routes/authRoutes.js';
 import { bookingRoutes, eventBookingRoutes } from './routes/bookingRoutes.js';
 import { eventRoutes } from './routes/eventRoutes.js';
+import { profileRoutes } from './routes/profileRoutes.js';
 import { AuthService } from './services/authService.js';
 import { BookingService } from './services/bookingService.js';
 import { EventService } from './services/eventService.js';
+import { ProfileService } from './services/profileService.js';
 
 export interface AppDependencies {
   clock?: Clock;
@@ -31,6 +33,7 @@ export function createApp({ clock = systemClock }: AppDependencies = {}): Expres
   const authService = new AuthService(users);
   const eventService = new EventService(events, clock);
   const bookingService = new BookingService(bookings, events, clock, withTransaction);
+  const profileService = new ProfileService(users);
 
   const app = express();
   app.use(helmet());
@@ -44,6 +47,7 @@ export function createApp({ clock = systemClock }: AppDependencies = {}): Expres
   app.use('/api/events', eventBookingRoutes(bookingService));
   app.use('/api/events', eventRoutes(eventService));
   app.use('/api/bookings', bookingRoutes(bookingService));
+  app.use('/api/users', profileRoutes(profileService));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

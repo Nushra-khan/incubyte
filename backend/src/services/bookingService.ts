@@ -2,7 +2,12 @@ import type pg from 'pg';
 import { assertCanBook, assertCanCancel, assertValidTicketCount, calculateTotalPrice } from '../domain/bookingRules.js';
 import { Errors } from '../domain/errors.js';
 import type { Clock } from '../lib/clock.js';
-import type { Booking, BookingRepository, BookingWithEvent } from '../repositories/bookingRepository.js';
+import type {
+  Booking,
+  BookingRepository,
+  BookingWithAttendee,
+  BookingWithEvent,
+} from '../repositories/bookingRepository.js';
 import type { EventRepository } from '../repositories/eventRepository.js';
 
 export type RunInTransaction = <T>(work: (client: pg.PoolClient) => Promise<T>) => Promise<T>;
@@ -49,6 +54,12 @@ export class BookingService {
 
   listForUser(userId: string): Promise<BookingWithEvent[]> {
     return this.bookings.findByUser(userId);
+  }
+
+  /** For admins: who booked an event, with each person's name, email and photo. */
+  async listForEvent(eventId: string): Promise<BookingWithAttendee[]> {
+    if (!(await this.events.exists(eventId))) throw Errors.notFound('Event');
+    return this.bookings.findByEvent(eventId);
   }
 
   /**
