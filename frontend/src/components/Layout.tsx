@@ -87,6 +87,16 @@ export function Layout() {
             <button type="button" className="btn-quiet min-h-9 px-3 text-sm" onClick={toggle}>
               {theme === 'dark' ? 'Day board' : 'Night board'}
             </button>
+            {!user && (
+              <>
+                <NavLink to="/login" className={linkClass}>
+                  Log in
+                </NavLink>
+                <Link to="/register" className="btn-primary min-h-9 px-3 text-sm">
+                  Sign up
+                </Link>
+              </>
+            )}
             {user && (
               <>
                 <NavLink

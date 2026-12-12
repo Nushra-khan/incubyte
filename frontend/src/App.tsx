@@ -6,7 +6,7 @@ import { ToastProvider } from './context/ToastContext';
 import { AdminPage } from './pages/AdminPage';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
 import { EventDetailsPage } from './pages/EventDetailsPage';
-import { EventsPage } from './pages/EventsPage';
+import { HomePage } from './pages/LandingPage';
 import { CookiePage, PrivacyPage, TermsPage } from './pages/LegalPages';
 import { MyBookingsPage } from './pages/MyBookingsPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -35,8 +35,8 @@ export function App() {
               <Route path="/privacy" element={<PrivacyPage />} />
               <Route path="/terms" element={<TermsPage />} />
               <Route path="/cookies" element={<CookiePage />} />
+              <Route path="/" element={<HomePage />} />
               <Route element={<ProtectedRoute />}>
-                <Route path="/" element={<EventsPage />} />
                 <Route path="/bookings" element={<MyBookingsPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/events/:id" element={<EventDetailsPage />} />

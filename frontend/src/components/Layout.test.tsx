@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderPage, riya } from '../test/renderWithProviders';
@@ -11,6 +11,13 @@ describe('Layout', () => {
     renderPage(<Layout />, { user: riya });
     expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveAttribute('href', '#main');
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main');
+  });
+
+  it('offers log in and sign up to visitors', () => {
+    renderPage(<Layout />);
+    const header = screen.getByRole('banner');
+    expect(within(header).getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
+    expect(within(header).getByRole('link', { name: 'Sign up' })).toHaveAttribute('href', '/register');
   });
 
   it('turns button sounds off and on, remembering the choice', async () => {
