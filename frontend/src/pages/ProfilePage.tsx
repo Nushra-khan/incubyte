@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { api } from '../api/client';
 import type { BookingWithEvent, ProfileChanges, User } from '../api/types';
 import { Avatar } from '../components/Avatar';
 import { ErrorBoard, LoadingBoard } from '../components/BoardStates';
+import { Modal } from '../components/Modal';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useNow } from '../hooks/useNow';
@@ -174,7 +175,10 @@ export function ProfilePage() {
 
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <ContactDetailsForm key={profile.name + (profile.socialHandle ?? '') + (profile.address ?? '')} profile={profile} onSave={save} />
-        <ChangePasswordForm />
+        <div className="grid gap-6">
+          <ChangePasswordForm />
+          {profile.role !== 'ADMIN' && <YourDataPanel />}
+        </div>
       </div>
     </>
   );
@@ -371,5 +375,117 @@ function ChangePasswordForm() {
         </div>
       </form>
     </Panel>
+  );
+}
+
+/** Your data: download everything stored about you, or delete the account. */
+function YourDataPanel() {
+  const { logout } = useAuth();
+  const toast = useToast();
+  const navigate = useNavigate();
+  const [confirming, setConfirming] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function download() {
+    setDownloading(true);
+    setError(null);
+    try {
+      const data = await api.exportMyData();
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'departures-my-data.json';
+      link.click();
+      URL.revokeObjectURL(url);
+      toast.show('Your data was downloaded', 'success');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not download your data.');
+    } finally {
+      setDownloading(false);
+    }
+  }
+
+  function deleted() {
+    logout();
+    toast.show('Your account was deleted', 'success');
+    navigate('/login', { replace: true });
+  }
+
+  return (
+    <Panel id="data-title" title="Your data" hint="Download a copy of everything stored about you, or delete your account.">
+      <div className="flex flex-wrap gap-3">
+        <button type="button" className="btn border-2 border-ticket-ink/80" onClick={() => void download()} disabled={downloading}>
+          {downloading ? 'Preparing…' : 'Download my data'}
+        </button>
+        <button type="button" className="btn bg-stop text-on-stop hover:brightness-95" onClick={() => setConfirming(true)}>
+          Delete account
+        </button>
+      </div>
+      {error && (
+        <p role="alert" className="mt-3 rounded-sm bg-ticket-ink px-3 py-2 text-sm font-semibold text-white">
+          {error}
+        </p>
+      )}
+      {confirming && <DeleteAccountDialog onClose={() => setConfirming(false)} onDeleted={deleted} />}
+    </Panel>
+  );
+}
+
+function DeleteAccountDialog({ onClose, onDeleted }: { onClose: () => void; onDeleted: () => void }) {
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!password) return setError('Enter your password to delete your account.');
+    setPending(true);
+    setError(null);
+    try {
+      await api.deleteAccount(password);
+      onDeleted();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not delete your account.');
+      setPending(false);
+    }
+  }
+
+  return (
+    <Modal title="Delete your account?" tone="stop" onClose={onClose}>
+      <form onSubmit={submit} className="grid gap-4" noValidate>
+        <ul className="list-disc space-y-1 pl-5 text-sm">
+          <li>Your name, email, photo and contact details are erased.</li>
+          <li>Upcoming bookings are cancelled and their seats go back on sale.</li>
+          <li>Past bookings stay on record without your name, as a booking history the site must keep.</li>
+          <li>This can&apos;t be undone.</li>
+        </ul>
+        <label>
+          <span className="label">Your password</span>
+          <input
+            type="password"
+            className="field"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? 'delete-account-error' : undefined}
+          />
+        </label>
+        {error && (
+          <p id="delete-account-error" role="alert" className="text-sm text-stop-text">
+            {error}
+          </p>
+        )}
+        <div className="flex flex-wrap gap-3">
+          <button type="submit" className="btn-danger" disabled={pending}>
+            {pending ? 'Deleting…' : 'Delete my account'}
+          </button>
+          <button type="button" className="btn-quiet" onClick={onClose}>
+            Keep my account
+          </button>
+        </div>
+      </form>
+    </Modal>
   );
 }

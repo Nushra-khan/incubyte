@@ -5,6 +5,7 @@ import { env } from './config/env.js';
 import { pool, withTransaction } from './db/pool.js';
 import { systemClock, type Clock } from './lib/clock.js';
 import { LoginThrottle } from './lib/loginThrottle.js';
+import { rejectDeletedAccounts } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { BookingRepository } from './repositories/bookingRepository.js';
 import { EventRepository } from './repositories/eventRepository.js';
@@ -13,6 +14,7 @@ import { authRoutes } from './routes/authRoutes.js';
 import { bookingRoutes, eventBookingRoutes } from './routes/bookingRoutes.js';
 import { eventRoutes } from './routes/eventRoutes.js';
 import { profileRoutes } from './routes/profileRoutes.js';
+import { AccountService } from './services/accountService.js';
 import { AuthService } from './services/authService.js';
 import { BookingService } from './services/bookingService.js';
 import { EventService } from './services/eventService.js';
@@ -35,6 +37,7 @@ export function createApp({ clock = systemClock }: AppDependencies = {}): Expres
   const eventService = new EventService(events, clock);
   const bookingService = new BookingService(bookings, events, clock, withTransaction);
   const profileService = new ProfileService(users);
+  const accountService = new AccountService(users, bookings, clock, withTransaction);
 
   const app = express();
   app.use(helmet());
@@ -44,11 +47,12 @@ export function createApp({ clock = systemClock }: AppDependencies = {}): Expres
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
+  app.use('/api', rejectDeletedAccounts((id) => users.isActive(id)));
   app.use('/api/auth', authRoutes(authService));
   app.use('/api/events', eventBookingRoutes(bookingService));
   app.use('/api/events', eventRoutes(eventService));
   app.use('/api/bookings', bookingRoutes(bookingService));
-  app.use('/api/users', profileRoutes(profileService, authService));
+  app.use('/api/users', profileRoutes(profileService, authService, accountService));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

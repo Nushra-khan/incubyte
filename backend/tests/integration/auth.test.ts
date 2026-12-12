@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import { buildApp, request, resetDatabase } from '../helpers.js';
 
 const { app } = buildApp();
-const validUser = { name: 'Riya Sharma', email: 'Riya@Example.com', password: 'secret-pass-1' };
+const validUser = { name: 'Riya Sharma', email: 'Riya@Example.com', password: 'secret-pass-1', acceptTerms: true };
 
 beforeEach(resetDatabase);
 
@@ -41,6 +41,8 @@ describe('POST /api/auth/register', () => {
     ['missing name', { ...validUser, name: '' }],
     ['invalid email', { ...validUser, email: 'not-an-email' }],
     ['short password', { ...validUser, password: 'short' }],
+    ['terms not accepted', { ...validUser, acceptTerms: false }],
+    ['terms missing', { name: 'Riya', email: 'riya@example.com', password: 'secret-pass-1' }],
   ])('rejects %s with field details', async (_label, body) => {
     const res = await request(app).post('/api/auth/register').send(body);
 

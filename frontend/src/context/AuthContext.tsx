@@ -8,7 +8,7 @@ interface AuthState {
   user: User | null;
   isAdmin: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  register: (name: string, email: string, password: string, acceptTerms: boolean) => Promise<void>;
   logout: () => void;
   /** Replaces the stored user after a profile change, keeping the same session. */
   updateUser: (user: User) => void;
@@ -53,7 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       isAdmin: user?.role === 'ADMIN',
       login: async (email, password) => save(await api.login({ email, password })),
-      register: async (name, email, password) => save(await api.register({ name, email, password })),
+      register: async (name, email, password, acceptTerms) => save(await api.register({ name, email, password, acceptTerms })),
       logout,
       updateUser,
     }),

@@ -46,7 +46,7 @@ function Field(props: {
           autoComplete={props.autoComplete}
           onChange={(e) => props.onChange(e.target.value)}
           aria-invalid={Boolean(props.error)}
-          aria-describedby={props.error ? `${id}-error` : undefined}
+          aria-describedby={props.error ? `${id}-error` : props.hint ? `${id}-hint` : undefined}
           required
         />
         {isPassword && (
@@ -61,7 +61,11 @@ function Field(props: {
           </button>
         )}
       </div>
-      {props.hint && !props.error && <p className="mt-1 text-sm text-muted">{props.hint}</p>}
+      {props.hint && !props.error && (
+        <p id={`${id}-hint`} className="mt-1 text-sm text-muted">
+          {props.hint}
+        </p>
+      )}
       {props.error && (
         <p id={`${id}-error`} className="mt-1 text-sm text-stop-text">
           {props.error}
@@ -125,6 +129,7 @@ export function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [acceptTerms, setAcceptTerms] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -133,15 +138,18 @@ export function RegisterPage() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (password.length < 8) {
-      setErrors({ password: 'Password must be at least 8 characters.' });
+    const problems: Record<string, string> = {};
+    if (password.length < 8) problems.password = 'Password must be at least 8 characters.';
+    if (!acceptTerms) problems.acceptTerms = 'Accept the Terms and the Privacy Policy to create an account.';
+    if (Object.keys(problems).length) {
+      setErrors(problems);
       return;
     }
     setPending(true);
     setErrors({});
     setError(null);
     try {
-      await register(name, email, password);
+      await register(name, email, password, acceptTerms);
       navigate('/', { replace: true });
     } catch (err) {
       const fields = fieldErrors(err);
@@ -165,6 +173,39 @@ export function RegisterPage() {
           autoComplete="new-password"
           hint="At least 8 characters."
         />
+        <div>
+          <div className="flex items-start gap-3">
+            <input
+              id="accept-terms"
+              type="checkbox"
+              className="mt-1 h-5 w-5 shrink-0 accent-[var(--signal)]"
+              checked={acceptTerms}
+              onChange={(e) => {
+                setAcceptTerms(e.target.checked);
+                if (e.target.checked) setErrors(({ acceptTerms: _cleared, ...rest }) => rest);
+              }}
+              aria-invalid={Boolean(errors.acceptTerms)}
+              aria-describedby={errors.acceptTerms ? 'accept-terms-error' : undefined}
+              required
+            />
+            <label htmlFor="accept-terms" className="text-sm">
+              I agree to the{' '}
+              <Link to="/terms" target="_blank" className="font-semibold text-signal-text underline">
+                Terms
+              </Link>{' '}
+              and have read the{' '}
+              <Link to="/privacy" target="_blank" className="font-semibold text-signal-text underline">
+                Privacy Policy
+              </Link>
+              .
+            </label>
+          </div>
+          {errors.acceptTerms && (
+            <p id="accept-terms-error" className="mt-1 text-sm text-stop-text">
+              {errors.acceptTerms}
+            </p>
+          )}
+        </div>
         {error && (
           <p role="alert" className="text-stop-text">
             {error}

@@ -22,6 +22,7 @@ export class AuthService {
       name: input.name,
       email: input.email,
       passwordHash: await hashPassword(input.password),
+      termsAccepted: input.acceptTerms,
     });
     if (!user) throw Errors.emailTaken();
     return { user, token: signToken({ sub: user.id, role: user.role }) };

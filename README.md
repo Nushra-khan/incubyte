@@ -18,7 +18,7 @@
   <a href="#platform-12--my-ai-usage">My AI Usage</a>
 </p>
 
-<img alt="Admit one boarding pass. From a failing test to a passing test. 230 tests passing, 97% API and 85% UI statement coverage. React, Express and Postgres in TypeScript. Platform TDD: red, green, refactor." src="docs/readme/boarding-pass.svg" width="100%">
+<img alt="Admit one boarding pass. From a failing test to a passing test. 260 tests passing, 97% API and 84% UI statement coverage. React, Express and Postgres in TypeScript. Platform TDD: red, green, refactor." src="docs/readme/boarding-pass.svg" width="100%">
 
 ## Timetable
 
@@ -86,6 +86,19 @@ The interface is a train station. The site is called Departures: the home page h
 | 🔑 | **Change password** on the profile page | Basic account safety |
 | 🌗 | **Day and night boards** (light and dark themes) | Comfortable at any hour |
 | 🚆 | **Split-flap splash screen** and a train loading animation, with reduced-motion support | The station feel, from the first second |
+| 🔊 | **Split-flap click sounds** on buttons, made in the browser, with a Sounds switch in the header | Every press feels like a departures board |
+
+### Privacy, legal and accessibility (also extras)
+
+| | What | Details |
+|:---:|---|---|
+| 📜 | **Privacy Policy, Terms and Cookie Policy** pages | Written to match exactly what the app stores, linked from the footer and the sign-up form |
+| ☑️ | **Terms checkbox at sign-up**, unticked by default | Required by the API too, and the time of acceptance is recorded |
+| 📦 | **Download my data** | One JSON file with your profile and bookings, never the password hash |
+| 🗑️ | **Delete account** (password required) | Upcoming bookings are cancelled and seats returned; past bookings stay but are anonymised; old login tokens stop working at once |
+| 🍪 | **No cookie banner needed** | No cookies, analytics or trackers. Browser storage holds only the login token, cached profile and your own display choices, all listed on the Cookie Policy |
+| 🔤 | **Self-hosted fonts** | Fonts load from the site itself, so visitors' IP addresses aren't sent to a font provider |
+| ♿ | **Accessibility** | An axe-core scan (WCAG 2.1 A and AA) of every page and dialog, in both themes, reports no violations. Skip link, focus kept inside dialogs, labelled form errors and no sideways scrolling at 360 px |
 
 ## Platform 3 · Screenshots
 
@@ -136,15 +149,21 @@ The interface is a train station. The site is called Departures: the home page h
   </tr>
   <tr>
     <td align="center"><b>New event.</b> Every field validated</td>
-    <td align="center"><b>Profile.</b> Contact details and password</td>
+    <td align="center"><b>Profile.</b> Contact details, password, and your data</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/01-register.png" alt="Create an account page"></td>
+    <td><img src="docs/screenshots/01-register.png" alt="Create an account page with the unticked terms checkbox"></td>
     <td align="center"><img src="docs/screenshots/11-mobile-board.png" alt="The night board on a phone" width="45%"></td>
   </tr>
   <tr>
-    <td align="center"><b>Sign up.</b> Name, email and password</td>
+    <td align="center"><b>Sign up.</b> Name, email, password and the terms checkbox</td>
     <td align="center"><b>On a phone.</b> Filters fold away</td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/screenshots/16-privacy.png" alt="Privacy Policy page with a table of what is collected and why"></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>Privacy Policy.</b> What's stored, why, and how to download or delete it</td>
   </tr>
 </table>
 
@@ -187,7 +206,7 @@ npm install
 npm run dev               # app on http://localhost:5173
 ```
 
-Vite forwards `/api` to the backend, so nothing else needs configuring. Open http://localhost:5173 and register, or log in as the seeded admin or demo user.
+Vite forwards `/api` to the backend, so nothing else needs configuring. Optionally, set `VITE_CONTACT_EMAIL` in `frontend/.env` to show a contact email on the Privacy Policy and Terms. Open http://localhost:5173 and register, or log in as the seeded admin or demo user.
 
 ## Platform 5 · Tests and the test report
 
@@ -199,8 +218,8 @@ npm run test:coverage             # in either folder, for a coverage report
 
 | Suite | Test files | Tests | Statements | Branches | Lines |
 |---|:---:|:---:|:---:|:---:|:---:|
-| Backend: Vitest and Supertest against a real PostgreSQL | 8 | **136 passed** | 97.0% | 90.8% | 98.7% |
-| Frontend: Vitest and Testing Library | 11 | **94 passed** | 84.9% | 78.0% | 87.0% |
+| Backend: Vitest and Supertest against a real PostgreSQL | 9 | **148 passed** | 96.9% | 90.8% | 98.8% |
+| Frontend: Vitest and Testing Library | 15 | **112 passed** | 84.2% | 79.9% | 86.0% |
 
 The full output, with every test name and the coverage tables, is in [`docs/test-report`](docs/test-report/README.md). GitHub Actions runs both suites on every push.
 
@@ -252,7 +271,7 @@ All endpoints except register, login and health need an `Authorization: Bearer <
 
 | Method | Path | Access | Notes |
 |---|---|---|---|
-| POST | `/api/auth/register` | Public | `{ name, email, password }` → `{ user, token }` |
+| POST | `/api/auth/register` | Public | `{ name, email, password, acceptTerms: true }` → `{ user, token }` |
 | POST | `/api/auth/login` | Public | `{ email, password }` → `{ user, token }`. 429 after 5 wrong passwords in 15 minutes *(extra)* |
 | GET | `/api/events` | User | Upcoming events, soonest first |
 | GET | `/api/events/search` | User | Query: `name`, `venue`, `category`, `dateFrom`, `dateTo`, `minPrice`, `maxPrice` |
@@ -268,6 +287,8 @@ All endpoints except register, login and health need an `Authorization: Bearer <
 | GET | `/api/users/me` | User | Your profile *(extra)* |
 | PATCH | `/api/users/me` | User | Change your photo and contact details. Email and role can't change *(extra)* |
 | POST | `/api/users/me/password` | User | `{ currentPassword, newPassword }` → 204 *(extra)* |
+| GET | `/api/users/me/export` | User | Download everything stored about you as JSON *(extra)* |
+| DELETE | `/api/users/me` | User | `{ password }` → 204. Deletes your account; admins can't *(extra)* |
 | GET | `/api/health` | Public | `{ "status": "ok" }` for hosting health checks *(extra)* |
 
 Every error has the same shape, with a stable code the frontend relies on:
@@ -294,6 +315,9 @@ Status codes: 400 for invalid input, 401 when not logged in, 403 for the wrong r
 | **Photos as small data URLs** *(extra)*, shrunk in the browser | No file storage to run. The API and database accept only PNG, JPEG or WebP under about 50 KB | Not suited to large images |
 | **In-memory login throttle** *(extra)* | Simple, and enough for one server | Several servers would need a shared store such as Redis |
 | **QR code made in the browser** *(extra)* | No booking data goes to a third-party QR service | Adds one small package to the frontend |
+| **Deleted accounts are anonymised, not removed** *(extra)* | Personal details are wiped while past bookings stay stored, as the assignment requires | The row remains, as "Deleted user" |
+| **Account check on every logged-in request** *(extra)* | A deleted account's token stops working at once, not after 24 hours | One small database lookup per request |
+| **Sounds made with the Web Audio API** *(extra)* | No audio files to download, and a switch to turn them off | They start after your first click, as browsers require |
 
 Gaps the assignment leaves open (registration fields, how admins are created, search over past events, and so on) are listed with the choice made for each in [`docs/01-document-analysis.md`](docs/01-document-analysis.md#12-ambiguities-and-missing-information). Known limitations, each a deliberate trade-off (the token is kept in `localStorage`, the admin page lists upcoming events only, there's no pagination), are in [`docs/04-validation.md`](docs/04-validation.md#5-known-limitations-accepted-trade-offs).
 
@@ -348,6 +372,7 @@ The planning trail is in [`docs/`](docs/README.md): the requirement analysis, th
 - **Design.** Claude proposed three visual directions and I chose the "Departures" station theme. After that I steered the look through many rounds of feedback on screenshots: I asked for railway elements, replaced the yellow accent with violet, had the metro lines redrawn, and had the train animation smoothed out.
 - **Writing code test-first.** Claude wrote the failing tests and then the code to pass them, one feature at a time, in the Red, Green, Refactor commits in the history. I checked the business rules in the tests against the assignment.
 - **Extras.** I asked for features I felt a real booking site needs: printable QR tickets, an event details page, profiles with contact details, an attendee list, login rate limiting and password change. Claude built each one test-first, and I tried them in the browser.
+- **Privacy and accessibility.** I asked Claude to check the site against privacy and accessibility basics. It audited what the site stores, wrote the legal pages to match, added sign-up consent, data download and account deletion, moved the fonts off Google's servers, and ran an automated accessibility scan on every page until it came back clean. The legal pages are a sensible starting point, not legal advice.
 - **Debugging.** When something broke on my machine, such as a page that said "Something went wrong" because a database column was missing, or a missing package after an update, I sent Claude the screenshot and it found the cause. The missing column led to the server applying migrations on start.
 - **Reviewing.** I asked Claude to audit the documents against the assignment and the finished code, and to keep this README and the test report in step with what was built.
 

@@ -26,6 +26,20 @@ export function authenticate(req: Request, _res: Response, next: NextFunction): 
   next();
 }
 
+/**
+ * Runs before every API route. If a valid token belongs to an account that was deleted,
+ * the request is refused at once instead of when the token expires (up to 24 hours later).
+ * Requests without a token pass through; the routes decide whether they need one.
+ */
+export function rejectDeletedAccounts(isActive: (userId: string) => Promise<boolean>) {
+  return async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
+    const [scheme, token] = (req.headers.authorization ?? '').split(' ');
+    const payload = scheme === 'Bearer' && token ? verifyToken(token) : null;
+    if (payload && !(await isActive(payload.sub))) return next(Errors.unauthenticated());
+    next();
+  };
+}
+
 /** Must run after `authenticate`. Rejects users whose role is not in the allowed list. */
 export function requireRole(...roles: Role[]) {
   return (req: Request, _res: Response, next: NextFunction): void => {

@@ -23,6 +23,14 @@ describe('Footer', () => {
     expect(footerLinks()).toContain('Manage events');
   });
 
+  it('links to the privacy, terms and cookie pages', () => {
+    renderPage(<Footer />);
+    const legal = within(screen.getByRole('navigation', { name: 'Legal' }));
+    expect(legal.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy');
+    expect(legal.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms');
+    expect(legal.getByRole('link', { name: 'Cookie Policy' })).toHaveAttribute('href', '/cookies');
+  });
+
   it('says payment happens on the organiser site', () => {
     renderPage(<Footer />);
     expect(screen.getByText(/organiser's own site/)).toBeInTheDocument();

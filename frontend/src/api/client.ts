@@ -79,7 +79,7 @@ function toQuery(filters: EventFilters): string {
 }
 
 export const api = {
-  register: (input: { name: string; email: string; password: string }) =>
+  register: (input: { name: string; email: string; password: string; acceptTerms: boolean }) =>
     request<AuthResponse>('POST', '/auth/register', input),
   login: (input: { email: string; password: string }) => request<AuthResponse>('POST', '/auth/login', input),
 
@@ -99,6 +99,8 @@ export const api = {
 
   myProfile: () => request<User>('GET', '/users/me'),
   updateProfile: (changes: ProfileChanges) => request<User>('PATCH', '/users/me', changes),
+  exportMyData: () => request<unknown>('GET', '/users/me/export'),
+  deleteAccount: (password: string) => request<void>('DELETE', '/users/me', { password }),
   changePassword: (input: { currentPassword: string; newPassword: string }) =>
     request<void>('POST', '/users/me/password', input),
 };

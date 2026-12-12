@@ -58,7 +58,7 @@ export function BookingRow({ booking, now, onCancel }: BookingRowProps) {
         </span>
         <span className="tabular font-board text-xl font-semibold">{formatPrice(booking.totalPrice)}</span>
         {cancelled ? (
-          <span className="-rotate-6 rounded-sm border-[3px] border-stop px-2 font-board text-sm font-semibold uppercase text-stop">
+          <span className="-rotate-6 rounded-sm border-[3px] border-[#8a0f1f] px-2 font-board text-sm font-semibold uppercase text-[#8a0f1f]">
             Cancelled
           </span>
         ) : (

@@ -89,7 +89,7 @@
   --color-ticket-sports: var(--ticket-sports);
   --color-ticket-theatre: var(--ticket-theatre);
   --color-ticket-void: var(--ticket-void);
-  --font-board: 'Martian Mono', ui-monospace, monospace;
+  --font-board: 'Martian Mono Variable', ui-monospace, monospace;
   --font-sans: 'Hanken Grotesk', system-ui, sans-serif;
   --radius-flap: 3px;
 }

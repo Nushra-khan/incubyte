@@ -7,6 +7,7 @@ import { AdminPage } from './pages/AdminPage';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
 import { EventDetailsPage } from './pages/EventDetailsPage';
 import { EventsPage } from './pages/EventsPage';
+import { CookiePage, PrivacyPage, TermsPage } from './pages/LegalPages';
 import { MyBookingsPage } from './pages/MyBookingsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { TicketPage } from './pages/TicketPage';
@@ -31,6 +32,9 @@ export function App() {
             <Route element={<Layout />}>
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
+              <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="/cookies" element={<CookiePage />} />
               <Route element={<ProtectedRoute />}>
                 <Route path="/" element={<EventsPage />} />
                 <Route path="/bookings" element={<MyBookingsPage />} />

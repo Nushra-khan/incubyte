@@ -97,7 +97,7 @@ export function EventRow({ event, now, onBook }: EventRowProps) {
       {!status.canBook && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute right-3 top-3 rotate-6 rounded-sm border-[3px] border-stop px-2 font-board text-lg font-semibold uppercase text-stop sm:right-[11.5rem]"
+          className="pointer-events-none absolute right-3 top-3 rotate-6 rounded-sm border-[3px] border-[#8a0f1f] px-2 font-board text-lg font-semibold uppercase text-[#8a0f1f] sm:right-[11.5rem]"
         >
           {status.reason}
         </span>

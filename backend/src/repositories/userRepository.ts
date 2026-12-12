@@ -14,6 +14,8 @@ export interface User {
   suffix: string | null;
   socialHandle: string | null;
   address: string | null;
+  /** When the Terms and Privacy Policy were accepted at sign-up, or null. */
+  termsAcceptedAt: Date | null;
   createdAt: Date;
 }
 
@@ -49,6 +51,7 @@ interface UserRow {
   suffix: string | null;
   social_handle: string | null;
   address: string | null;
+  terms_accepted_at: Date | null;
   created_at: Date;
   password_hash: string;
 }
@@ -66,6 +69,7 @@ function toUser(row: UserRow): UserWithPassword {
     suffix: row.suffix,
     socialHandle: row.social_handle,
     address: row.address,
+    termsAcceptedAt: row.terms_accepted_at,
     createdAt: row.created_at,
     passwordHash: row.password_hash,
   };
@@ -79,12 +83,12 @@ export class UserRepository {
   constructor(private readonly db: Queryable) {}
 
   async findByEmail(email: string): Promise<UserWithPassword | null> {
-    const { rows } = await this.db.query<UserRow>('SELECT * FROM users WHERE email = $1', [email]);
+    const { rows } = await this.db.query<UserRow>('SELECT * FROM users WHERE email = $1 AND deleted_at IS NULL', [email]);
     return rows[0] ? toUser(rows[0]) : null;
   }
 
   async findById(id: string): Promise<User | null> {
-    const { rows } = await this.db.query<UserRow>('SELECT * FROM users WHERE id = $1', [id]);
+    const { rows } = await this.db.query<UserRow>('SELECT * FROM users WHERE id = $1 AND deleted_at IS NULL', [id]);
     return rows[0] ? withoutPassword(toUser(rows[0])) : null;
   }
 
@@ -99,14 +103,20 @@ export class UserRepository {
 
   /** Inserts a user. Returns null if the email is already taken (unique constraint). */
   /** The name given at sign-up is also split into first name (first word) and last name (the rest). */
-  async create(input: { name: string; email: string; passwordHash: string; role?: Role }): Promise<User | null> {
+  async create(input: {
+    name: string;
+    email: string;
+    passwordHash: string;
+    role?: Role;
+    termsAccepted?: boolean;
+  }): Promise<User | null> {
     const [firstName = input.name, ...rest] = input.name.trim().split(/\s+/);
     const { rows } = await this.db.query<UserRow>(
-      `INSERT INTO users (name, email, password_hash, role, first_name, last_name)
-       VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO users (name, email, password_hash, role, first_name, last_name, terms_accepted_at)
+       VALUES ($1, $2, $3, $4, $5, $6, CASE WHEN $7::boolean THEN now() END)
        ON CONFLICT (email) DO NOTHING
        RETURNING *`,
-      [input.name, input.email, input.passwordHash, input.role ?? 'USER', firstName.slice(0, 60), rest.join(' ').slice(0, 60) || null],
+      [input.name, input.email, input.passwordHash, input.role ?? 'USER', firstName.slice(0, 60), rest.join(' ').slice(0, 60) || null, input.termsAccepted ?? false],
     );
     return rows[0] ? withoutPassword(toUser(rows[0])) : null;
   }
@@ -125,5 +135,26 @@ export class UserRepository {
       params,
     );
     return rows[0] ? withoutPassword(toUser(rows[0])) : null;
+  }
+
+  /** True while the account exists and hasn't been deleted. Checked on every logged-in request. */
+  async isActive(id: string): Promise<boolean> {
+    const { rows } = await this.db.query('SELECT 1 FROM users WHERE id = $1 AND deleted_at IS NULL', [id]);
+    return rows.length > 0;
+  }
+
+  /**
+   * Wipes every personal detail but keeps the row, so past bookings still point at it.
+   * The email becomes a unique placeholder (freeing the real one) and the password can never match.
+   */
+  async anonymise(id: string, deletedAt: Date, db: Queryable = this.db): Promise<void> {
+    await db.query(
+      `UPDATE users
+       SET name = 'Deleted user', email = 'deleted-' || id || '@deleted.invalid', password_hash = '!',
+           avatar = NULL, prefix = NULL, first_name = NULL, last_name = NULL, suffix = NULL,
+           social_handle = NULL, address = NULL, deleted_at = $2
+       WHERE id = $1`,
+      [id, deletedAt],
+    );
   }
 }

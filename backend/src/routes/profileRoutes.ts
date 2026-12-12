@@ -1,13 +1,14 @@
 import { Router } from 'express';
 import { authenticate, currentUser } from '../middleware/auth.js';
 import { parse } from '../middleware/validate.js';
-import { changePasswordSchema } from '../schemas/auth.js';
+import { changePasswordSchema, deleteAccountSchema } from '../schemas/auth.js';
 import { updateProfileSchema } from '../schemas/profile.js';
+import type { AccountService } from '../services/accountService.js';
 import type { AuthService } from '../services/authService.js';
 import type { ProfileService } from '../services/profileService.js';
 
-/** /api/users/me: the logged-in user's own profile and password. */
-export function profileRoutes(profiles: ProfileService, auth: AuthService): Router {
+/** /api/users/me: the logged-in user's own profile, password and data. */
+export function profileRoutes(profiles: ProfileService, auth: AuthService, accounts: AccountService): Router {
   const router = Router();
   router.use(authenticate);
 
@@ -21,6 +22,15 @@ export function profileRoutes(profiles: ProfileService, auth: AuthService): Rout
 
   router.post('/me/password', async (req, res) => {
     await auth.changePassword(currentUser(req).id, parse(changePasswordSchema, req.body));
+    res.status(204).end();
+  });
+
+  router.get('/me/export', async (req, res) => {
+    res.attachment('departures-my-data.json').json(await accounts.export(currentUser(req).id));
+  });
+
+  router.delete('/me', async (req, res) => {
+    await accounts.delete(currentUser(req).id, parse(deleteAccountSchema, req.body));
     res.status(204).end();
   });
 

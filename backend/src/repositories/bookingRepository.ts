@@ -141,4 +141,24 @@ export class BookingRepository {
     );
     return toBooking(rows[0]);
   }
+
+  /**
+   * Cancels the user's confirmed bookings for events that haven't started and returns their seats.
+   * The bookings and their events are locked first, like a normal cancel, so seats can't be counted twice.
+   */
+  async cancelUpcomingForUser(userId: string, now: Date, db: Queryable): Promise<number> {
+    const { rows } = await db.query<{ id: string; event_id: string; tickets: number }>(
+      `SELECT b.id, b.event_id, b.tickets
+       FROM bookings b JOIN events e ON e.id = b.event_id
+       WHERE b.user_id = $1 AND b.status = 'CONFIRMED' AND e.starts_at > $2
+       ORDER BY e.id
+       FOR UPDATE OF b, e`,
+      [userId, now],
+    );
+    for (const row of rows) {
+      await db.query(`UPDATE bookings SET status = 'CANCELLED', cancelled_at = $2 WHERE id = $1`, [row.id, now]);
+      await db.query('UPDATE events SET seats_available = seats_available + $2, updated_at = now() WHERE id = $1', [row.event_id, row.tickets]);
+    }
+    return rows.length;
+  }
 }

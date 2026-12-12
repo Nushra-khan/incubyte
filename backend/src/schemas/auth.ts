@@ -11,6 +11,7 @@ export const registerSchema = z.object({
   name: z.string().trim().min(1, 'Name is required.').max(100),
   email,
   password: z.string().min(8, 'Password must be at least 8 characters.').max(128),
+  acceptTerms: z.literal(true, { message: 'Accept the Terms and the Privacy Policy to create an account.' }),
 });
 
 export const loginSchema = z.object({
@@ -31,3 +32,10 @@ export const changePasswordSchema = z
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+
+/** Deleting your account needs your password, so a borrowed device or stolen token alone can't do it. */
+export const deleteAccountSchema = z.object({
+  password: z.string().min(1, 'Enter your password to delete your account.'),
+});
+
+export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;

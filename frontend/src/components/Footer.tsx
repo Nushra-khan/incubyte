@@ -33,7 +33,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="grid gap-8 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]">
           <div className="max-w-sm">
             <p className="font-board text-lg font-semibold">Departures</p>
             <p className="mt-2 text-sm text-muted">
@@ -84,6 +84,27 @@ export function Footer() {
                   </li>
                 </>
               )}
+            </ul>
+          </nav>
+
+          <nav aria-label="Legal">
+            <p className="mb-2 font-board text-sm font-semibold">Legal</p>
+            <ul className="grid gap-1">
+              <li>
+                <Link to="/privacy" className={linkClass}>
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link to="/terms" className={linkClass}>
+                  Terms
+                </Link>
+              </li>
+              <li>
+                <Link to="/cookies" className={linkClass}>
+                  Cookie Policy
+                </Link>
+              </li>
             </ul>
           </nav>
 

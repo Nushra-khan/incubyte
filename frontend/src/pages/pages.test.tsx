@@ -73,6 +73,7 @@ describe('RegisterPage', () => {
     await userEvent.type(screen.getByLabelText('Name'), 'Riya');
     await userEvent.type(screen.getByLabelText('Email'), 'riya@bad');
     await userEvent.type(screen.getByLabelText('Password'), 'long-enough-1');
+    await userEvent.click(screen.getByRole('checkbox', { name: /I agree to the Terms/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
 
     expect(await screen.findByText('Enter a valid email address.')).toBeInTheDocument();
@@ -89,15 +90,39 @@ describe('RegisterPage', () => {
     expect(password).toHaveAttribute('type', 'password');
   });
 
-  it('creates the account', async () => {
-    mocked.register.mockResolvedValue({ user: riya, token: 'jwt' });
+  it('needs the terms accepted, with the box unticked to start', async () => {
     renderPage(<RegisterPage />, { path: '/register' });
+    const terms = screen.getByRole('checkbox', { name: /I agree to the Terms/ });
+    expect(terms).not.toBeChecked();
+    expect(screen.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms');
+    expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy');
+
     await userEvent.type(screen.getByLabelText('Name'), 'Riya');
     await userEvent.type(screen.getByLabelText('Email'), 'riya@example.com');
     await userEvent.type(screen.getByLabelText('Password'), 'long-enough-1');
     await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
 
+    expect(screen.getByText('Accept the Terms and the Privacy Policy to create an account.')).toBeInTheDocument();
+    expect(terms).toHaveAttribute('aria-invalid', 'true');
+    expect(mocked.register).not.toHaveBeenCalled();
+  });
+
+  it('creates the account once the terms are accepted', async () => {
+    mocked.register.mockResolvedValue({ user: riya, token: 'jwt' });
+    renderPage(<RegisterPage />, { path: '/register' });
+    await userEvent.type(screen.getByLabelText('Name'), 'Riya');
+    await userEvent.type(screen.getByLabelText('Email'), 'riya@example.com');
+    await userEvent.type(screen.getByLabelText('Password'), 'long-enough-1');
+    await userEvent.click(screen.getByRole('checkbox', { name: /I agree to the Terms/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+
     await waitFor(() => expect(localStorage.getItem('token')).toBe('jwt'));
+    expect(mocked.register).toHaveBeenCalledWith({
+      name: 'Riya',
+      email: 'riya@example.com',
+      password: 'long-enough-1',
+      acceptTerms: true,
+    });
   });
 });
 
@@ -400,6 +425,51 @@ describe('ProfilePage', () => {
     await waitFor(() =>
       expect(mocked.changePassword).toHaveBeenCalledWith({ currentPassword: 'old-password', newPassword: 'new-password-1' }),
     );
+  });
+});
+
+describe('ProfilePage: your data', () => {
+  beforeEach(() => {
+    mocked.myProfile.mockResolvedValue({ ...riya, avatar: null });
+    mocked.myBookings.mockResolvedValue([]);
+  });
+
+  it('downloads my data as a JSON file', async () => {
+    mocked.exportMyData.mockResolvedValue({ profile: riya, bookings: [] });
+    const createUrl = vi.fn(() => 'blob:my-data');
+    Object.assign(URL, { createObjectURL: createUrl, revokeObjectURL: vi.fn() });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    renderPage(<ProfilePage />, { user: riya });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Download my data' }));
+
+    await waitFor(() => expect(click).toHaveBeenCalled());
+    expect(mocked.exportMyData).toHaveBeenCalled();
+    expect(createUrl).toHaveBeenCalled();
+  });
+
+  it('deletes my account after I enter my password, then logs me out', async () => {
+    mocked.deleteAccount.mockResolvedValue(undefined);
+    renderPage(<ProfilePage />, { user: riya });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete account' }));
+    const dialog = screen.getByRole('dialog', { name: 'Delete your account?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete my account' }));
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('Enter your password to delete your account.');
+    expect(mocked.deleteAccount).not.toHaveBeenCalled();
+
+    await userEvent.type(within(dialog).getByLabelText('Your password'), 'my-password');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete my account' }));
+
+    await waitFor(() => expect(mocked.deleteAccount).toHaveBeenCalledWith('my-password'));
+    await waitFor(() => expect(localStorage.getItem('token')).toBeNull());
+  });
+
+  it('does not offer account deletion to admins', async () => {
+    mocked.myProfile.mockResolvedValue({ ...admin, avatar: null });
+    renderPage(<ProfilePage />, { user: admin });
+    expect(await screen.findByText('Change password', { selector: 'h2' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Delete account' })).not.toBeInTheDocument();
   });
 });
 

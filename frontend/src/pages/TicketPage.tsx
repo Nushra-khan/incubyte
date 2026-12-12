@@ -78,21 +78,21 @@ export function TicketPage() {
           </p>
           <dl className="mt-5 grid grid-cols-2 gap-4 font-board text-sm">
             <div>
-              <dt className="text-[11px] font-semibold uppercase opacity-70">When</dt>
+              <dt className="text-[11px] font-semibold uppercase opacity-80">When</dt>
               <dd className="font-semibold">{longDate(booking.event.startsAt)}</dd>
             </div>
             <div>
-              <dt className="text-[11px] font-semibold uppercase opacity-70">Admits</dt>
+              <dt className="text-[11px] font-semibold uppercase opacity-80">Admits</dt>
               <dd className="font-semibold">
                 {booking.tickets} {booking.tickets === 1 ? 'person' : 'people'}
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-semibold uppercase opacity-70">Paid</dt>
+              <dt className="text-[11px] font-semibold uppercase opacity-80">Paid</dt>
               <dd className="tabular font-semibold">{formatPrice(booking.totalPrice)}</dd>
             </div>
             <div>
-              <dt className="text-[11px] font-semibold uppercase opacity-70">Event code</dt>
+              <dt className="text-[11px] font-semibold uppercase opacity-80">Event code</dt>
               <dd className="font-semibold">{booking.event.code}</dd>
             </div>
           </dl>
@@ -111,7 +111,7 @@ export function TicketPage() {
         {cancelled && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-12 rounded-sm border-4 border-stop px-4 font-board text-4xl font-semibold uppercase text-stop"
+            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-12 rounded-sm border-4 border-[#8a0f1f] px-4 font-board text-4xl font-semibold uppercase text-[#8a0f1f]"
           >
             Cancelled
           </span>
