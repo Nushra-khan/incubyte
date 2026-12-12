@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import type { TicketEvent } from '../api/types';
 import { formatPrice, longDate } from '../utils/format';
+import { ticketColour } from '../utils/categoryStyle';
 import { FlapWord } from './Flap';
+import { RouteBullet } from './RouteBullet';
 import { Modal } from './Modal';
 
 interface BookingModalProps {
@@ -34,11 +36,14 @@ export function BookingModal({ event, onConfirm, onClose }: BookingModalProps) {
   return (
     <Modal title="Book tickets" onClose={onClose}>
       <form onSubmit={submit} className="space-y-5">
-        <div>
-          <p className="font-semibold">{event.name}</p>
-          <p className="text-sm text-muted">
-            {longDate(event.startsAt)} · {event.venue}
-          </p>
+        <div className={`flex items-center gap-3 rounded-md p-3 text-ticket-ink ${ticketColour[event.category]}`}>
+          <RouteBullet category={event.category} />
+          <div className="min-w-0">
+            <p className="font-board font-semibold uppercase [font-stretch:75%]">{event.name}</p>
+            <p className="text-sm">
+              {longDate(event.startsAt)} · {event.venue}
+            </p>
+          </div>
         </div>
 
         <div className="flex items-center justify-between gap-4 rounded-lg border border-hairline p-4">

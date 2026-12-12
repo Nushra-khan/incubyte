@@ -5,6 +5,7 @@ import { Board, EmptyBoard, ErrorBoard, LoadingBoard } from '../components/Board
 import { EventFormModal } from '../components/EventFormModal';
 import { FlapWord } from '../components/Flap';
 import { Modal } from '../components/Modal';
+import { RouteBullet } from '../components/RouteBullet';
 import { useToast } from '../context/ToastContext';
 import { boardDate, formatPrice, longDate } from '../utils/format';
 
@@ -84,11 +85,14 @@ export function AdminPage() {
                 className="grid gap-3 border-t border-hairline px-4 py-4 first:border-t-0 md:grid-cols-[7.5rem_minmax(0,1fr)_6.5rem_5rem_18rem] md:items-center md:gap-x-4"
               >
                 <FlapWord text={date.day + date.month} label={`${date.day} ${date.month}`} />
-                <div className="min-w-0">
-                  <p className="truncate font-board text-[15px] font-semibold">{event.name}</p>
-                  <p className="truncate text-sm text-muted">
-                    {event.code} · {longDate(event.startsAt)} · {event.venue}
-                  </p>
+                <div className="flex min-w-0 items-center gap-3">
+                  <RouteBullet category={event.category} />
+                  <div className="min-w-0">
+                    <p className="truncate font-board text-[15px] font-semibold">{event.name}</p>
+                    <p className="truncate text-sm text-muted">
+                      {event.code} · {longDate(event.startsAt)} · {event.venue}
+                    </p>
+                  </div>
                 </div>
                 <span className="tabular font-board">{formatPrice(event.ticketPrice)}</span>
                 <span className="tabular font-board">{event.seatsAvailable}</span>

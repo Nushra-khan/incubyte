@@ -2,6 +2,8 @@
  * Departures design system tokens (see docs/05-design-system.md).
  * Night board (dark) is the default; .dark is toggled on <html>.
  * Colour means status: signal = act, go = confirmed, hot = running out, stop = destructive.
+ * Tickets are printed paper: each category has its own ticket colour, the same in both themes,
+ * always with dark ticket ink on it.
  */
 @import 'tailwindcss';
 
@@ -27,6 +29,12 @@
   --stop-text: #b8162c;
   --platform: #1f5fb8;
   --on-platform: #ffffff;
+  --ticket-ink: #1b1b1f;
+  --ticket-concert: #c9a2ff;
+  --ticket-conference: #62c6f2;
+  --ticket-sports: #86e05a;
+  --ticket-theatre: #ff9466;
+  --ticket-void: #b9bbbf;
   color-scheme: light;
 }
 
@@ -68,6 +76,12 @@
   --color-stop-text: var(--stop-text);
   --color-platform: var(--platform);
   --color-on-platform: var(--on-platform);
+  --color-ticket-ink: var(--ticket-ink);
+  --color-ticket-concert: var(--ticket-concert);
+  --color-ticket-conference: var(--ticket-conference);
+  --color-ticket-sports: var(--ticket-sports);
+  --color-ticket-theatre: var(--ticket-theatre);
+  --color-ticket-void: var(--ticket-void);
   --font-board: 'Martian Mono', ui-monospace, monospace;
   --font-sans: 'Hanken Grotesk', system-ui, sans-serif;
   --radius-flap: 3px;
@@ -118,6 +132,26 @@
 @utility tabular {
     font-variant-numeric: tabular-nums;
   }
+
+/* Ticket paper: notches punched where the stub tears off, and a printed barcode. */
+@utility ticket-notch {
+  --notch: 10px;
+  mask:
+    radial-gradient(circle var(--notch) at var(--tear) 0, transparent 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--tear) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+}
+
+@utility barcode {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ticket-ink) 0 2px,
+    transparent 2px 4px,
+    var(--ticket-ink) 4px 5px,
+    transparent 5px 7px,
+    var(--ticket-ink) 7px 10px,
+    transparent 10px 12px
+  );
+}
 
 /* The one motion in the system: a flap flipping when its value changes. */
 @keyframes flap-flip {

@@ -2,16 +2,13 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api/client';
 import type { BookingWithEvent } from '../api/types';
-import { Board, EmptyBoard, ErrorBoard, LoadingBoard } from '../components/BoardStates';
+import { EmptyBoard, ErrorBoard, LoadingBoard } from '../components/BoardStates';
 import { BookingRow } from '../components/BookingRow';
 import { Modal } from '../components/Modal';
 import { useToast } from '../context/ToastContext';
 import { useNow } from '../hooks/useNow';
 import { bookingSummary, splitBookings } from '../utils/departures';
 import { formatPrice, longDate } from '../utils/format';
-
-const COLUMNS = ['Date', 'Event', 'Tickets', 'Total', 'Status', ''];
-const TEMPLATE = 'md:grid-cols-[7.5rem_minmax(0,1fr)_4rem_7rem_7rem_10rem]';
 
 function summaryLine(bookings: BookingWithEvent[]): string {
   const { bookings: count, tickets, totalPrice } = bookingSummary(bookings);
@@ -34,11 +31,11 @@ function BookingSection(props: {
       {props.bookings.length === 0 ? (
         <EmptyBoard>{props.empty}</EmptyBoard>
       ) : (
-        <Board columns={COLUMNS} template={TEMPLATE}>
+        <ul className="grid gap-3 lg:grid-cols-2">
           {props.bookings.map((booking) => (
             <BookingRow key={booking.id} booking={booking} now={props.now} onCancel={props.onCancel} />
           ))}
-        </Board>
+        </ul>
       )}
     </section>
   );

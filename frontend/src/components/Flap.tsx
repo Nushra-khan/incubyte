@@ -11,6 +11,8 @@ interface FlapWordProps {
   /** What a screen reader should hear, e.g. "Tickets: 2". Defaults to the text. Pass "" for purely decorative flaps. */
   label?: string;
   size?: FlapSize;
+  /** Character colour: the default flap text, or signal yellow for headline boards. */
+  tone?: 'default' | 'signal';
   className?: string;
 }
 
@@ -18,7 +20,7 @@ interface FlapWordProps {
  * Text printed on split-flap tiles, one character per flap.
  * Each flap is keyed by its character, so a changed value remounts the flap and plays the flip.
  */
-export function FlapWord({ text, label, size = 'md', className = '' }: FlapWordProps) {
+export function FlapWord({ text, label, size = 'md', tone = 'default', className = '' }: FlapWordProps) {
   return (
     <span
       {...(label === '' ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label ?? text })}
@@ -28,7 +30,7 @@ export function FlapWord({ text, label, size = 'md', className = '' }: FlapWordP
         <span
           key={`${index}-${char}`}
           aria-hidden="true"
-          className={`flap-flip relative inline-grid place-items-center rounded-flap bg-flap px-[3px] font-board font-semibold text-flap-text ${sizes[size]}`}
+          className={`flap-flip relative inline-grid place-items-center rounded-flap bg-flap px-[3px] font-board font-semibold ${tone === 'signal' ? 'text-signal' : 'text-flap-text'} ${sizes[size]}`}
         >
           {char === ' ' ? ' ' : char}
           <span className="absolute inset-x-0 top-1/2 h-px bg-flap-seam" />

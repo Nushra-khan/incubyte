@@ -2,9 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { api } from '../api/client';
 import type { EventFilters, TicketEvent } from '../api/types';
-import { Board, EmptyBoard, ErrorBoard, LoadingBoard } from '../components/BoardStates';
+import { EmptyBoard, ErrorBoard, LoadingBoard } from '../components/BoardStates';
 import { BookingModal } from '../components/BookingModal';
 import { EventRow } from '../components/EventRow';
+import { FlapWord } from '../components/Flap';
 import { FilterBar } from '../components/FilterBar';
 import { useToast } from '../context/ToastContext';
 import { useNow } from '../hooks/useNow';
@@ -53,6 +54,7 @@ export function EventsPage() {
   return (
     <>
       <div className="mb-6">
+        <FlapWord text="NOW BOARDING" tone="signal" label="" className="mb-3" />
         <h1 className="font-board text-3xl font-semibold sm:text-4xl">Upcoming events</h1>
         <p className="mt-1 text-muted">Pick an event and book your tickets.</p>
       </div>
@@ -74,14 +76,11 @@ export function EventsPage() {
           <p className="mb-3 text-sm font-semibold text-muted" aria-live="polite">
             {resultsLabel(events.length, hasFilters(filters))}
           </p>
-          <Board
-            columns={['Date', 'Time', 'Event', 'Category', 'Price', 'Seats', '']}
-            template="md:grid-cols-[7.5rem_4.5rem_minmax(0,1fr)_5rem_6.5rem_6rem_8rem]"
-          >
+          <ul className="grid gap-4 xl:grid-cols-2" aria-label="Events">
             {events.map((event) => (
               <EventRow key={event.id} event={event} now={now} onBook={setBooking} />
             ))}
-          </Board>
+          </ul>
         </>
       )}
 
