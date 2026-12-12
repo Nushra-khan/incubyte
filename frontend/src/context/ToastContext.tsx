@@ -3,14 +3,21 @@ import { FlapWord } from '../components/Flap';
 
 type Tone = 'success' | 'error' | 'info';
 
+/** An optional button in the toast, for the obvious next step (e.g. "View my bookings"). */
+interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
 interface Toast {
   id: number;
   tone: Tone;
   message: string;
+  action?: ToastAction;
 }
 
 interface ToastApi {
-  show: (message: string, tone?: Tone) => void;
+  show: (message: string, tone?: Tone, action?: ToastAction) => void;
 }
 
 const ToastContext = createContext<ToastApi | null>(null);
@@ -29,9 +36,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const dismiss = useCallback((id: number) => setToasts((list) => list.filter((t) => t.id !== id)), []);
 
   const show = useCallback(
-    (message: string, tone: Tone = 'success') => {
+    (message: string, tone: Tone = 'success', action?: ToastAction) => {
       const id = nextId.current++;
-      setToasts((list) => [...list, { id, tone, message }]);
+      setToasts((list) => [...list, { id, tone, message, action }]);
       if (tone !== 'error') setTimeout(() => dismiss(id), 5000);
     },
     [dismiss],
@@ -51,6 +58,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           >
             <FlapWord text={styles[toast.tone].glyph} size="sm" label="" className={styles[toast.tone].text} />
             <p className="flex-1 text-sm font-semibold">{toast.message}</p>
+            {toast.action && (
+              <button
+                type="button"
+                className="btn-quiet min-h-9 px-3 text-sm"
+                onClick={() => {
+                  toast.action?.onClick();
+                  dismiss(toast.id);
+                }}
+              >
+                {toast.action.label}
+              </button>
+            )}
             <button type="button" className="text-sm text-muted underline" onClick={() => dismiss(toast.id)}>
               Close
             </button>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { api } from '../api/client';
 import type { EventFilters, TicketEvent } from '../api/types';
 import { Board, EmptyBoard, ErrorBoard, LoadingBoard } from '../components/BoardStates';
@@ -10,10 +11,16 @@ import { useNow } from '../hooks/useNow';
 
 const hasFilters = (filters: EventFilters) => Object.values(filters).some((value) => value);
 
+function resultsLabel(count: number, filtered: boolean): string {
+  if (filtered) return `${count} ${count === 1 ? 'event matches' : 'events match'} your filters`;
+  return `${count} upcoming ${count === 1 ? 'event' : 'events'}`;
+}
+
 /** The home page: every upcoming event on a departures board, with search and booking. */
 export function EventsPage() {
   const now = useNow();
   const toast = useToast();
+  const navigate = useNavigate();
   const [filters, setFilters] = useState<EventFilters>({});
   const [events, setEvents] = useState<TicketEvent[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +42,10 @@ export function EventsPage() {
   async function confirmBooking(tickets: number) {
     if (!booking) return;
     await api.book(booking.id, tickets);
-    toast.show(`Booked ${tickets} ${tickets === 1 ? 'ticket' : 'tickets'} for ${booking.name}`);
+    toast.show(`Booked ${tickets} ${tickets === 1 ? 'ticket' : 'tickets'} for ${booking.name}`, 'success', {
+      label: 'View my bookings',
+      onClick: () => navigate('/bookings'),
+    });
     setBooking(null);
     await load();
   }
@@ -60,14 +70,19 @@ export function EventsPage() {
             : 'No upcoming events yet. Check back soon.'}
         </EmptyBoard>
       ) : (
-        <Board
-          columns={['Date', 'Time', 'Event', 'Category', 'Price', 'Seats', '']}
-          template="md:grid-cols-[7.5rem_4.5rem_minmax(0,1fr)_5rem_6.5rem_6rem_8rem]"
-        >
-          {events.map((event) => (
-            <EventRow key={event.id} event={event} now={now} onBook={setBooking} />
-          ))}
-        </Board>
+        <>
+          <p className="mb-3 text-sm font-semibold text-muted" aria-live="polite">
+            {resultsLabel(events.length, hasFilters(filters))}
+          </p>
+          <Board
+            columns={['Date', 'Time', 'Event', 'Category', 'Price', 'Seats', '']}
+            template="md:grid-cols-[7.5rem_4.5rem_minmax(0,1fr)_5rem_6.5rem_6rem_8rem]"
+          >
+            {events.map((event) => (
+              <EventRow key={event.id} event={event} now={now} onBook={setBooking} />
+            ))}
+          </Board>
+        </>
       )}
 
       {booking && <BookingModal event={booking} onConfirm={confirmBooking} onClose={() => setBooking(null)} />}

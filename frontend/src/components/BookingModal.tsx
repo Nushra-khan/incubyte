@@ -62,6 +62,9 @@ export function BookingModal({ event, onConfirm, onClose }: BookingModalProps) {
             +
           </button>
         </div>
+        <p className="-mt-3 text-center text-sm text-muted">
+          {max} {max === 1 ? 'seat' : 'seats'} left
+        </p>
 
         <dl className="flex items-baseline justify-between">
           <dt className="text-muted">

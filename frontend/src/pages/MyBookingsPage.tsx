@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api/client';
 import type { BookingWithEvent } from '../api/types';
@@ -7,7 +7,42 @@ import { BookingRow } from '../components/BookingRow';
 import { Modal } from '../components/Modal';
 import { useToast } from '../context/ToastContext';
 import { useNow } from '../hooks/useNow';
+import { bookingSummary, splitBookings } from '../utils/departures';
 import { formatPrice, longDate } from '../utils/format';
+
+const COLUMNS = ['Date', 'Event', 'Tickets', 'Total', 'Status', ''];
+const TEMPLATE = 'md:grid-cols-[7.5rem_minmax(0,1fr)_4rem_7rem_7rem_10rem]';
+
+function summaryLine(bookings: BookingWithEvent[]): string {
+  const { bookings: count, tickets, totalPrice } = bookingSummary(bookings);
+  return `${count} upcoming ${count === 1 ? 'booking' : 'bookings'} · ${tickets} ${tickets === 1 ? 'ticket' : 'tickets'} · ${formatPrice(totalPrice)}`;
+}
+
+function BookingSection(props: {
+  id: string;
+  title: string;
+  bookings: BookingWithEvent[];
+  now: Date;
+  onCancel: (booking: BookingWithEvent) => void;
+  empty: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={props.id} className="mb-8">
+      <h2 id={props.id} className="mb-3 font-board text-lg font-semibold">
+        {props.title}
+      </h2>
+      {props.bookings.length === 0 ? (
+        <EmptyBoard>{props.empty}</EmptyBoard>
+      ) : (
+        <Board columns={COLUMNS} template={TEMPLATE}>
+          {props.bookings.map((booking) => (
+            <BookingRow key={booking.id} booking={booking} now={props.now} onCancel={props.onCancel} />
+          ))}
+        </Board>
+      )}
+    </section>
+  );
+}
 
 export function MyBookingsPage() {
   const now = useNow();
@@ -30,6 +65,8 @@ export function MyBookingsPage() {
     void load();
   }, [load]);
 
+  const split = bookings ? splitBookings(bookings, now) : null;
+
   async function confirmCancel() {
     if (!cancelling) return;
     setPending(true);
@@ -47,7 +84,10 @@ export function MyBookingsPage() {
 
   return (
     <>
-      <h1 className="mb-6 font-board text-3xl font-semibold sm:text-4xl">My bookings</h1>
+      <div className="mb-6">
+        <h1 className="font-board text-3xl font-semibold sm:text-4xl">My bookings</h1>
+        {split && split.upcoming.length > 0 && <p className="mt-1 text-muted">{summaryLine(split.upcoming)}</p>}
+      </div>
 
       {error ? (
         <ErrorBoard message={error} onRetry={load} />
@@ -61,14 +101,35 @@ export function MyBookingsPage() {
           </Link>
         </EmptyBoard>
       ) : (
-        <Board
-          columns={['Date', 'Event', 'Tickets', 'Total', 'Status', '']}
-          template="md:grid-cols-[7.5rem_minmax(0,1fr)_4rem_7rem_7rem_10rem]"
-        >
-          {bookings.map((booking) => (
-            <BookingRow key={booking.id} booking={booking} now={now} onCancel={setCancelling} />
-          ))}
-        </Board>
+        split && (
+          <>
+            <BookingSection
+              id="upcoming-heading"
+              title="Upcoming"
+              bookings={split.upcoming}
+              now={now}
+              onCancel={setCancelling}
+              empty={
+                <>
+                  Nothing coming up.{' '}
+                  <Link to="/" className="font-semibold text-signal-text underline">
+                    Browse upcoming events
+                  </Link>
+                </>
+              }
+            />
+            {split.past.length > 0 && (
+              <BookingSection
+                id="past-heading"
+                title="Past and cancelled"
+                bookings={split.past}
+                now={now}
+                onCancel={setCancelling}
+                empty={null}
+              />
+            )}
+          </>
+        )
       )}
 
       {cancelling && (

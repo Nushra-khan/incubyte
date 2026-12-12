@@ -1,4 +1,5 @@
 import type { TicketEvent } from '../api/types';
+import { departsIn } from '../utils/departures';
 import { bookability, seatsLabel } from '../utils/eventStatus';
 import { boardDate, categoryCode, categoryName, formatPrice } from '../utils/format';
 import { FlapWord } from './Flap';
@@ -16,6 +17,7 @@ export function EventRow({ event, now, onBook }: EventRowProps) {
   const date = boardDate(event.startsAt);
   const status = bookability(event, now);
   const seats = seatsLabel(event.seatsAvailable);
+  const countdown = departsIn(event.startsAt, now);
 
   return (
     <li className="grid grid-cols-[auto_minmax(0,1fr)] hover:shadow-[inset_3px_0_0_var(--signal)] focus-within:shadow-[inset_3px_0_0_var(--signal)] gap-x-4 gap-y-3 border-t border-hairline px-4 py-4 first:border-t-0 md:grid-cols-[7.5rem_4.5rem_minmax(0,1fr)_5rem_6.5rem_6rem_8rem] md:items-center md:gap-y-0">
@@ -28,7 +30,12 @@ export function EventRow({ event, now, onBook }: EventRowProps) {
       <div className="min-w-0">
         <p className="font-board text-[15px] font-semibold [font-stretch:85%] md:truncate">{event.name}</p>
         <p className="truncate text-sm text-muted">{event.venue}</p>
-        <p className="mt-1 font-board text-xs text-muted">{event.code}</p>
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 font-board text-xs text-muted">
+          {event.code}
+          {countdown && (
+            <span className="rounded-sm border border-signal px-1.5 font-semibold text-signal-text">{countdown}</span>
+          )}
+        </p>
       </div>
 
       <div className="col-start-2 flex flex-wrap items-center gap-x-4 gap-y-2 md:contents">

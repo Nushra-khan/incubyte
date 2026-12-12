@@ -29,22 +29,38 @@ function Field(props: {
   hint?: string;
 }) {
   const id = props.label.toLowerCase().replace(/\s+/g, '-');
+  const isPassword = props.type === 'password';
+  const [revealed, setRevealed] = useState(false);
+  const type = isPassword && revealed ? 'text' : (props.type ?? 'text');
   return (
     <div>
       <label htmlFor={id} className="label">
         {props.label}
       </label>
-      <input
-        id={id}
-        className="field"
-        type={props.type ?? 'text'}
-        value={props.value}
-        autoComplete={props.autoComplete}
-        onChange={(e) => props.onChange(e.target.value)}
-        aria-invalid={Boolean(props.error)}
-        aria-describedby={props.error ? `${id}-error` : undefined}
-        required
-      />
+      <div className="relative">
+        <input
+          id={id}
+          className={`field ${isPassword ? 'pr-20' : ''}`}
+          type={type}
+          value={props.value}
+          autoComplete={props.autoComplete}
+          onChange={(e) => props.onChange(e.target.value)}
+          aria-invalid={Boolean(props.error)}
+          aria-describedby={props.error ? `${id}-error` : undefined}
+          required
+        />
+        {isPassword && (
+          <button
+            type="button"
+            className="absolute inset-y-1 right-1 rounded-md px-3 text-sm font-semibold text-muted hover:text-ink"
+            onClick={() => setRevealed((shown) => !shown)}
+            aria-label={revealed ? 'Hide password' : 'Show password'}
+            aria-pressed={revealed}
+          >
+            {revealed ? 'Hide' : 'Show'}
+          </button>
+        )}
+      </div>
       {props.hint && !props.error && <p className="mt-1 text-sm text-muted">{props.hint}</p>}
       {props.error && (
         <p id={`${id}-error`} className="mt-1 text-sm text-stop-text">
