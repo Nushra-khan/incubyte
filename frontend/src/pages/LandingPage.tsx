@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import type { EventCategory } from '../api/types';
 import { FlapWord } from '../components/Flap';
 import { RouteBullet } from '../components/RouteBullet';
-import { TrainIcon } from '../components/TrainIcon';
+import { LongTrainIcon } from '../components/TrainIcon';
 import { useAuth } from '../context/AuthContext';
 import { ticketColour } from '../utils/categoryStyle';
 import { EventsPage } from './EventsPage';
@@ -71,11 +71,11 @@ function DeparturesBoard() {
 /** A track running the width of the page, with the train passing along it. */
 function Track() {
   return (
-    <div aria-hidden="true" className="relative my-14 h-12 overflow-hidden">
+    <div aria-hidden="true" className="relative my-14 h-16 overflow-hidden sm:h-20">
       <div className="absolute inset-x-0 bottom-2 h-1.5 rounded-full bg-ink/80" />
       <div className="absolute inset-x-0 bottom-0 h-1 [background:repeating-linear-gradient(90deg,var(--hairline)_0_10px,transparent_10px_22px)]" />
       <div className="landing-train absolute inset-x-0 bottom-3">
-        <TrainIcon className="h-9 w-[6.5rem]" />
+        <LongTrainIcon className="h-12 w-[21rem] sm:h-16 sm:w-[28rem]" />
       </div>
     </div>
   );

@@ -218,7 +218,7 @@
 /* The landing page train runs the full width of its track, again and again. */
 @keyframes landing-run {
   from {
-    transform: translate3d(-8rem, 0, 0);
+    transform: translate3d(-30rem, 0, 0);
   }
   to {
     transform: translate3d(100%, 0, 0);
@@ -226,7 +226,7 @@
 }
 
 .landing-train {
-  animation: landing-run 8s linear infinite;
+  animation: landing-run 11s linear infinite;
   will-change: transform;
 }
 
@@ -239,6 +239,6 @@
 
   .landing-train {
     animation: none;
-    transform: translate3d(65%, 0, 0);
+    transform: translate3d(max(0px, calc(50% - 14rem)), 0, 0);
   }
 }
