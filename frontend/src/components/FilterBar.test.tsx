@@ -8,7 +8,7 @@ describe('FilterBar', () => {
     const onSearch = vi.fn();
     render(<FilterBar onSearch={onSearch} />);
     await userEvent.type(screen.getByLabelText('Event name'), ' rock ');
-    await userEvent.selectOptions(screen.getByLabelText('Category'), 'SPORTS');
+    await userEvent.click(screen.getByRole('radio', { name: 'Sports' }));
     await userEvent.type(screen.getByLabelText('Min ₹'), '500');
     await userEvent.type(screen.getByLabelText('Max ₹'), '2500');
     await userEvent.click(screen.getByRole('button', { name: 'Search' }));

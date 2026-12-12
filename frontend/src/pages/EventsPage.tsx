@@ -4,8 +4,8 @@ import { api } from '../api/client';
 import type { EventFilters, TicketEvent } from '../api/types';
 import { EmptyBoard, ErrorBoard, LoadingBoard } from '../components/BoardStates';
 import { BookingModal } from '../components/BookingModal';
+import { DepartureBoard } from '../components/DepartureBoard';
 import { EventRow } from '../components/EventRow';
-import { FlapWord } from '../components/Flap';
 import { FilterBar } from '../components/FilterBar';
 import { useToast } from '../context/ToastContext';
 import { useNow } from '../hooks/useNow';
@@ -53,11 +53,14 @@ export function EventsPage() {
 
   return (
     <>
-      <div className="mb-6">
-        <FlapWord text="NOW BOARDING" tone="signal" label="" className="mb-3" />
-        <h1 className="font-board text-3xl font-semibold sm:text-4xl">Upcoming events</h1>
-        <p className="mt-1 text-muted">Pick an event and book your tickets.</p>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-board text-4xl font-semibold uppercase leading-none [font-stretch:75%] sm:text-6xl">Upcoming events</h1>
+          <p className="mt-2 text-muted">Pick an event and book your tickets.</p>
+        </div>
       </div>
+
+      {events && events.length > 0 && !hasFilters(filters) && <DepartureBoard events={events} now={now} />}
 
       <FilterBar onSearch={setFilters} />
 

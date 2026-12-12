@@ -1,4 +1,13 @@
 type FlapSize = 'sm' | 'md' | 'xl';
+type FlapTone = 'default' | 'signal' | 'go' | 'hot' | 'stop';
+
+const tones: Record<FlapTone, string> = {
+  default: 'text-flap-text',
+  signal: 'text-signal',
+  go: 'text-go',
+  hot: 'text-[#ff6b4a]',
+  stop: 'text-[#ff5a6e]',
+};
 
 const sizes: Record<FlapSize, string> = {
   sm: 'h-6 min-w-[1.1rem] text-[13px]',
@@ -12,7 +21,7 @@ interface FlapWordProps {
   label?: string;
   size?: FlapSize;
   /** Character colour: the default flap text, or signal yellow for headline boards. */
-  tone?: 'default' | 'signal';
+  tone?: FlapTone;
   className?: string;
 }
 
@@ -30,7 +39,7 @@ export function FlapWord({ text, label, size = 'md', tone = 'default', className
         <span
           key={`${index}-${char}`}
           aria-hidden="true"
-          className={`flap-flip relative inline-grid place-items-center rounded-flap bg-flap px-[3px] font-board font-semibold ${tone === 'signal' ? 'text-signal' : 'text-flap-text'} ${sizes[size]}`}
+          className={`flap-flip relative inline-grid place-items-center rounded-flap bg-flap px-[3px] font-board font-semibold ${tones[tone]} ${sizes[size]}`}
         >
           {char === ' ' ? ' ' : char}
           <span className="absolute inset-x-0 top-1/2 h-px bg-flap-seam" />
