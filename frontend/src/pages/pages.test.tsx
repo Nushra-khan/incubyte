@@ -63,6 +63,49 @@ describe('RegisterPage', () => {
     expect(mocked.register).not.toHaveBeenCalled();
   });
 
+  it('checks every field at once and moves focus to the first problem', async () => {
+    renderPage(<RegisterPage />, { path: '/register' });
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+
+    expect(screen.getByText('Enter your name.')).toBeInTheDocument();
+    expect(screen.getByText('Enter your email address.')).toBeInTheDocument();
+    expect(screen.getByText('Password must be at least 8 characters.')).toBeInTheDocument();
+    expect(screen.getByText('Accept the Terms and the Privacy Policy to create an account.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Name')).toHaveFocus();
+    expect(screen.getByLabelText('Name')).toHaveAttribute('aria-invalid', 'true');
+    expect(mocked.register).not.toHaveBeenCalled();
+  });
+
+  it('catches an invalid email before calling the server, and clears the message while typing', async () => {
+    renderPage(<RegisterPage />, { path: '/register' });
+    await userEvent.type(screen.getByLabelText('Name'), 'Riya');
+    await userEvent.type(screen.getByLabelText('Email'), 'riya@bad');
+    await userEvent.type(screen.getByLabelText('Password'), 'long-enough-1');
+    await userEvent.click(screen.getByRole('checkbox', { name: /I agree to the Terms/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+
+    expect(screen.getByText('Enter a valid email address, like name@example.com.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Email')).toHaveFocus();
+    expect(mocked.register).not.toHaveBeenCalled();
+
+    await userEvent.type(screen.getByLabelText('Email'), '.com');
+    expect(screen.queryByText('Enter a valid email address, like name@example.com.')).not.toBeInTheDocument();
+  });
+
+  it('offers to log in instead when the email already has an account', async () => {
+    mocked.register.mockRejectedValue(new ApiError(409, 'EMAIL_TAKEN', 'An account with this email already exists.'));
+    renderPage(<RegisterPage />, { path: '/register' });
+    await userEvent.type(screen.getByLabelText('Name'), 'Riya');
+    await userEvent.type(screen.getByLabelText('Email'), 'riya@example.com');
+    await userEvent.type(screen.getByLabelText('Password'), 'long-enough-1');
+    await userEvent.click(screen.getByRole('checkbox', { name: /I agree to the Terms/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+
+    expect(await screen.findByText(/An account with this email already exists/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Log in instead' })).toHaveAttribute('href', '/login');
+    expect(screen.getByLabelText('Email')).toHaveFocus();
+  });
+
   it('shows field errors from the server next to the field', async () => {
     mocked.register.mockRejectedValue(
       new ApiError(400, 'VALIDATION_ERROR', 'Some fields are invalid.', [
@@ -71,12 +114,13 @@ describe('RegisterPage', () => {
     );
     renderPage(<RegisterPage />, { path: '/register' });
     await userEvent.type(screen.getByLabelText('Name'), 'Riya');
-    await userEvent.type(screen.getByLabelText('Email'), 'riya@bad');
+    await userEvent.type(screen.getByLabelText('Email'), 'riya@example.c');
     await userEvent.type(screen.getByLabelText('Password'), 'long-enough-1');
     await userEvent.click(screen.getByRole('checkbox', { name: /I agree to the Terms/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
 
     expect(await screen.findByText('Enter a valid email address.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Email')).toHaveFocus();
   });
 
   it('can show the password while typing it', async () => {

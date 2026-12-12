@@ -24,7 +24,7 @@ function Field(props: {
   type?: string;
   value: string;
   onChange: (value: string) => void;
-  error?: string;
+  error?: ReactNode;
   autoComplete?: string;
   hint?: string;
 }) {
@@ -78,8 +78,9 @@ function Field(props: {
 export function LoginPage() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
-  const from = (useLocation().state as { from?: string } | null)?.from ?? '/';
-  const [email, setEmail] = useState('');
+  const state = useLocation().state as { from?: string; email?: string } | null;
+  const from = state?.from ?? '/';
+  const [email, setEmail] = useState(state?.email ?? '');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -123,6 +124,28 @@ export function LoginPage() {
   );
 }
 
+type RegisterField = 'name' | 'email' | 'password' | 'acceptTerms';
+const FIELD_ORDER: RegisterField[] = ['name', 'email', 'password', 'acceptTerms'];
+const FIELD_IDS: Record<RegisterField, string> = { name: 'name', email: 'email', password: 'password', acceptTerms: 'accept-terms' };
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Every problem with the form at once, in the order the fields appear. */
+function validateRegistration(form: { name: string; email: string; password: string; acceptTerms: boolean }) {
+  const problems: Partial<Record<RegisterField, string>> = {};
+  if (!form.name.trim()) problems.name = 'Enter your name.';
+  if (!form.email.trim()) problems.email = 'Enter your email address.';
+  else if (!EMAIL_PATTERN.test(form.email.trim())) problems.email = 'Enter a valid email address, like name@example.com.';
+  if (form.password.length < 8) problems.password = 'Password must be at least 8 characters.';
+  if (!form.acceptTerms) problems.acceptTerms = 'Accept the Terms and the Privacy Policy to create an account.';
+  return problems;
+}
+
+/** Moves focus to the first field with a problem, so keyboard and screen reader users land on it. */
+function focusFirstProblem(problems: Partial<Record<RegisterField, unknown>>) {
+  const first = FIELD_ORDER.find((field) => problems[field]);
+  if (first) document.getElementById(FIELD_IDS[first])?.focus();
+}
+
 export function RegisterPage() {
   const { user, register } = useAuth();
   const navigate = useNavigate();
@@ -130,45 +153,62 @@ export function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [acceptTerms, setAcceptTerms] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Partial<Record<RegisterField, ReactNode>>>({});
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   if (user) return <Navigate to="/" replace />;
 
+  /** Updates a field and clears its message, so old errors don't linger while the person fixes them. */
+  const edit = (field: RegisterField, set: (value: string) => void) => (value: string) => {
+    set(value);
+    if (errors[field]) setErrors(({ [field]: _cleared, ...rest }) => rest);
+  };
+
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const problems: Record<string, string> = {};
-    if (password.length < 8) problems.password = 'Password must be at least 8 characters.';
-    if (!acceptTerms) problems.acceptTerms = 'Accept the Terms and the Privacy Policy to create an account.';
-    if (Object.keys(problems).length) {
-      setErrors(problems);
-      return;
-    }
-    setPending(true);
-    setErrors({});
+    const problems = validateRegistration({ name, email, password, acceptTerms });
+    setErrors(problems);
     setError(null);
+    if (Object.keys(problems).length) return focusFirstProblem(problems);
+
+    setPending(true);
     try {
-      await register(name, email, password, acceptTerms);
+      await register(name.trim(), email.trim(), password, acceptTerms);
       navigate('/', { replace: true });
     } catch (err) {
-      const fields = fieldErrors(err);
-      setErrors(fields);
-      if (!Object.keys(fields).length) setError(err instanceof Error ? err.message : 'Registration failed.');
       setPending(false);
+      if (err instanceof ApiError && err.code === 'EMAIL_TAKEN') {
+        const taken = {
+          email: (
+            <>
+              An account with this email already exists.{' '}
+              <Link to="/login" state={{ email: email.trim() }} className="font-semibold underline">
+                Log in instead
+              </Link>
+            </>
+          ),
+        };
+        setErrors(taken);
+        return focusFirstProblem(taken);
+      }
+      const fields = fieldErrors(err) as Partial<Record<RegisterField, string>>;
+      setErrors(fields);
+      if (Object.keys(fields).length) focusFirstProblem(fields);
+      else setError(err instanceof Error ? err.message : 'Registration failed.');
     }
   }
 
   return (
     <AuthCard title="Create an account">
       <form onSubmit={submit} className="space-y-4" noValidate>
-        <Field label="Name" value={name} onChange={setName} error={errors.name} autoComplete="name" />
-        <Field label="Email" type="email" value={email} onChange={setEmail} error={errors.email} autoComplete="email" />
+        <Field label="Name" value={name} onChange={edit('name', setName)} error={errors.name} autoComplete="name" />
+        <Field label="Email" type="email" value={email} onChange={edit('email', setEmail)} error={errors.email} autoComplete="email" />
         <Field
           label="Password"
           type="password"
           value={password}
-          onChange={setPassword}
+          onChange={edit('password', setPassword)}
           error={errors.password}
           autoComplete="new-password"
           hint="At least 8 characters."
