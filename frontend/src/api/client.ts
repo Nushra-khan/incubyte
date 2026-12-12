@@ -50,7 +50,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError(0, 'NETWORK_ERROR', 'Cannot reach the server. Check your connection and try again.');
+    throw new ApiError(0, 'NETWORK_ERROR', 'Can\'t reach the server right now. Check your connection and try again.');
   }
 
   if (response.status === 204) return undefined as T;
@@ -62,7 +62,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     throw new ApiError(
       response.status,
       error.code ?? 'UNKNOWN_ERROR',
-      error.message ?? 'Something went wrong.',
+      error.message ?? 'Something went wrong on our side. Please try again.',
       error.details,
     );
   }

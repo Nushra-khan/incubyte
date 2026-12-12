@@ -256,7 +256,7 @@ function ContactDetailsForm({
   }
 
   return (
-    <Panel id="contact-title" title="Contact details" hint="Your name as it appears on tickets, plus optional ways to reach you.">
+    <Panel id="contact-title" title="Contact details" hint="This is the name that goes on your tickets. Everything else here is optional.">
       <form onSubmit={submit} className="grid gap-4" noValidate>
         <div className="grid gap-4 sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)_6rem]">
           <label>
@@ -398,7 +398,7 @@ function YourDataPanel() {
       link.download = 'departures-my-data.json';
       link.click();
       URL.revokeObjectURL(url);
-      toast.show('Your data was downloaded', 'success');
+      toast.show('Downloaded. Check your downloads folder.', 'success');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not download your data.');
     } finally {
@@ -408,12 +408,12 @@ function YourDataPanel() {
 
   function deleted() {
     logout();
-    toast.show('Your account was deleted', 'success');
+    toast.show('Your account is gone. Thanks for using Departures.', 'success');
     navigate('/login', { replace: true });
   }
 
   return (
-    <Panel id="data-title" title="Your data" hint="Download a copy of everything stored about you, or delete your account.">
+    <Panel id="data-title" title="Your data" hint="Grab a copy of everything we have on you, or close your account for good.">
       <div className="flex flex-wrap gap-3">
         <button type="button" className="btn border-2 border-ticket-ink/80" onClick={() => void download()} disabled={downloading}>
           {downloading ? 'Preparing…' : 'Download my data'}
@@ -455,10 +455,10 @@ function DeleteAccountDialog({ onClose, onDeleted }: { onClose: () => void; onDe
     <Modal title="Delete your account?" tone="stop" onClose={onClose}>
       <form onSubmit={submit} className="grid gap-4" noValidate>
         <ul className="list-disc space-y-1 pl-5 text-sm">
-          <li>Your name, email, photo and contact details are erased.</li>
-          <li>Upcoming bookings are cancelled and their seats go back on sale.</li>
-          <li>Past bookings stay on record without your name, as a booking history the site must keep.</li>
-          <li>This can&apos;t be undone.</li>
+          <li>Your name, email, photo and contact details are wiped.</li>
+          <li>Any upcoming bookings get cancelled, and those seats go back on sale.</li>
+          <li>Past bookings stay in the history, but with your name taken off.</li>
+          <li>There&apos;s no undo.</li>
         </ul>
         <label>
           <span className="label">Your password</span>

@@ -28,7 +28,7 @@ export function Hero({ events, now }: { events: TicketEvent[] | null; now: Date 
           Upcoming events
         </h1>
         <p className="mt-3 max-w-[48ch] text-ticket-ink/70">
-          Concerts, conferences, sports and theatre. Pick an event below, choose how many tickets you need and book in one step.
+          Here&apos;s everything coming up. Find one you like, choose your tickets, and you&apos;re booked.
         </p>
         {events && events.length > 0 && (
           <div className="mt-6 hidden lg:block">

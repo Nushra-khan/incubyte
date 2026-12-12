@@ -61,7 +61,7 @@ export function AdminPage() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-board text-3xl font-semibold sm:text-4xl">Manage events</h1>
-          <p className="mt-1 text-muted">Upcoming events. Past events stay in the database with their bookings.</p>
+          <p className="mt-1 text-muted">Everything that hasn&apos;t happened yet. Past events are kept, along with who booked them.</p>
         </div>
         <button type="button" className="btn-primary" onClick={() => setDialog({ kind: 'create' })}>
           Add event
@@ -73,7 +73,7 @@ export function AdminPage() {
       ) : !events ? (
         <LoadingBoard />
       ) : events.length === 0 ? (
-        <EmptyBoard>No upcoming events. Add one to put it on the board.</EmptyBoard>
+        <EmptyBoard>The board&apos;s empty. Add an event to get it started.</EmptyBoard>
       ) : (
         <Board
           columns={['Date', 'Event', 'Price', 'Seats', '']}

@@ -33,6 +33,6 @@ describe('Footer', () => {
 
   it('says payment happens on the organiser site', () => {
     renderPage(<Footer />);
-    expect(screen.getByText(/organiser's own site/)).toBeInTheDocument();
+    expect(screen.getByText(/you pay the organiser directly/)).toBeInTheDocument();
   });
 });

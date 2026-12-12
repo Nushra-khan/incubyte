@@ -87,7 +87,7 @@ export function EventDetailsPage() {
           </p>
           <p className="mt-3 font-board text-sm font-semibold">{longDate(event.startsAt)}</p>
           <div className="mt-6 max-w-[65ch] whitespace-pre-line leading-relaxed">
-            {event.description || 'The organiser has not added a description yet.'}
+            {event.description || 'No description from the organiser yet.'}
           </div>
           {event.organiserUrl && (
             <a

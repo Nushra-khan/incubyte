@@ -22,8 +22,8 @@ function LegalPage({ title, intro, children }: { title: string; intro: string; c
       <p className="mt-2 text-sm text-muted">Last updated {UPDATED}</p>
       <p className="mt-6 text-lg">{intro}</p>
       <p className="mt-4 rounded-md border border-hairline bg-panel p-4 text-sm text-muted">
-        Departures is a demonstration project built for a coding assessment. It doesn&apos;t sell tickets or take
-        payments.
+        Just so you know, Departures is a demo project made for a coding assessment. It doesn&apos;t sell real
+        tickets or take any payments.
       </p>
       <div className="legal mt-8 grid gap-8">{children}</div>
       <nav aria-label="Other legal pages" className="mt-12 flex flex-wrap gap-4 border-t border-hairline pt-6 text-sm">
@@ -56,7 +56,7 @@ export function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      intro="This page explains what Departures stores about you, why, who can see it, and how to get a copy or delete it."
+      intro="Here&apos;s what we keep about you, why we keep it, who gets to see it, and how to get a copy or have it deleted."
     >
       <Section title="What we collect and why">
         <div className="overflow-x-auto">
@@ -171,7 +171,7 @@ export function PrivacyPage() {
 
 export function TermsPage() {
   return (
-    <LegalPage title="Terms" intro="These terms apply when you create an account on Departures or use it to book seats.">
+    <LegalPage title="Terms" intro="These are the ground rules for having an account on Departures and booking seats with it.">
       <Section title="Your account">
         <ul className="list-disc space-y-1 pl-5">
           <li>Give your real name and an email address you can use.</li>
@@ -228,7 +228,7 @@ export function CookiePage() {
   return (
     <LegalPage
       title="Cookie Policy"
-      intro="Departures doesn't use cookies. It keeps a few small items in your browser's storage so the site works and remembers your choices."
+      intro="No cookies here. Departures saves a few small things in your browser so it can keep you logged in and remember your settings."
     >
       <Section title="What's stored in your browser">
         <div className="overflow-x-auto">

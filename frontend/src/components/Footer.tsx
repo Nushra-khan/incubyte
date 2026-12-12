@@ -37,8 +37,8 @@ export function Footer() {
           <div className="max-w-sm">
             <p className="font-board text-lg font-semibold">Departures</p>
             <p className="mt-2 text-sm text-muted">
-              Seats for concerts, conferences, sports and theatre. Ticket payment, where needed, happens on each
-              organiser's own site.
+              Book seats for gigs, talks, matches and plays. If a ticket costs money, you pay the organiser
+              directly.
             </p>
           </div>
 
@@ -122,7 +122,7 @@ export function Footer() {
         </div>
 
         <p className="mt-10 border-t border-dashed border-hairline pt-4 text-xs text-muted">
-          © {year} Departures. Built as a test-driven development exercise.
+          © {year} Departures. Built test-first, one small step at a time.
         </p>
       </div>
     </footer>

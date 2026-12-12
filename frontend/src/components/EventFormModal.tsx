@@ -155,7 +155,7 @@ export function EventFormModal({ event, onSave, onClose }: EventFormModalProps) 
             onChange={set('organiserUrl')}
             placeholder="https://organiser.example/tickets"
           />
-          <p className="mt-1 text-sm text-muted">Shown on the ticket so people can see details or pay on the organiser's own page.</p>
+          <p className="mt-1 text-sm text-muted">We show this link on tickets so people can read more or pay the organiser.</p>
           {error('organiserUrl')}
         </div>
         {errors.form && (

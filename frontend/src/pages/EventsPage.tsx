@@ -41,7 +41,7 @@ export function EventsPage() {
         setAllEvents(upcoming);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not load events.');
+      setError(err instanceof Error ? err.message : 'We couldn\'t load the events.');
     }
   }, [filters]);
 
@@ -73,8 +73,8 @@ export function EventsPage() {
       ) : events.length === 0 ? (
         <EmptyBoard>
           {hasFilters(filters)
-            ? 'No events match these filters. Clear filters to see the full board.'
-            : 'No upcoming events yet. Check back soon.'}
+            ? 'Nothing matches those filters. Clear them to see everything again.'
+            : 'Nothing on the board right now. Check back in a few days.'}
         </EmptyBoard>
       ) : (
         <>

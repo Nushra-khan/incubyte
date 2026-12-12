@@ -15,16 +15,16 @@ export function HomePage() {
 }
 
 const LINES: { category: EventCategory; name: string; platform: string; about: string }[] = [
-  { category: 'CONCERT', name: 'Concerts', platform: '1', about: 'Rock nights, jazz evenings and symphonies.' },
-  { category: 'CONFERENCE', name: 'Conferences', platform: '2', about: 'Talks, meetups and summits for every trade.' },
-  { category: 'SPORTS', name: 'Sports', platform: '3', about: 'Match days, races and tournaments.' },
-  { category: 'THEATRE', name: 'Theatre', platform: '4', about: 'Plays, musicals and stand-up.' },
+  { category: 'CONCERT', name: 'Concerts', platform: '1', about: 'Anything from a loud rock night to a full orchestra.' },
+  { category: 'CONFERENCE', name: 'Conferences', platform: '2', about: 'Tech talks, design meetups and the odd fintech summit.' },
+  { category: 'SPORTS', name: 'Sports', platform: '3', about: 'Cricket, football, kabaddi, and a 10K run at midnight.' },
+  { category: 'THEATRE', name: 'Theatre', platform: '4', about: 'Shakespeare, Tughlaq, Andha Yug and more.' },
 ];
 
 const STEPS = [
-  { title: 'Find', text: 'Search by name or venue, pick a line, and narrow it down by date and price.' },
-  { title: 'Book', text: 'Choose how many tickets you need. Your seats are held the moment you book, and never sold twice.' },
-  { title: 'Board', text: 'Print your ticket with its QR code, or cancel any time before the event starts.' },
+  { title: 'Find', text: 'Look up an event or a venue, or just scroll a line. You can filter by date and price too.' },
+  { title: 'Book', text: 'Pick how many tickets you want and hit Book. The seats are yours right away, so nobody else can grab them.' },
+  { title: 'Board', text: 'Print your ticket or pull it up on your phone. Plans changed? Cancel any time before it starts.' },
 ];
 
 // Status flaps that cycle on the board, padded so every word fills the same number of tiles.
@@ -98,8 +98,8 @@ export function LandingPage() {
             Your next event leaves from here
           </h1>
           <p className="mt-6 max-w-[46ch] text-lg text-muted">
-            Departures is a station board for live events. Find concerts, conferences, sports and theatre, book seats in
-            one step, and carry your ticket with a QR code.
+            Gigs, talks, matches and plays, all on one board. Find something you like, grab your seats, and you&apos;re
+            sorted. Your ticket comes with a QR code you can print or keep on your phone.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/register" className={primary}>
@@ -136,7 +136,7 @@ export function LandingPage() {
 
       <section aria-labelledby="lines-title" className="mt-16">
         <h2 id="lines-title" className="font-board text-2xl font-semibold sm:text-3xl">
-          Four lines, one board
+          What&apos;s on
         </h2>
         <ul aria-label="The four lines" className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {LINES.map((line) => (
@@ -161,7 +161,7 @@ export function LandingPage() {
             Ready to board?
           </h2>
           <p className="mt-2 max-w-[52ch] text-ticket-ink/75">
-            Booking on Departures is free. If an event charges, any payment happens on the organiser&apos;s own site.
+            It costs nothing to book here. If an event has a ticket price, you pay the organiser on their own site, not us.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 border-t-2 border-dashed border-ticket-ink/30 p-6 sm:flex-col sm:items-stretch sm:justify-center sm:border-l-2 sm:border-t-0">

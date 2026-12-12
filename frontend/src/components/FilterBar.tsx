@@ -27,9 +27,9 @@ export function FilterBar({ onSearch }: FilterBarProps) {
     const maxPrice = form.maxPrice ? rupeesToPaise(form.maxPrice) : undefined;
     if (Number.isNaN(minPrice) || Number.isNaN(maxPrice)) return setError('Prices must be numbers, like 1200.');
     if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice)
-      return setError('The lowest price must not be more than the highest price.');
+      return setError('The lowest price can\'t be higher than the highest one.');
     if (form.dateFrom && form.dateTo && form.dateFrom > form.dateTo)
-      return setError('The start date must be on or before the end date.');
+      return setError('The start date needs to come before the end date.');
 
     setError(null);
     onSearch({

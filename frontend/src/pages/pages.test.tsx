@@ -204,7 +204,7 @@ describe('EventsPage', () => {
     await userEvent.type(screen.getByLabelText('Venue'), 'Pune');
     await userEvent.click(screen.getByRole('button', { name: 'Search' }));
 
-    expect(await screen.findByText(/No events match these filters/)).toBeInTheDocument();
+    expect(await screen.findByText(/Nothing matches those filters/)).toBeInTheDocument();
     expect(mocked.searchEvents).toHaveBeenCalledWith(expect.objectContaining({ venue: 'Pune' }));
   });
 

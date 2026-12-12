@@ -56,6 +56,6 @@ describe('LandingPage', () => {
 
   it('says booking is free and payment happens on the organiser site', () => {
     renderPage(<LandingPage />);
-    expect(screen.getByText(/any payment happens on the organiser's own site/)).toBeInTheDocument();
+    expect(screen.getByText(/you pay the organiser on their own site/)).toBeInTheDocument();
   });
 });

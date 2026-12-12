@@ -54,7 +54,7 @@ export function MyBookingsPage() {
     try {
       setBookings(await api.myBookings());
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not load your bookings.');
+      setError(err instanceof Error ? err.message : 'We couldn\'t load your bookings.');
     }
   }, []);
 
@@ -73,7 +73,7 @@ export function MyBookingsPage() {
       setCancelling(null);
       await load();
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Could not cancel the booking.', 'error');
+      toast.show(err instanceof Error ? err.message : 'That booking couldn\'t be cancelled. Try again in a moment.', 'error');
     } finally {
       setPending(false);
     }
@@ -92,7 +92,7 @@ export function MyBookingsPage() {
         <LoadingBoard label="Loading your bookings…" />
       ) : bookings.length === 0 ? (
         <EmptyBoard>
-          You have no bookings yet.{' '}
+          You haven&apos;t booked anything yet.{' '}
           <Link to="/" className="font-semibold text-signal-text underline">
             Browse upcoming events
           </Link>
@@ -108,7 +108,7 @@ export function MyBookingsPage() {
               onCancel={setCancelling}
               empty={
                 <>
-                  Nothing coming up.{' '}
+                  Nothing coming up for you.{' '}
                   <Link to="/" className="font-semibold text-signal-text underline">
                     Browse upcoming events
                   </Link>
