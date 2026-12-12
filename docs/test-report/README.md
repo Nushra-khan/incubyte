@@ -5,7 +5,7 @@ Generated with `npm run test:coverage` in each app. The full verbose output, wit
 | Suite | Test files | Tests | Statements | Branches | Functions | Lines |
 |---|---|---|---|---|---|---|
 | Backend (Vitest + Supertest, real PostgreSQL) | 6 | 96 passed | 96.9% | 90.6% | 98.1% | 98.3% |
-| Frontend (Vitest + Testing Library) | 9 | 63 passed | 85.9% | 79.9% | 79.6% | 88.6% |
+| Frontend (Vitest + Testing Library) | 9 | 65 passed | 86.0% | 80.2% | 79.9% | 88.7% |
 
 ## What the backend tests cover
 
@@ -17,4 +17,4 @@ Generated with `npm run test:coverage` in each app. The full verbose output, wit
 
 ## What the frontend tests cover
 
-Book button states (sold out, started), the booking modal's limits and total, Cancel only on cancellable bookings, route guards, filters, every page with a mocked API, and the API client.
+Book button states (sold out, started), filters folding on phones, decorative flaps hidden from screen readers, the booking modal's limits and total, Cancel only on cancellable bookings, route guards, filters, every page with a mocked API, and the API client.

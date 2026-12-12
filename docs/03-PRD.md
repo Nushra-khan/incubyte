@@ -1,7 +1,7 @@
 # Phase 3 — Product Requirements Document
 
-**Product:** Event Ticket Booking System · **Status:** Draft for review · **Date:** 2026-12-10
-Tags: **[REQ]** assignment requirement · **[REC]** recommendation · **[OPEN]** decision pending (defaults in `01-document-analysis.md §12`).
+**Product:** Event Ticket Booking System · **Status:** Approved and implemented · **Last reviewed:** 2026-12-11
+Tags: **[REQ]** assignment requirement · **[REC]** recommendation · **[OPEN]** not specified by the assignment; the decision is recorded in `01-document-analysis.md §12`.
 
 ## 1. Introduction
 
@@ -47,7 +47,7 @@ tiers, user profile editing, analytics dashboards.
 ## 5. Functional requirements
 
 ### Authentication
-- **FR-1** [REQ] Register via `POST /api/auth/register`. Fields [OPEN A1]: name, email (unique, case-insensitive), password (≥ 8 chars). Role always USER.
+- **FR-1** [REQ] Register via `POST /api/auth/register`. Fields [OPEN A1]: name, email (unique ignoring case, stored lower-case), password (8–128 chars). Role always USER.
 - **FR-2** [REQ] Log in via `POST /api/auth/login`; returns JWT and user (id, name, email, role).
 - **FR-3** [REQ] All event and booking endpoints require a valid JWT (401 otherwise).
 - **FR-4** [REQ] Admin-only endpoints return 403 for non-admins.
@@ -59,7 +59,7 @@ tiers, user profile editing, analytics dashboards.
 - **FR-8** [REQ] `GET /api/events` lists all upcoming events (startsAt > now), soonest first.
 - **FR-9** [REQ] `GET /api/events/search` filters by name, venue, category, date range, price range (all optional, ANDed) [OPEN A5, A6].
 - **FR-10** [REQ] Admin updates event (`PUT /api/events/:id`); code collision with another event → clear error. `seatsAvailable` not editable here [OPEN A10].
-- **FR-11** [REQ] Admin deletes event (`DELETE /api/events/:id`) [OPEN A12: blocked if bookings exist].
+- **FR-11** [REQ] Admin deletes event (`DELETE /api/events/:id`) [OPEN A12: refused with 409 if it has bookings].
 - **FR-12** [REQ] Admin adds seats (`POST /api/events/:id/add-seats`, `{seats}`), whole number ≥ 1 [OPEN A9].
 
 ### Bookings
@@ -89,7 +89,7 @@ tiers, user profile editing, analytics dashboards.
 | NFR-4 | Clean code, SOLID, documented, clear naming | REQ |
 | NFR-5 | Atomic seat updates; DB constraints prevent negative seats | REC (protects FR-14) |
 | NFR-6 | Consistent JSON error format and correct HTTP codes | REC |
-| NFR-7 | API p95 < 300 ms locally for list/search with ~1k events | REC (sanity bar, not a load target) |
+| NFR-7 | List and search use an index on `starts_at` and a single query each | REC (no load target was set, and none was measured) |
 | NFR-8 | Usable at 360 px width up to desktop; keyboard-accessible forms, labelled inputs, sufficient contrast | REQ (responsive) + REC (a11y) |
 | NFR-9 | Fresh repo set up and running locally in ≤ 10 minutes from README | REC |
 | NFR-10 | Secrets only via env vars | REC |
@@ -122,7 +122,7 @@ Format: Given / When / Then. "Seats unchanged" means `seatsAvailable` identical 
 
 **US-5 Book (FR-13–16, FR-22)**
 - Event with 10 seats, book 2 → 201; seats = 8; booking has tickets 2, total = price × 2, status confirmed, bookedAt ≈ now.
-- `tickets` = 0, -1, 2.5, "two", missing → 400; seats unchanged.
+- `tickets` = 0, -1, 2.5, "2" (a string), missing → 400 `INVALID_TICKET_COUNT`; seats unchanged.
 - `tickets` > seats available → 409 `INSUFFICIENT_SEATS`; seats unchanged.
 - Event already started → 409 `EVENT_ALREADY_STARTED`; seats unchanged.
 - Unknown event id → 404.
@@ -149,7 +149,7 @@ Format: Given / When / Then. "Seats unchanged" means `seatsAvailable` identical 
 **US-9 Create event (FR-7, FR-24)**
 - Admin with valid fields → 201.
 - Duplicate code → 409 `EVENT_CODE_TAKEN`, nothing created.
-- Missing/invalid field (negative price, negative seats, past date [OPEN A11], unknown category) → 400.
+- Missing/invalid field (negative or decimal price, negative seats, past date [OPEN A11], date without a time zone, unknown category) → 400.
 - Non-admin → 403.
 
 **US-10 Update event (FR-10, FR-24)**
@@ -218,7 +218,7 @@ helmet + restricted CORS; generic login error; no stack traces in production res
 - Backend unit + integration tests for every FR and every acceptance criterion above.
 - Concurrency test for overselling and double-cancel.
 - Frontend component tests for FR-22 and FR-23 disabled/visibility rules, auth forms, admin guard.
-- Coverage ≥ 90% backend services/domain, ≥ 70% frontend [REC].
+- Coverage ≥ 90% backend, ≥ 70% frontend [REC]. Achieved: backend 96.9% statements, frontend ~86% statements.
 - Test report committed or linked from README [REQ].
 
 ## 14. Deployment requirements
@@ -236,3 +236,43 @@ helmet + restricted CORS; generic login error; no stack traces in production res
 - README: explanation, setup (backend + frontend), screenshots, "My AI Usage".
 - `prompts/`: every AI session, exported as-is (this planning conversation included).
 - Submit public GitHub link or verified git bundle.
+
+## 16. Traceability: assignment → code → tests
+
+Every explicit requirement, where it lives, and the test that proves it. Backend tests are in `backend/tests/`, frontend tests next to the code in `frontend/src/`.
+
+| Assignment requirement | Implemented in | Proven by |
+|---|---|---|
+| Backend in an allowed stack, real (not in-memory) DB | Express + PostgreSQL | All integration tests run against PostgreSQL |
+| Register and log in | `services/authService.ts`, `routes/authRoutes.ts` | `integration/auth.test.ts` |
+| Token-based auth secures endpoints | `middleware/auth.ts`, `lib/jwt.ts` | `unit/authMiddleware.test.ts`; "requires a logged-in user" cases |
+| Admin-only endpoints | `requireRole('ADMIN')` in `routes/eventRoutes.ts` | "is admin only" cases in `events.test.ts` |
+| `POST /api/events` | `EventService.create` | `events.test.ts › POST /api/events` |
+| `GET /api/events` (upcoming) | `EventRepository.search({}, now)` | "lists only upcoming events, soonest first" |
+| `GET /api/events/search` (name, venue, category, date range, price range) | `EventRepository.search` | `events.test.ts › GET /api/events/search` (8 cases + 4 rejections) |
+| `PUT /api/events/:id` | `EventService.update` | `events.test.ts › PUT` |
+| `DELETE /api/events/:id` | `EventService.delete` | `events.test.ts › DELETE` |
+| `POST /api/events/:id/book` `{ tickets }`, seats decrease | `BookingService.book` | "stores the booking and reduces seats" |
+| `POST /api/events/:id/add-seats` `{ seats }` | `EventService.addSeats` | `events.test.ts › add-seats` |
+| `GET /api/bookings/me` | `BookingService.listForUser` | `bookings.test.ts › GET /api/bookings/me` |
+| `POST /api/bookings/:id/cancel`, owner only | `BookingService.cancel` | `bookings.test.ts › cancel` |
+| Event fields: id, code, name, venue, category, date and time, price, seats | migration `001_initial_schema.sql`, `schemas/event.ts` | "lets an admin create an event with every required field" |
+| Rule: unique event code (create and update) | `UNIQUE (code)` + `EventService.translate` | "rejects a duplicate event code", "rejects another event's code" |
+| Rule: tickets whole number ≥ 1, ≤ seats, seats unchanged on rejection | `domain/bookingRules.ts`, locked transaction | `unit/bookingRules.test.ts`; "rejects … tickets and leaves seats unchanged" |
+| Rule: no booking after the start | `assertCanBook` | "rejects booking an event that has started" |
+| Rule: booking record with price at booking time | `bookings` table, `calculateTotalPrice` | "keeps the price paid even if the admin later changes the ticket price" |
+| Rule: owner-only cancel, before start, returns tickets, not twice | `assertCanCancel`, locked transaction | five cancel tests incl. "returns tickets only once when two cancel requests arrive together" |
+| SPA with HTML5, CSS3, Tailwind, React | `frontend/` | `npm run build` in CI |
+| Registration and login forms | `pages/AuthPages.tsx` | `pages.test.tsx › LoginPage, RegisterPage` |
+| Dashboard of upcoming events | `pages/EventsPage.tsx` | "shows the upcoming events on the board" |
+| Search and filter | `components/FilterBar.tsx` | `FilterBar.test.tsx`, "searches with the filters" |
+| Book button with ticket count, disabled when sold out or started | `EventRow.tsx`, `BookingModal.tsx` | `EventRow.test.tsx`, `BookingModal.test.tsx`, "books tickets and refreshes the board" |
+| My Bookings with Cancel where still cancellable | `MyBookingsPage.tsx`, `BookingRow.tsx` | `BookingRow.test.tsx`, `pages.test.tsx › MyBookingsPage` |
+| Admin UI: add, update, delete events, add seats | `pages/AdminPage.tsx`, `EventFormModal.tsx` | `pages.test.tsx › AdminPage` |
+| Responsive, appealing design | Departures design system | Screenshots in `docs/screenshots/` (desktop, phone, both themes) |
+| TDD Red → Green → Refactor history | git history | `test:` commits followed by `feat:` / `refactor:` commits |
+| AI co-author trailer | every AI-assisted commit | `git log` |
+| README: explanation, setup, screenshots, My AI Usage | `README.md` | — |
+| Test report | `docs/test-report/` | — |
+| `prompts/` with unedited chats | `prompts/` | ⏳ to be exported by the developer |
+| Deployed app (optional) | — | Not done |

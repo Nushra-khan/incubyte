@@ -55,6 +55,7 @@ frontend/
     pages/         login, register, events, my bookings, admin
     api/           typed API client
     context/       auth and toast state
+    hooks/         current time, theme
 docs/              planning documents, design system, screenshots, test report
 prompts/           AI chat history (see "My AI Usage")
 ```
@@ -129,6 +130,7 @@ All endpoints except register and login need an `Authorization: Bearer <token>` 
 | POST | `/api/events/:id/add-seats` | Admin | `{ "seats": 50 }` |
 | GET | `/api/bookings/me` | User | Your bookings with event details, newest first |
 | POST | `/api/bookings/:id/cancel` | Owner | Cancel your booking |
+| GET | `/api/health` | Public | `{ "status": "ok" }`, for hosting health checks (not part of the assignment) |
 
 Every error uses the same shape, with a stable code the frontend can rely on:
 
@@ -148,6 +150,8 @@ Status codes: 400 for invalid input, 401 when not logged in, 403 for the wrong r
 - **Deleting an event with bookings is refused.** The assignment requires every booking to be stored, so the database foreign key blocks the delete and the API explains why.
 - **Gaps the assignment leaves open** (registration fields, how admins are created, search over past events, and so on) are listed with the choice made for each in [`docs/01-document-analysis.md`](docs/01-document-analysis.md#12-ambiguities-and-missing-information).
 
+Known limitations, each a deliberate trade-off (token in `localStorage`, no rate limiting, the admin page lists upcoming events only, no pagination), are listed with possible improvements in [`docs/04-validation.md`](docs/04-validation.md#5-known-limitations-accepted-trade-offs).
+
 Two choices changed from the original plan during the build. Plain SQL with `pg` replaced Prisma, which keeps the locking queries explicit and avoids generated-client setup. Vitest replaced Jest, so both apps use the same test runner with no TypeScript transform setup.
 
 ## Screenshots
@@ -165,9 +169,13 @@ Two choices changed from the original plan during the build. Plain SQL with `pg`
 | ![Search](docs/screenshots/05-search.png) | ![Mobile](docs/screenshots/11-mobile-board.png) |
 | Search by category | Phone layout |
 
+## Documentation
+
+The planning trail is in [`docs/`](docs/README.md): requirement analysis, project plan, PRD with a requirement-to-test traceability matrix, a post-build validation audit, and the design system.
+
 ## Test report
 
-The backend has 96 tests at 97% statement coverage, and the frontend has 63 tests at 86%. All of them pass. The full report is in [`docs/test-report`](docs/test-report/README.md), and GitHub Actions runs both suites on every push.
+The backend has 96 tests at 97% statement coverage, and the frontend has 65 tests at 86%. All of them pass. The full report is in [`docs/test-report`](docs/test-report/README.md), and GitHub Actions runs both suites on every push.
 
 ## My AI Usage
 
@@ -181,8 +189,9 @@ The backend has 96 tests at 97% statement coverage, and the frontend has 63 test
 - **Design.** Claude proposed three visual directions. I chose the split-flap "Departures" board, and Claude wrote the design system in `docs/05-design-system.md`.
 - **Writing code test-first.** Claude wrote the failing tests and then the code to pass them, one feature at a time, in the Red → Green → Refactor commits you can see in the history. I reviewed the business rules in the tests against the assignment.
 - **Debugging.** Screenshots of the running app showed that the flap tiles disappeared in the dark theme, and a failing test showed that some admin form labels weren't linked to their inputs. Both were fixed in follow-up commits.
+- **Reviewing.** I asked Claude to audit all the documents against the assignment and the finished code. It updated them to match what was built, added a requirement-to-test traceability matrix, and fixed three small UI gaps the design system promised.
 
-Every commit where AI helped has a `Co-authored-by: Claude <AI@users.noreply.github.com>` trailer, as the assignment asks. My complete chat history is in [`prompts/`](prompts/).
+Every commit where AI helped has a `Co-authored-by: Claude <noreply@example.com>` trailer, as the assignment asks. I used an address that belongs to no GitHub account, because the sample address in the assignment (`AI@users.noreply.github.com`) is linked to a real GitHub user, who would otherwise be listed as a contributor. My complete chat history is in [`prompts/`](prompts/).
 
 ### Reflection
 

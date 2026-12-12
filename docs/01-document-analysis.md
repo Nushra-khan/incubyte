@@ -1,13 +1,14 @@
 # Phase 1 — Document Analysis
 
 **Source of truth:** *TDD Kata: Event Ticket Booking System* (Incubyte assessment PDF).
+**Status:** Reviewed after the build (11 Dec 2026). Every open question below now has a recorded decision, and the "Implementation" notes describe what was actually built.
 **Convention used in every doc in this folder:**
 
 | Tag | Meaning |
 |---|---|
 | **[REQ]** | Explicitly stated in the assignment. Quoted or closely paraphrased. |
 | **[REC]** | My recommendation. Not required; justified where it appears. |
-| **[OPEN]** | Not specified by the assignment. Needs a decision (a default is proposed). |
+| **[OPEN]** | Not specified by the assignment. Each one now has a decision, listed in §12. |
 
 ---
 
@@ -29,13 +30,13 @@ transparent AI usage. The app itself is necessary but not sufficient.
 
 ## 2. Business requirements
 
-| # | Requirement [REQ] | Technical meaning | Implementation approach |
+| # | Requirement [REQ] | Technical meaning | Implementation (as built) |
 |---|---|---|---|
-| B1 | **Unique event code.** Adding or updating an event with an existing code is rejected with a clear error. | Uniqueness must hold at the DB level, not just in app code (two concurrent creates could both pass an app-level check). | `UNIQUE` constraint on `events.code`; service pre-checks for a friendly message; DB unique-violation also mapped to **409 Conflict** `EVENT_CODE_TAKEN`. On update, exclude the event's own id from the check. |
-| B2 | **Ticket count** must be a whole number ≥ 1 and ≤ seats available. Invalid requests rejected with a clear error **and seats available must not change.** | Validate type (integer, not `2.5`, not `"2"` if strict, not `0`/negative). The "must not change" clause means the check and the decrement must be **atomic** — otherwise two concurrent bookings could oversell. | Schema validation (Zod) for type/≥1 → 400. Seat check + decrement as a single conditional update: `UPDATE events SET seats = seats - n WHERE id = ? AND seats >= n` inside a transaction with the booking insert. 0 rows updated → 409 `INSUFFICIENT_SEATS`, transaction rolls back, nothing changes. |
-| B3 | **No past events.** An event whose date/time has passed cannot be booked. | Compare event `startsAt` with server "now" (UTC). Server clock is authoritative, never the client's. | Domain rule `isBookable(event, now)`; "now" injected via a `Clock` dependency so tests are deterministic. Reject with 409 `EVENT_ALREADY_STARTED`. Include the condition in the atomic update (`AND starts_at > now()`) to close the race. |
-| B4 | **Booking record** stores: user, event, number of tickets, total price (**ticket price at time of booking × tickets**), booking date/time, status (`confirmed`/`cancelled`). | Total price is a **snapshot** — later price edits by admin must not change existing bookings. Money must not use floating point. | `bookings` table with `user_id`, `event_id`, `tickets`, `total_price` (integer minor units, e.g. paise/cents), `booked_at`, `status` enum. Computed server-side from the DB price — never trust a client-sent price. |
-| B5 | **Cancellation:** only the booking's owner; only before the event starts; marks booking `cancelled`; returns tickets to seats available; cannot be cancelled twice. | Four separate checks + two writes that must be atomic. "Cannot be cancelled twice" must hold under concurrent double-clicks. | In one transaction: `UPDATE bookings SET status='CANCELLED' WHERE id=? AND user_id=? AND status='CONFIRMED'` → if 0 rows, determine why (404 / 403 / 409 `ALREADY_CANCELLED`); check event not started (409 `EVENT_ALREADY_STARTED`); `UPDATE events SET seats = seats + tickets`. |
+| B1 | **Unique event code.** Adding or updating an event with an existing code is rejected with a clear error. | Uniqueness must hold at the DB level, not just in app code (two concurrent creates could both pass an app-level check). | `UNIQUE` constraint on `events.code`. The service lets the database decide and translates the unique-violation (`23505`) into **409** `EVENT_CODE_TAKEN`, which also covers two admins saving at the same moment. An event keeping its own code on update is not a clash. Codes are stored upper-case, so `cnc-001` and `CNC-001` count as the same code. |
+| B2 | **Ticket count** must be a whole number ≥ 1 and ≤ seats available. Invalid requests rejected with a clear error **and seats available must not change.** | Validate type (integer, not `2.5`, not `"2"` if strict, not `0`/negative). The "must not change" clause means the check and the decrement must be **atomic** — otherwise two concurrent bookings could oversell. | `assertValidTicketCount` rejects anything that isn't an integer ≥ 1 (including the string `"2"`) with **400** `INVALID_TICKET_COUNT` before the database is touched. The booking then runs in a transaction that locks the event row (`SELECT … FOR UPDATE`), checks seats, decrements them and inserts the booking. Too many tickets → **409** `INSUFFICIENT_SEATS` and a rollback, so seats never change on a rejected request. |
+| B3 | **No past events.** An event whose date/time has passed cannot be booked. | Compare event `startsAt` with server "now" (UTC). Server clock is authoritative, never the client's. | Domain rule `assertCanBook(event, tickets, now)` with `hasStarted = startsAt <= now`. "Now" comes from an injected `Clock`, so tests set exact times. Checked inside the locked transaction → **409** `EVENT_ALREADY_STARTED`. |
+| B4 | **Booking record** stores: user, event, number of tickets, total price (**ticket price at time of booking × tickets**), booking date/time, status (`confirmed`/`cancelled`). | Total price is a **snapshot** — later price edits by admin must not change existing bookings. Money must not use floating point. | `bookings` table with `user_id`, `event_id`, `tickets`, `total_price` (integer paise), `booked_at`, `status` enum (`CONFIRMED`/`CANCELLED`) and `cancelled_at`. Total is computed on the server from the locked event row; the client never sends a price. |
+| B5 | **Cancellation:** only the booking's owner; only before the event starts; marks booking `cancelled`; returns tickets to seats available; cannot be cancelled twice. | Four separate checks + two writes that must be atomic. "Cannot be cancelled twice" must hold under concurrent double-clicks. | In one transaction: lock the booking row (`FOR UPDATE OF b`), then `assertCanCancel` checks owner (**403** `FORBIDDEN`), status (**409** `ALREADY_CANCELLED`) and start time (**409** `EVENT_ALREADY_STARTED`). Then mark it cancelled and add its tickets back to the event. A second simultaneous cancel waits for the lock, sees `CANCELLED` and gets 409, so seats come back once. Unknown id → **404**. |
 
 ---
 
@@ -45,15 +46,15 @@ transparent AI usage. The app itself is necessary but not sufficient.
 
 | Endpoint | Access [REQ] | Technical meaning / implementation |
 |---|---|---|
-| `POST /api/auth/register` | Public | Create a user. Hash password (bcrypt). **[OPEN]** fields not specified → propose `name`, `email`, `password`. Role is always `USER` (never accepted from the body). |
+| `POST /api/auth/register` | Public | Create a user. Hash password (bcryptjs). **[OPEN → A1]** `name`, `email`, `password`. Role is always `USER`; a `role` field in the body is stripped. |
 | `POST /api/auth/login` | Public | Verify credentials, return a signed **JWT** (`sub`, `role`, `exp`). Same error for wrong email and wrong password (no user enumeration). |
 | `POST /api/events` | Admin | Validate all event fields, enforce B1. 201 + created event. |
 | `GET /api/events` | Protected | "View a list of all **upcoming** events" → `WHERE starts_at > now()` ordered by date ascending. |
 | `GET /api/events/search` | Protected | Filter by **name, venue, category, date range, price range** via query params. Combine filters with AND. Name/venue as case-insensitive partial match. |
 | `PUT /api/events/:id` | Admin | Update event details; enforce B1 against other events. 404 if not found. |
-| `DELETE /api/events/:id` | Admin | Delete event. **[OPEN]** behaviour when bookings exist (see §12). |
+| `DELETE /api/events/:id` | Admin | Delete event. **[OPEN → A12]** refused with 409 when bookings exist. |
 | `POST /api/events/:id/book` | Protected (any logged-in user) | Body `{ "tickets": 2 }`. Enforce B2, B3, B4 atomically. 201 + booking. |
-| `POST /api/events/:id/add-seats` | Admin | Body `{ "seats": 50 }`. Atomic increment. **[OPEN]** validation not stated → propose whole number ≥ 1 (mirrors B2). |
+| `POST /api/events/:id/add-seats` | Admin | Body `{ "seats": 50 }`. Atomic `seats_available = seats_available + n`. **[OPEN → A9]** whole number ≥ 1. |
 | `GET /api/bookings/me` | Protected | Bookings where `user_id = token.sub`, with event summary joined in (the UI needs name/date to show the Cancel button state). |
 | `POST /api/bookings/:id/cancel` | Protected, owner only | Enforce B5. |
 
@@ -98,14 +99,14 @@ so every endpoint other than register/login requires a valid token.
 |---|---|---|---|
 | Register / log in | ✅ | – | – |
 | List / search upcoming events | ❌ (protected) | ✅ | ✅ |
-| Book tickets | ❌ | ✅ | ✅ **[OPEN]** not forbidden by the doc; propose allowed |
+| Book tickets | ❌ | ✅ | ✅ **[OPEN → A13]** allowed, since nothing forbids it |
 | View own bookings | ❌ | ✅ | ✅ |
 | Cancel own booking | ❌ | ✅ (own only) | ✅ (own only — doc says "only the user who made it") |
 | Create / update / delete events | ❌ | ❌ | ✅ |
 | Add seats | ❌ | ❌ | ✅ |
 
-**[OPEN]** How does an admin come to exist? Not specified. Register must not allow self-promotion,
-so propose a **seed script** that creates an admin from environment variables.
+**[OPEN → A2]** How does an admin come to exist? Not specified. Register must not allow self-promotion,
+so `npm run seed` creates the admin from the `ADMIN_*` environment variables.
 
 ---
 
@@ -167,35 +168,41 @@ Only deployment platforms are mentioned, and only as an optional extra.
 - Booking body shape `{ "tickets": n }`; add-seats body `{ "seats": n }` — fixed.
 - **AI co-author trailer is mandatory** on every commit where AI was used, formatted with **two empty lines** before `Co-authored-by: AI Tool Name <AI@users.noreply.github.com>`.
 
-> ⚠️ **Conflict with your rule #9.** You asked that Claude never be added as a contributor/co-author
-> in commits. The assignment *requires* an AI co-author trailer on every AI-assisted commit and
-> treats transparency as "Important". Following rule #9 while using Claude would break an explicit
-> assessment requirement. See `04-validation.md §1` — this needs your decision before implementation starts.
+> **Resolved: AI co-author trailer.** This first conflicted with the developer's own rule of never
+> naming Claude in commits. On 10 Dec 2026 the developer chose to follow the assignment: the developer
+> is the author of every commit, and every AI-assisted commit ends with
+> `Co-authored-by: Claude <noreply@example.com>`. The PDF's sample address (`AI@users.noreply.github.com`)
+> is linked to a real GitHub account, which GitHub then lists as a contributor, so an address that
+> belongs to no account is used instead. Note that `git commit` collapses repeated
+> blank lines by default, so the two empty lines shown in the PDF appear as one; the trailer is still
+> parsed by GitHub.
 
 ---
 
 ## 12. Ambiguities and missing information
 
-Each has a proposed default. None of these defaults adds features; they only pin down behaviour.
+The assignment leaves these points open. Each decision pins down behaviour without adding features, and every one is covered by a test.
 
-| # | Ambiguity | Proposed default | Why |
+| # | Ambiguity | Decision (as built) | Why |
 |---|---|---|---|
-| A1 | Registration fields | `name`, `email`, `password` (min 8 chars) | Minimum needed for login and display. |
-| A2 | How admins are created | Seed script from env vars; `role` never accepted at register | Prevents privilege escalation. |
-| A3 | Is `GET /api/events` public? | Protected — the doc groups it under "Events (Protected)" | Follow the document literally. |
-| A4 | "Upcoming" definition | `startsAt > now` (server UTC) | Matches "no past events" wording. |
-| A5 | Does search include past events? | Default lower bound = now unless `dateFrom` given; still returns only upcoming | Consistent with dashboard; avoids showing unbookable events. Alternative: allow past — flag for you. |
-| A6 | Search matching | name/venue case-insensitive *contains*; category exact; ranges inclusive; filters ANDed; all optional | Most intuitive UX. |
-| A7 | Category set | Fixed enum: `CONCERT, CONFERENCE, SPORTS, THEATRE` | Doc says "e.g."; an enum enables a filter dropdown and validation. Easily extended. |
-| A8 | Price & currency | Non-negative, stored as integer minor units; single currency (display ₹ or $) | Avoids float errors. Free events (0) allowed unless you say otherwise. |
-| A9 | Validation for `add-seats` | Whole number ≥ 1 | Mirrors ticket rule; doc gives none. |
-| A10 | Can `PUT` change `seatsAvailable`? | **No** — seats change only via book/cancel/add-seats | A PUT that overwrites seats can silently erase concurrent bookings. Add-seats exists for this purpose. |
-| A11 | Can admin set an event date in the past? | Reject on create; allow on update only if not moving into the past | Creating past events contradicts "upcoming". |
-| A12 | Delete an event that has bookings | Reject with 409 `EVENT_HAS_BOOKINGS` if any bookings exist | "Every successful booking must be stored" — cascade would destroy records. |
+| A1 | Registration fields | `name` (1–100 chars), `email` (valid, stored lower-case, unique ignoring case), `password` (8–128 chars) | The minimum needed to log in and greet the user. |
+| A2 | How admins are created | `npm run seed` creates one from `ADMIN_EMAIL` / `ADMIN_PASSWORD`; register never accepts a role | Prevents privilege escalation. |
+| A3 | Is `GET /api/events` public? | Protected, like every events and bookings endpoint | The PDF groups them under "Events (Protected)". The UI therefore shows the board after login. |
+| A4 | "Upcoming" definition | `startsAt > now` on the server clock, soonest first | Matches "no past events". |
+| A5 | Does search include past events? | No. Search always adds `startsAt > now`; date filters narrow within upcoming events | Keeps search consistent with the board and never offers unbookable events. |
+| A6 | Search matching | Name and venue: case-insensitive "contains" (LIKE wildcards escaped). Category: exact. Date and price ranges: inclusive. All filters optional and combined with AND. Reversed ranges → 400 | Most intuitive behaviour. |
+| A7 | Category set | `CONCERT`, `CONFERENCE`, `SPORTS`, `THEATRE` (database enum) | The PDF's examples; an enum gives validation and a filter dropdown. Adding one is a one-line migration. |
+| A8 | Price and currency | Whole paise (₹1 = 100), 0 or more; the UI shows ₹ and "Free" for 0. The API takes and returns paise | Integer money avoids rounding errors. |
+| A9 | Validation for add-seats | Whole number ≥ 1, else 400 | Mirrors the ticket rule. |
+| A10 | Can `PUT` change `seatsAvailable`? | No: 400 "Use add seats instead". Seats change only through booking, cancelling and add-seats | A PUT that overwrites seats could erase a booking made a moment earlier. |
+| A11 | Event dates in the past | Rejected on create, and on update when the new date is in the past | Creating a past event contradicts "upcoming". |
+| A12 | Deleting an event that has bookings | Refused with 409 `EVENT_HAS_BOOKINGS` (foreign key `ON DELETE RESTRICT`) | "Every successful booking must be stored"; a cascade would delete them. |
 | A13 | Can admins book tickets? | Yes | Nothing forbids it. |
-| A14 | Cancel someone else's booking — 403 or 404? | 403 `FORBIDDEN` (404 if booking id doesn't exist) | Doc says "only the user who made it"; 403 states that clearly. |
-| A15 | Event `id` vs `code` | `id` = UUID (system), `code` = human-readable admin-entered unique string (e.g. `CONC-2026-001`) | Doc lists both separately. |
-| A16 | Token lifetime / refresh | Single access token, 24h expiry, no refresh tokens | Refresh tokens are overengineering here. |
-| A17 | Pagination | Not implemented initially | Not required; small data sets. Listed as P2. |
-| A18 | Time zones | Store UTC (`timestamptz`), display in the browser's local time | Avoids "has it started?" bugs. |
-| A19 | Max tickets per booking | Only "≤ seats available" | Don't invent a per-user cap. |
+| A14 | Cancelling someone else's booking | 403 `FORBIDDEN`; an unknown or malformed id is 404 | The PDF says "only the user who made it"; 403 says that plainly. |
+| A15 | Event `id` vs `code` | `id` is a UUID chosen by the database. `code` is entered by the admin: 2–20 letters, numbers or hyphens, stored upper-case (e.g. `CNC-ROCK`) | The PDF lists both. Upper-case codes read well on the board and stop `cnc-1` / `CNC-1` duplicates. |
+| A16 | Token lifetime | One access token, 24 h expiry (configurable), no refresh tokens. Logging out deletes it in the browser | Refresh tokens would be overengineering here. |
+| A17 | Pagination | Not implemented | Not required; fine at kata scale. |
+| A18 | Time zones | Stored as `timestamptz`. The API requires an explicit offset (e.g. `…Z` or `+05:30`) and returns UTC; the UI shows local time | Avoids "has it started?" bugs. |
+| A19 | Max tickets per booking | Only "no more than seats available" | No per-user cap is mentioned. |
+| A20 | Status code for too many tickets | 409 `INSUFFICIENT_SEATS` (the request is valid, but conflicts with current stock). A malformed count is 400 `INVALID_TICKET_COUNT` | Separates "fix your input" from "the state changed". |
+| A21 | Whose clock decides "started" | The server's. The UI disables buttons using the browser clock (refreshed every 30 s) only as a convenience | A wrong device clock can't let anyone book a started event. |

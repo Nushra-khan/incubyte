@@ -25,7 +25,7 @@ The board is the one bold element. Everything around it (forms, My Bookings, adm
 | **Night board** (dark, default) | `board` #22252A charcoal, `panel` #2F333A | The identity: a lit board in a dark hall. |
 | **Day board** (light) | `board` #F2F2EE chalk, `panel` white | The flaps stay dark, because they're a physical object. Text and status colours darken to keep contrast. |
 
-Follow `prefers-color-scheme`, with a toggle in the navbar. Components only use tokens, so they never branch on theme.
+Follow `prefers-color-scheme` on the first visit, then remember the choice. The navbar toggle is labelled with the theme it switches to ("Day board" / "Night board"), and the theme is applied in `index.html` before first paint so there is no flash. Components only use tokens, so they never branch on theme.
 
 ## Colour
 
@@ -58,21 +58,22 @@ Scale: `flap-xl` 40 (the booking quantity, the hero date) / `board-title` 28 / `
 ## Components and pop-ups
 
 - **Flap**: one character on a `flap` tile, `radius-flap`, with a 1px `flap-seam` line across the middle. Words are flaps separated by `space-flap`. Flaps are decorative for screen readers: each flap word carries an `aria-label` with the real value.
-- **Board (dashboard)**: a `radius-md` frame on `board` with columns Date · Time · Event · Venue · Cat · Price · Seats · action. Rows are divided by `hairline`. The hovered or selected row gets a 3px `signal` marker at its start. Under 720px, each row becomes a stacked mini-board card.
+- **Board (dashboard)**: a `radius-md` frame on `board` with columns Date · Time · Event (name, venue, code) · Category · Price · Seats · action. Rows are divided by `hairline`. The hovered or keyboard-focused row gets a 3px `signal` marker at its start. Below the `md` breakpoint (768px) each row stacks into a mini-board card, and long event names wrap instead of truncating.
 - **Book button**: `signal` fill, `on-signal` text, `radius-sm`, written as "Book". When the event can't be booked, it becomes a disabled outline that says why ("Sold out" or "Started").
 - **Booking modal**: a `panel` with a `radius-md` frame and a `signal` top rule 4px thick. The ticket quantity shows on `flap-xl` flaps with − and + buttons either side, and the digits flip as the number changes. The live total sits underneath. The confirm button says "Book 3 tickets".
 - **Destructive confirm** (Cancel booking, Delete event): the same modal with a `stop` top rule and a `stop` confirm button that names the action.
 - **Toasts**: a `panel` card with a `radius-sm` frame and a 2px outline in the status colour. A single flap tile holds a status glyph (✓, ✕ or i) in `go`, `stop` or `platform`. They sit bottom-right on desktop and full-width at the bottom on mobile. Success and info close after 5 seconds; errors stay until closed.
 - **My Bookings**: a smaller board of your bookings. Status is a word in `go-text` or `stop-text`, and cancelled rows drop to `text-muted`. "Cancel" only shows on rows that can still be cancelled.
-- **Admin**: same components, marked by a `platform` strip under the navbar that says "Admin". The forms are plain Hanken Grotesk forms, and the event code input previews its flaps as you type.
+- **Admin**: same components, marked by a `platform` strip under the navbar that says "Signed in as admin". Admin dialogs (new event, edit, add seats) use a `platform` top rule. The forms are plain Hanken Grotesk forms, and the event code input previews its flaps as you type.
+- **Decorative flaps** (the logo, toast glyphs) are hidden from screen readers; meaningful ones (dates, quantities, categories) carry an `aria-label` with the real value.
 
 ## Motion
 
-Only one thing moves: when a flap's value changes, it flips. That happens on first load of the board (rows settle left to right over about 400ms), when the seat count drops after a booking, and when the quantity changes in the booking modal. Each flap takes 120ms. Under `prefers-reduced-motion`, values just change.
+Only one thing moves: when a flap's value changes, it flips. That happens when the board first renders, when the quantity changes in the booking modal, and whenever a flap's value changes after a reload. Each flap takes 120ms. Under `prefers-reduced-motion`, values just change.
 
 ## Layout
 
-The page is a top bar (logo, Events, My Bookings, Admin for admins, theme toggle, account), then the filter bar (search, category chips, date range, price range), then the board. Content is capped at 1240px and left-aligned. Filters stack above the board on mobile, behind a "Filters" button.
+The page is a top bar (logo, Events, My bookings, Manage events for admins, theme toggle, name, Log out), then the filter bar (name, venue, category, date range, price range), then the board. Content is capped at 1240px and left-aligned. On phones the filters fold behind a "Filters" button so the board shows first.
 
 ## Using this in the app (Tailwind)
 

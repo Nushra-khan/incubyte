@@ -1,266 +1,236 @@
 # Phase 2 — Project Plan
 
-Tags: **[REQ]** explicit requirement · **[REC]** recommendation · **[OPEN]** needs decision (see `01-document-analysis.md §12`).
+**Status:** Updated after the build (11 Dec 2026) to describe the system as it exists. Where the build departed from the first draft of this plan, §14 says what changed and why.
+
+Tags: **[REQ]** explicit requirement · **[REC]** recommendation · **[OPEN]** decided in `01-document-analysis.md §12`.
 
 ## 1. Project overview
 
-A full-stack SPA where authenticated users browse, search and book tickets for upcoming events
-and manage their bookings, while admins maintain the event catalogue and seat supply. Built
-test-first, with the git history showing Red → Green → Refactor.
+A full-stack single-page app where logged-in users browse, search and book tickets for upcoming events and manage their bookings, while admins maintain the events and their seats. It was built test-first, and the git history shows Red → Green → Refactor for every backend rule.
 
-## 2. Proposed solution (summary)
+## 2. Solution summary
 
-- **Monorepo** with `backend/` (REST API) and `frontend/` (React SPA), plus `docs/`, `prompts/`, `README.md`. [REC]
-- Backend: **Node.js + TypeScript + Express + PostgreSQL (via Prisma)**. [REC — justified in §6]
-- Frontend: **React + TypeScript + Vite + Tailwind CSS + React Router**. [REQ: React, Tailwind; REC: the rest]
-- Business rules live in a **service layer** that is fully tested; seat changes are **atomic SQL updates inside transactions**.
-- Local setup in a few commands using **Docker Compose for PostgreSQL** only. [REC]
+- **Monorepo** with `backend/` (REST API), `frontend/` (React SPA), `docs/`, `prompts/` and the root `README.md`. [REC]
+- **Backend:** Node.js 22, TypeScript, Express 5, PostgreSQL 16 through `pg` with plain SQL migrations. [REQ: allowed stack; REC: exact choices]
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS 4, React Router. [REQ: React, Tailwind; REC: the rest]
+- **Business rules** are pure functions in `backend/src/domain`, called from services. Every seat change happens inside a transaction that locks the row it changes.
+- **Local setup:** `docker compose up -d` for PostgreSQL (or a local install), then `npm install`, `migrate`, `seed`, `dev` in each app.
 
 ## 3. Feature breakdown
 
 | Module | Features | Source |
 |---|---|---|
-| Auth | Register, login, JWT issue/verify, role middleware, admin seed | [REQ] (+ seed [REC] for A2) |
-| Events | Create, list upcoming, search/filter, update, delete | [REQ] |
-| Seats | Add seats (admin), decrement on book, increment on cancel | [REQ] |
+| Auth | Register, login, JWT issue and verify, `authenticate` and `requireRole` middleware, admin seed | [REQ] + seed [OPEN A2] |
+| Events | Create, list upcoming, search and filter, update, delete | [REQ] |
+| Seats | Add seats (admin), decrease on booking, increase on cancel | [REQ] |
 | Bookings | Book, list mine, cancel | [REQ] |
-| Frontend: public | Login, Register pages | [REQ] |
-| Frontend: user | Dashboard (upcoming events), search/filter bar, Book dialog with quantity, My Bookings with Cancel | [REQ] |
-| Frontend: admin | Event create/edit form, delete with confirmation, add-seats form | [REQ] |
-| Cross-cutting | Validation, uniform error format, logging, CORS, security headers | [REC] |
-| Deliverables | README (incl. My AI Usage, screenshots), test report, prompts/ folder | [REQ] |
-| Optional | Deployment | [REQ-optional] |
+| Frontend: public | Login and register pages | [REQ] |
+| Frontend: user | Events board, filter bar, Book with ticket count and disabled states, My Bookings with Cancel | [REQ] |
+| Frontend: admin | Manage events page: add, edit, delete, add seats | [REQ] |
+| Cross-cutting | Validation with field errors, one error format, security headers, CORS, health check | [REC] |
+| Deliverables | README (setup, screenshots, My AI Usage), test report, `prompts/` | [REQ] |
+| Optional | Live deployment | [REQ, optional] — not done yet |
 
 ## 4. User stories
 
 **User**
-- US-1 As a visitor, I can register with name, email and password so that I can use the app.
+- US-1 As a visitor, I can register with my name, email and password so that I can use the app.
 - US-2 As a registered user, I can log in and stay logged in until my token expires.
-- US-3 As a user, I can see all upcoming events with date, venue, category, price and seats left.
+- US-3 As a user, I can see every upcoming event with its date, venue, category, price and seats left.
 - US-4 As a user, I can search by name, venue, category, date range and price range.
-- US-5 As a user, I can book N tickets for an event that hasn't started and has enough seats.
-- US-6 As a user, I see the Book button disabled for sold-out or started events.
-- US-7 As a user, I can view all my bookings with status and total price.
-- US-8 As a user, I can cancel my confirmed booking before the event starts and get the seats released.
+- US-5 As a user, I can book a number of tickets for an event that hasn't started and has enough seats.
+- US-6 As a user, I see the Book button disabled, with the reason, for sold-out or started events.
+- US-7 As a user, I can see all my bookings with their status and total price.
+- US-8 As a user, I can cancel my confirmed booking before the event starts, and its seats go back on sale.
 
 **Admin**
 - US-9 As an admin, I can create an event with a unique code.
 - US-10 As an admin, I can edit an event's details.
-- US-11 As an admin, I can delete an event.
+- US-11 As an admin, I can delete an event that has no bookings.
 - US-12 As an admin, I can add seats to an event.
 
-(Acceptance criteria for each are in `03-PRD.md §7`.)
+Acceptance criteria, and the tests that prove each one, are in `03-PRD.md §7`.
 
-## 5. Development priorities
+## 5. Priorities and status
 
-**P0 — Must have (every explicit requirement; submission fails without these)**
-- All 11 endpoints with exact paths/methods; JWT auth; admin/owner authorization.
-- All 5 business rules (unique code, ticket count, no past events, booking record, cancellation).
-- Persistent DB; event model with all required fields.
-- Frontend: register/login, dashboard, search/filter, Book with quantity + disabled states, My Bookings with Cancel, admin forms.
-- Responsive Tailwind UI.
-- TDD commit history; meaningful tests with high coverage.
-- README with explanation, setup (backend + frontend), screenshots, **My AI Usage**.
-- Test report; `prompts/` folder with unedited chat exports; AI co-author trailers (pending your decision — see validation doc).
+**P0 — required by the assignment.** Status: ✅ all done, except exporting the AI chats into `prompts/`, which only the developer can do.
+- All 11 endpoints with the exact paths and methods, JWT auth, admin and owner checks.
+- All 5 business rules, a persistent database and the full event model.
+- Frontend: register and login, events board, search and filters, Book with ticket count and disabled states, My Bookings with Cancel, admin forms, responsive design.
+- TDD history, meaningful tests with high coverage, README with setup, screenshots and My AI Usage, test report, AI co-author trailers.
+- `prompts/` with every chat exported as-is. ⏳ The developer exports these.
 
-**P1 — Should have (quality signals evaluators notice)**
-- Atomic/concurrency-safe seat updates (strictly this protects a P0 rule; I'd treat it as P0-adjacent).
-- Consistent error JSON + correct HTTP status codes.
-- Admin seed script + demo event seed data.
-- Docker Compose for the database; `.env.example`.
-- Frontend component tests for the key UI rules (disabled Book, Cancel visibility).
-- CI workflow (GitHub Actions) running lint + tests on push — cheap, and proves tests pass.
-- Loading, empty and error states; toasts; confirmation dialogs.
+**P1 — quality signals.** Status: ✅ done.
+- Concurrency-safe seat updates, proven by tests.
+- One error format and correct status codes.
+- Admin seed and sample events, Docker Compose, `.env.example` files.
+- Frontend component and page tests. GitHub Actions CI.
+- Loading, empty and error states, toasts, confirmation dialogs, light and dark themes.
 
-**P2 — Nice to have (only after P0/P1 are solid)**
-- Deployed live app (brownie points).
-- OpenAPI/Swagger docs.
-- Rate limiting on auth endpoints.
-- Pagination; sorting options.
-- E2E test (Playwright) for the core book → cancel flow.
+**P2 — nice to have.** Status: not done, by choice.
+- Live deployment (the only optional item the assignment names).
+- OpenAPI docs, rate limiting on auth, pagination, browser end-to-end tests.
 
-## 6. Technology stack and justification
+## 6. Technology stack
 
-| Choice | Why | Trade-off / alternative |
+| Choice | Why | Trade-off considered |
 |---|---|---|
-| **Node.js + TypeScript** [allowed option] | Same language as the React frontend (one mental model, shared types possible); strong typing catches errors early; huge testing ecosystem. | Python/FastAPI is equally valid and has a lovely validation story (Pydantic). Choose whichever you can **explain confidently in the interview** — that matters more than the framework. |
-| **Express** (vs NestJS) | Minimal and explicit; you write the layers yourself, which shows SOLID understanding rather than relying on framework magic. Less boilerplate for a project this size. | NestJS gives DI and structure out of the box but adds decorators/modules overhead and learning time. |
-| **PostgreSQL** | Real relational DB: transactions, row-level locking, `UNIQUE`/`CHECK` constraints that enforce the business rules at the data level. Free hosted options exist for deployment (Neon, Supabase, Render). | **SQLite** needs zero setup for reviewers, and its writes are serialized so atomic updates still work — a valid simpler option. MongoDB is a weaker fit: data is relational (users ↔ bookings ↔ events) and multi-document transactions need a replica set. |
-| **Prisma ORM** | Type-safe queries, schema-as-code, migrations, easy seeding; supports atomic `increment/decrement` and `updateMany` with conditions. | Raw SQL/Knex gives more control but more boilerplate. |
-| **Zod** | One schema = runtime validation + TS types; clear error messages for "clear error" requirements. | Joi / express-validator also fine. |
-| **bcrypt** | Industry-standard password hashing with salt and cost factor. | argon2 is stronger but has native-build friction on Windows. |
-| **jsonwebtoken** | Standard JWT signing/verification. | – |
-| **Jest + Supertest** | Unit tests for rules; HTTP-level integration tests against a real test database. Built-in coverage reports for the required test report. | Vitest works too; Jest is the most common with Supertest. |
-| **Vite + React + TypeScript** | Fast dev server, simple config; React [REQ]. | Create React App is deprecated; Next.js is unnecessary for an SPA. |
-| **Tailwind CSS** [REQ] | Required; enables fast responsive design. | – |
-| **React Router** | Client-side routing for SPA pages and protected/admin routes. | – |
-| **TanStack Query** (optional) | Caching, loading/error states, refetch after mutations with little code. | Plain `fetch` + `useEffect` is fine and simpler to explain; choose one and be consistent. |
-| **Vitest + React Testing Library** | Native to Vite; tests behaviour (button disabled, etc.) the way a user sees it. | – |
+| **Node.js + TypeScript** | One language across the stack; types catch mistakes early; large testing ecosystem. | Python/FastAPI was equally allowed. |
+| **Express 5** | Small and explicit, so the layers are visible code rather than framework conventions. Express 5 passes errors from async handlers to the error middleware without wrappers. | NestJS gives structure and DI, but adds decorators and boilerplate for a project this size. |
+| **PostgreSQL 16** | Transactions, row locks, `UNIQUE`, `CHECK` and foreign keys enforce the business rules in the data itself. | SQLite is simpler to set up; MongoDB fits relational data poorly. |
+| **`pg` + plain SQL migrations** | The seat-locking queries (`SELECT … FOR UPDATE`) are visible and easy to explain. A 30-line migration runner applies `.sql` files once each. | An ORM (Prisma) gives generated types, but its current major version needs extra generated-client and config setup and hides the locking SQL. |
+| **Zod 4** | One schema gives runtime validation, field-level messages and TypeScript types. | Joi or express-validator. |
+| **bcryptjs** | Standard salted hashing, pure JavaScript, so it installs without native build tools on Windows. | `bcrypt` (native) is slightly faster; argon2 is stronger but has the same native-build friction. |
+| **jsonwebtoken** (HS256) | Standard signing and verification with expiry. | — |
+| **Vitest + Supertest** | One test runner for both apps, TypeScript with no transform config. Supertest drives the real Express app against a real test database. | Jest needs extra TypeScript/ESM setup. |
+| **Vite + React 19** | Fast dev server; React is required. | Next.js is unnecessary for an SPA. |
+| **Tailwind CSS 4** | Required. Design tokens live as CSS variables mapped to Tailwind colours, so both themes share one set of classes. | — |
+| **React Router** | Client-side routes plus route guards for logged-in and admin pages. | — |
+| **Testing Library** | Tests the UI the way a user sees it (roles, labels, disabled states). | — |
 
-> I deliberately did **not** recommend: Redis, message queues, microservices, GraphQL, refresh-token
-> rotation, payment integrations. None are required, and all add risk without adding marks.
+Deliberately left out: Redis, queues, microservices, GraphQL, refresh tokens, payments, emails. None are required, and each adds risk without serving a requirement.
 
 ## 7. System architecture
 
 ```
-┌──────────────────────────┐        HTTPS / JSON         ┌───────────────────────────────────────┐
-│  React SPA (Vite)        │  Authorization: Bearer JWT  │  Express API                          │
-│  pages → components      │ ──────────────────────────► │  routes → middleware → controllers    │
-│  api client (fetch)      │                             │        → services → repositories      │
-│  AuthContext (token,role)│ ◄────────────────────────── │  (business rules in services)         │
-└──────────────────────────┘                             └───────────────────┬───────────────────┘
-                                                                             │ Prisma
-                                                                    ┌────────▼────────┐
-                                                                    │   PostgreSQL    │
-                                                                    └─────────────────┘
+┌────────────────────────────┐   JSON over HTTP, Bearer JWT   ┌──────────────────────────────────────┐
+│ React SPA (Vite)           │ ─────────────────────────────► │ Express API                          │
+│ pages → components         │                                │ routes → middleware → services       │
+│ api/client.ts (fetch)      │ ◄───────────────────────────── │        → domain rules + repositories │
+│ AuthContext, ToastContext  │   { error: { code, message } } │                                      │
+└────────────────────────────┘                                └──────────────────┬───────────────────┘
+                                                                                 │ pg (pool + transactions)
+                                                                         ┌───────▼────────┐
+                                                                         │ PostgreSQL 16  │
+                                                                         └────────────────┘
 ```
 
-**Backend layers (SOLID mapping)**
+**Backend layers**
 
-| Layer | Responsibility | Principle shown |
+| Layer | Responsibility | Principle |
 |---|---|---|
-| `routes/` | Map URL + method → middleware chain + controller | SRP |
-| `middleware/` | `authenticate` (verify JWT), `requireRole('ADMIN')`, `validate(schema)`, `errorHandler` | SRP, OCP (compose per route) |
-| `controllers/` | Translate HTTP ↔ service calls; no business logic | SRP |
-| `services/` | Business rules (booking, cancellation, uniqueness) | SRP, DIP (depend on repository + clock interfaces) |
-| `repositories/` | Data access via Prisma | DIP, ISP |
-| `domain/` | Pure functions: `isBookable`, `isCancellable`, `calculateTotal`, error classes | Easy unit testing |
-| `lib/` | `clock`, `jwt`, `password` wrappers | Testability |
+| `routes/` | Map method and path to middleware, parse input with Zod, call one service method, send the response. No business logic. | Single responsibility |
+| `middleware/` | `authenticate`, `requireRole`, `parse` (validation), `errorHandler`, `notFoundHandler` | Single responsibility; composed per route (open/closed) |
+| `services/` | Use cases: register, book, cancel, etc. Coordinate rules, repositories and transactions. | Depend on injected repositories, `Clock` and transaction runner (dependency inversion) |
+| `domain/` | Pure rules: `assertValidTicketCount`, `assertCanBook`, `assertCanCancel`, `calculateTotalPrice`, `hasStarted`; `AppError` and the error catalogue | Easy to unit-test |
+| `repositories/` | Parameterised SQL and row-to-object mapping | Data access in one place |
+| `db/` | Pool, `withTransaction`, migration runner, Postgres error codes | — |
+| `lib/` | `clock`, `jwt`, `password` | Wrappers that make tests simple |
 
-**Proposed repository layout**
+`createApp({ clock })` wires repositories → services → routes, so tests build the real app with a controllable clock.
+
+**Repository layout**
+
 ```
-/backend   src/{routes,middleware,controllers,services,repositories,domain,lib,config}  prisma/  tests/{unit,integration}
-/frontend  src/{api,components,pages,context,hooks,routes,utils}  tests/
-/docs      planning docs, test report, screenshots
-/prompts   unedited AI chat exports
-README.md
-docker-compose.yml   (PostgreSQL for dev + test)
+backend/   src/{routes,middleware,services,domain,repositories,db,lib,schemas,config,scripts}  tests/{unit,integration}
+frontend/  src/{api,components,pages,context,hooks,utils,styles,test}
+docs/      planning docs, design system, screenshots, test report
+prompts/   AI chat exports
+.github/workflows/ci.yml   docker-compose.yml   README.md
 ```
 
-## 8. Database schema
+## 8. Database schema (`backend/src/db/migrations/001_initial_schema.sql`)
 
-```prisma
-enum Role          { USER ADMIN }
-enum EventCategory { CONCERT CONFERENCE SPORTS THEATRE }      // [OPEN A7]
-enum BookingStatus { CONFIRMED CANCELLED }
+```sql
+CREATE TYPE user_role      AS ENUM ('USER', 'ADMIN');
+CREATE TYPE event_category AS ENUM ('CONCERT', 'CONFERENCE', 'SPORTS', 'THEATRE');
+CREATE TYPE booking_status AS ENUM ('CONFIRMED', 'CANCELLED');
 
-model User {
-  id           String    @id @default(uuid())
-  name         String
-  email        String    @unique          // stored lower-cased
-  passwordHash String
-  role         Role      @default(USER)
-  createdAt    DateTime  @default(now())
-  bookings     Booking[]
-}
-
-model Event {
-  id             String        @id @default(uuid())   // [REQ] unique ID
-  code           String        @unique                 // [REQ] unique event code
-  name           String                                // [REQ]
-  venue          String                                // [REQ]
-  category       EventCategory                         // [REQ]
-  startsAt       DateTime      @db.Timestamptz         // [REQ] date and time
-  ticketPrice    Int                                   // [REQ] minor units, >= 0
-  seatsAvailable Int                                   // [REQ] >= 0
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
-  bookings       Booking[]
-  @@index([startsAt])
-}
-
-model Booking {
-  id          String        @id @default(uuid())
-  userId      String                                   // [REQ] user
-  eventId     String                                   // [REQ] event
-  tickets     Int                                      // [REQ] number of tickets
-  totalPrice  Int                                      // [REQ] price-at-booking × tickets
-  bookedAt    DateTime      @default(now())            // [REQ] date and time of booking
-  status      BookingStatus @default(CONFIRMED)        // [REQ] confirmed | cancelled
-  cancelledAt DateTime?                                // [REC] audit trail
-  user        User          @relation(fields: [userId], references: [id])
-  event       Event         @relation(fields: [eventId], references: [id], onDelete: Restrict) // [OPEN A12]
-  @@index([userId])
-}
+users    (id UUID PK, name, email UNIQUE, password_hash, role DEFAULT 'USER', created_at)
+events   (id UUID PK, code UNIQUE, name, venue, category, starts_at TIMESTAMPTZ,
+          ticket_price INT CHECK >= 0, seats_available INT CHECK >= 0, created_at, updated_at)
+          INDEX (starts_at)
+bookings (id UUID PK, user_id FK → users, event_id FK → events ON DELETE RESTRICT,
+          tickets INT CHECK >= 1, total_price INT CHECK >= 0,
+          status DEFAULT 'CONFIRMED', booked_at, cancelled_at NULL)
+          INDEX (user_id)
 ```
-Plus raw-SQL `CHECK` constraints in a migration: `seats_available >= 0`, `ticket_price >= 0`,
-`tickets >= 1` — a last line of defence if application code ever has a bug. [REC]
 
-**Not added on purpose:** `totalSeats`/capacity, `description`, images — the assignment lists the
-event fields exactly; adding more is scope creep. (A description could be a cosmetic P2 if you want.)
+Mapping to the assignment: events have every required field (unique ID, event code, name, venue, category, date and time, ticket price, seats available) [REQ]. Bookings store user, event, tickets, total price, booking time and status [REQ]; `cancelled_at` is an extra audit field [REC]. The `CHECK` constraints are a last line of defence if application code ever had a bug [REC].
 
-## 9. API architecture
+Not added on purpose: total capacity, descriptions, images. The assignment lists the event fields exactly.
 
-- Base path `/api`, JSON only, `Authorization: Bearer <jwt>` on protected routes.
-- **Uniform error body** [REC]: `{ "error": { "code": "INSUFFICIENT_SEATS", "message": "Only 3 seats are available.", "details": [...] } }`
-- **Status codes:** 200 OK, 201 Created, 400 validation, 401 missing/invalid token, 403 wrong role or not owner, 404 not found, 409 business-state conflict (duplicate code, not enough seats, event started, already cancelled, event has bookings), 500 unexpected.
+## 9. API
 
-| Method & path | Auth | Request | Success | Errors |
+- Base path `/api`, JSON only, `Authorization: Bearer <jwt>` on every endpoint except register and login.
+- Prices in paise; dates ISO 8601 (input needs an explicit offset; output is UTC).
+- **Error body:** `{ "error": { "code": "INSUFFICIENT_SEATS", "message": "Only 3 seats are left. Choose 3 or fewer.", "details": [ { "field", "message" } ] } }` (`details` only for validation errors).
+
+| Method and path | Access | Request | Success | Errors |
 |---|---|---|---|---|
-| POST `/api/auth/register` | – | `{name,email,password}` | 201 `{user, token}` | 400, 409 `EMAIL_TAKEN` |
-| POST `/api/auth/login` | – | `{email,password}` | 200 `{user, token}` | 400, 401 `INVALID_CREDENTIALS` |
-| GET `/api/events` | user | – | 200 `Event[]` (upcoming, by date) | 401 |
-| GET `/api/events/search` | user | `?name&venue&category&dateFrom&dateTo&minPrice&maxPrice` | 200 `Event[]` | 400 (bad range), 401 |
-| POST `/api/events` | admin | event fields | 201 `Event` | 400, 401, 403, 409 `EVENT_CODE_TAKEN` |
-| PUT `/api/events/:id` | admin | event fields (not seats, A10) | 200 `Event` | 400, 401, 403, 404, 409 |
-| DELETE `/api/events/:id` | admin | – | 204 | 401, 403, 404, 409 `EVENT_HAS_BOOKINGS` |
-| POST `/api/events/:id/book` | user | `{tickets}` | 201 `Booking` | 400, 401, 404, 409 `INSUFFICIENT_SEATS` / `EVENT_ALREADY_STARTED` |
-| POST `/api/events/:id/add-seats` | admin | `{seats}` | 200 `Event` | 400, 401, 403, 404 |
-| GET `/api/bookings/me` | user | – | 200 `Booking[]` (with event summary) | 401 |
-| POST `/api/bookings/:id/cancel` | owner | – | 200 `Booking` | 401, 403, 404, 409 `ALREADY_CANCELLED` / `EVENT_ALREADY_STARTED` |
+| POST `/api/auth/register` | Public | `{ name, email, password }` | 201 `{ user, token }` | 400 `VALIDATION_ERROR`, 409 `EMAIL_TAKEN` |
+| POST `/api/auth/login` | Public | `{ email, password }` | 200 `{ user, token }` | 400, 401 `INVALID_CREDENTIALS` |
+| GET `/api/events` | User | — | 200 `Event[]` upcoming, soonest first | 401 |
+| GET `/api/events/search` | User | `?name&venue&category&dateFrom&dateTo&minPrice&maxPrice` | 200 `Event[]` | 400 (bad value or reversed range), 401 |
+| POST `/api/events` | Admin | event fields | 201 `Event` | 400, 401, 403, 409 `EVENT_CODE_TAKEN` |
+| PUT `/api/events/:id` | Admin | any event fields except seats | 200 `Event` | 400 (incl. seats or past date), 401, 403, 404, 409 |
+| DELETE `/api/events/:id` | Admin | — | 204 | 401, 403, 404, 409 `EVENT_HAS_BOOKINGS` |
+| POST `/api/events/:id/book` | User | `{ tickets }` | 201 `Booking` | 400 `INVALID_TICKET_COUNT`, 401, 404, 409 `INSUFFICIENT_SEATS` / `EVENT_ALREADY_STARTED` |
+| POST `/api/events/:id/add-seats` | Admin | `{ seats }` | 200 `Event` | 400, 401, 403, 404 |
+| GET `/api/bookings/me` | User | — | 200 `BookingWithEvent[]`, newest first | 401 |
+| POST `/api/bookings/:id/cancel` | Owner | — | 200 `Booking` | 401, 403 `FORBIDDEN`, 404, 409 `ALREADY_CANCELLED` / `EVENT_ALREADY_STARTED` |
+| GET `/api/health` | Public | — | 200 `{ status: "ok" }` | — [REC, for deployment checks] |
 
-Route-order note: register `/api/events/search` **before** `/api/events/:id` patterns so `search` isn't parsed as an id.
+Other details: ids that aren't UUIDs return 404 (they can't exist); malformed JSON returns 400 `INVALID_JSON`; unknown paths return 404 `NOT_FOUND`; unexpected errors return 500 `INTERNAL_ERROR` without internals. `/search` is registered before `/:id` routes.
 
-## 10. Security considerations
+## 10. Security
 
-| Concern | Mitigation |
+| Concern | Mitigation (as built) |
 |---|---|
-| Password storage | bcrypt (cost ≥ 10); never return `passwordHash`. |
-| Privilege escalation | `role` ignored at register; admin only via seed. Role checked server-side on every admin route. |
-| Broken object-level auth | Cancel checks `booking.userId === token.sub`; `/bookings/me` uses token id, never a query param. |
-| Token handling | Secret from env (fail fast if missing); `HS256`; 24h expiry; verify signature + expiry on every request. |
-| Token storage (frontend) | `localStorage` + Bearer header — simple and matches "token-based". Trade-off: readable by XSS; mitigated by React's escaping and no `dangerouslySetInnerHTML`. HttpOnly cookies are safer but need CSRF handling — not worth it here. |
-| Input validation / injection | Zod on every body/query; Prisma parameterises queries. |
-| Mass assignment | Explicit allow-listed fields per schema (e.g. PUT cannot set `seatsAvailable` or `id`). |
-| Overselling / double cancel | Conditional atomic updates in transactions + DB `CHECK` constraints. |
-| User enumeration | Same 401 message for unknown email and wrong password. |
-| Transport & headers | `helmet`, CORS restricted to the frontend origin, HTTPS in deployment. |
-| Secrets in git | `.env` git-ignored, `.env.example` committed; redact secrets in `prompts/` exports. |
-| Error leakage | Central error handler hides stack traces in production. |
+| Password storage | bcryptjs, cost 10; the hash is never returned. |
+| Privilege escalation | Zod strips `role` from registration; admins exist only through the seed script; `requireRole('ADMIN')` on every admin route. |
+| Someone else's data | Cancel checks `booking.userId === token.sub`; `/bookings/me` uses the token's id, never a parameter. |
+| Tokens | Secret from the environment (startup fails if missing); HS256 only; 24 h expiry; signature, algorithm, expiry and role checked on every request. |
+| Token in the browser | `localStorage` + `Authorization` header. Readable by injected scripts (XSS), mitigated by React escaping and no raw HTML. A 401 on a stored token logs the user out. HttpOnly cookies would be safer but need CSRF protection. |
+| Injection | Every query is parameterised; LIKE wildcards in search input are escaped. |
+| Mass assignment | Zod schemas allow-list fields; PUT rejects `seatsAvailable`. |
+| Overselling, double cancel | Row locks inside transactions, plus `CHECK (seats_available >= 0)`. |
+| Account discovery | Identical 401 for unknown email and wrong password. |
+| Transport and headers | `helmet`; CORS limited to `CORS_ORIGIN`; JSON body limit 100 kB; HTTPS when deployed. |
+| Secrets | `.env` git-ignored; `.env.example` committed; redact secrets in `prompts/`. |
+| Error leakage | Unexpected errors are logged server-side and returned as a generic 500. |
+| Not done | Rate limiting on login (P2). |
 
 ## 11. Testing strategy
 
-**TDD workflow [REQ]:** for each behaviour → commit a failing test (`test:` Red) → minimal code
-to pass (`feat:` Green) → clean up (`refactor:`). Not every refactor needs its own commit, but the
-pattern must be visible, especially for backend business rules.
+**TDD workflow [REQ]:** for each behaviour, commit a failing test (`test:` Red), then the code that passes it (`feat:` Green), then clean-ups (`refactor:` / `fix:`). The history shows this for auth, events and bookings on the backend, and for the helpers and key components on the frontend.
 
-| Level | Tool | What | Examples |
-|---|---|---|---|
-| Unit (backend) | Jest | Pure domain rules, services with fake repositories + fixed clock | ticket count 0/-1/2.5/"2"/> seats; total price snapshot; past event; cancel after start |
-| Integration (backend) | Jest + Supertest + real **test** Postgres | Each endpoint end-to-end through middleware and DB | 401 without token, 403 for user on admin route, duplicate code 409, seats unchanged after rejected booking, cancel twice 409 |
-| Concurrency (backend) | Jest | Fire N parallel bookings for the last seats | exactly the right number succeed; seats never < 0 |
-| Component (frontend) | Vitest + RTL | UI rules from the doc | Book disabled when sold out / started; Cancel only on cancellable bookings; admin UI hidden for users |
-| E2E (P2) | Playwright | register → book → cancel | – |
+| Level | Tools | What it covers |
+|---|---|---|
+| Backend unit | Vitest | Domain rules (ticket counts incl. `"2"`, started, totals, cancel rules), auth middleware (missing, tampered, expired tokens; roles), error handler |
+| Backend integration | Vitest + Supertest + real PostgreSQL test database | Every endpoint and every acceptance criterion, with a `TestClock` to move time |
+| Concurrency | Vitest | 10 parallel bookings for the last 5 seats → exactly 5 succeed and seats end at 0; two parallel cancels → seats returned once |
+| Frontend unit and component | Vitest + Testing Library | Helpers; Book button states; booking modal limits and total; Cancel visibility; route guards; filters; flap accessibility |
+| Frontend pages | Vitest + Testing Library with a mocked API | Login, register, events board (book, search, retry), My Bookings (cancel), admin (add, edit, add seats, delete) |
 
-- **Coverage target [REC]:** ≥ 90% backend statements/branches on services & domain; ≥ 70% frontend.
-- **Test report [REQ]:** `jest --coverage` (HTML + summary) and Vitest coverage, saved/linked from README (`docs/test-report/`), plus a screenshot of the terminal summary.
-- Test DB isolation: separate `DATABASE_URL` for tests; truncate tables between tests.
+Results: backend 96 tests, 96.9% statements; frontend 65 tests, ~86% statements. Full output in `docs/test-report/`. Tests use a separate `tickets_test` database that is truncated before each test, and files run one at a time.
 
-## 12. Deployment strategy
+## 12. Deployment
 
-- **Local (required instructions):** `docker compose up -d db` → `cd backend && npm i && npx prisma migrate dev && npm run seed && npm run dev` → `cd frontend && npm i && npm run dev`. Documented in README; tested on a clean clone.
-- **Optional live deploy [REQ-optional]:** frontend on **Vercel/Netlify**, backend on **Render** (or Railway), DB on **Neon/Render Postgres** free tier. Env vars: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `VITE_API_URL`. Do this last, after P0/P1.
-- **CI [REC]:** GitHub Actions: install → lint → backend tests (Postgres service container) → frontend tests.
+- **Local (documented in the README):** PostgreSQL via Docker Compose or a local install → `backend: npm install, migrate, seed, dev` → `frontend: npm install, dev`.
+- **CI:** GitHub Actions runs backend typecheck and tests against a PostgreSQL service container, and frontend tests and a production build, on every push.
+- **Live deployment (optional, not done yet):** a suitable setup is the frontend on Vercel or Netlify (`VITE_API_URL` set to the API), the backend on Render or Railway (`npm run build && npm start`, with `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`), and a hosted PostgreSQL such as Neon. Run `npm run migrate` and `npm run seed` once against the hosted database.
 
-## 13. Suggested build order (TDD milestones)
+## 13. Build order that was followed
 
-1. Repo init, tooling, Docker DB, Prisma schema, CI skeleton.
-2. Auth: register → login → `authenticate` & `requireRole` middleware (TDD).
-3. Events CRUD + unique code (TDD).
-4. List upcoming + search (TDD).
-5. Booking: ticket validation → past-event rule → atomic seat decrement → booking record (TDD).
-6. Add seats; My Bookings; cancellation rules (TDD).
-7. Concurrency tests; error-format refactor.
-8. Frontend: auth pages → dashboard + search → Book flow → My Bookings → admin pages (component tests alongside).
-9. Responsive polish, empty/error states.
-10. README, screenshots, test report, `prompts/` export; optional deploy.
+1. Repo, planning docs, tooling, schema and migrations.
+2. Domain rules (Red → Green).
+3. Auth: register, login, middleware (Red → Green).
+4. Events: CRUD, search, add seats (Red → Green).
+5. Bookings: book, my bookings, cancel, concurrency (Red → Green → Refactor).
+6. Error handling tests, seed script, coverage check.
+7. Frontend helpers and components (Red → Green), then pages.
+8. Screenshots of the running app → fixed flap visibility in dark mode.
+9. Page tests, CI, test report, README.
+10. Docs review: aligned the UI with the design system and refreshed these documents.
+
+## 14. Changes from the first draft of this plan
+
+| First draft | As built | Reason |
+|---|---|---|
+| Prisma ORM | `pg` + SQL migrations | Keeps the locking SQL explicit; avoids generated-client setup. |
+| Jest | Vitest | Same runner for both apps; no TypeScript transform setup. |
+| Separate `controllers/` folder | Thin handlers inside `routes/` | Each handler is 2–3 lines (parse, call service, respond); a separate layer added files without adding clarity. |
+| Conditional `UPDATE … WHERE seats >= n` | `SELECT … FOR UPDATE` then update | The lock lets the domain functions decide (so the rule lives in one tested place) and gives exact error reasons. |
+| TanStack Query (optional) | Plain `fetch` client + `useState` | Fewer dependencies, simpler to explain. |
+| Seat count edits through PUT | Refused (use add-seats) | Decided as A10. |
