@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api/client';
-import type { BookingWithEvent, User } from '../api/types';
+import type { BookingWithEvent, ProfileChanges, User } from '../api/types';
 import { Avatar } from '../components/Avatar';
 import { ErrorBoard, LoadingBoard } from '../components/BoardStates';
 import { useAuth } from '../context/AuthContext';
@@ -16,16 +16,22 @@ function memberSince(iso?: string): string | null {
   return `Member since ${new Date(iso).toLocaleString('en-GB', { month: 'long', year: 'numeric' })}`;
 }
 
-/** Your profile: photo, name, account details and what you have booked. */
+// Paper panels keep the ticket look in both light and dark mode.
+const paper = 'rounded-lg bg-ticket-paper text-ticket-ink shadow-[0_14px_32px_-20px_rgba(0,0,0,0.6)] [color-scheme:light]';
+const fieldClass =
+  'block min-h-11 w-full rounded-md border-2 border-ticket-ink/15 bg-[#f3f2ef] px-3 text-ticket-ink placeholder:text-ticket-ink/40 focus:border-ticket-action focus:outline-none';
+const labelClass = 'mb-1 block text-sm font-semibold text-ticket-ink/70';
+const saveButton = 'btn bg-ticket-action text-white disabled:opacity-40';
+
+/** Your profile: photo and account on a ticket, then contact details and password. */
 export function ProfilePage() {
   const { updateUser } = useAuth();
   const toast = useToast();
   const now = useNow();
   const [profile, setProfile] = useState<User | null>(null);
   const [bookings, setBookings] = useState<BookingWithEvent[] | null>(null);
-  const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -34,7 +40,6 @@ export function ProfilePage() {
     try {
       const [me, mine] = await Promise.all([api.myProfile(), api.myBookings()]);
       setProfile(me);
-      setName(me.name);
       setBookings(mine);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not load your profile.');
@@ -45,17 +50,21 @@ export function ProfilePage() {
     void load();
   }, []);
 
-  async function save(changes: { name?: string; avatar?: string | null }, message: string) {
+  /** Saves changes, refreshes the header's copy of me and confirms. Throws so forms can show the error. */
+  async function save(changes: ProfileChanges, message: string) {
+    const updated = await api.updateProfile(changes);
+    setProfile(updated);
+    updateUser(updated);
+    toast.show(message, 'success');
+  }
+
+  async function savePhoto(avatar: string | null, message: string) {
     setPending(true);
-    setFormError(null);
+    setPhotoError(null);
     try {
-      const updated = await api.updateProfile(changes);
-      setProfile(updated);
-      setName(updated.name);
-      updateUser(updated);
-      toast.show(message, 'success');
+      await save({ avatar }, message);
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Could not save your profile.');
+      setPhotoError(err instanceof Error ? err.message : 'Could not save your photo.');
     } finally {
       setPending(false);
     }
@@ -64,18 +73,12 @@ export function ProfilePage() {
   async function choosePhoto(file: File | undefined) {
     if (!file) return;
     try {
-      await save({ avatar: await photoToAvatar(file) }, 'Photo updated');
+      await savePhoto(await photoToAvatar(file), 'Photo updated');
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Could not use that photo.');
+      setPhotoError(err instanceof Error ? err.message : 'Could not use that photo.');
     } finally {
       if (fileInput.current) fileInput.current.value = '';
     }
-  }
-
-  function saveName(e: FormEvent) {
-    e.preventDefault();
-    if (!name.trim()) return setFormError('Name is required.');
-    void save({ name: name.trim() }, 'Name saved');
   }
 
   if (error) return <ErrorBoard message={error} onRetry={load} />;
@@ -83,10 +86,11 @@ export function ProfilePage() {
 
   const confirmed = bookings.filter((b) => b.status === 'CONFIRMED');
   const { upcoming } = splitBookings(bookings, now);
+  const totalSpent = confirmed.reduce((sum, b) => sum + b.totalPrice, 0);
   const stats = [
     { label: 'Upcoming trips', value: String(upcoming.length) },
     { label: 'Tickets booked', value: String(confirmed.reduce((sum, b) => sum + b.tickets, 0)) },
-    { label: 'Total spent', value: formatPrice(confirmed.reduce((sum, b) => sum + b.totalPrice, 0)) },
+    { label: 'Total spent', value: totalSpent === 0 ? '₹0' : formatPrice(totalSpent) },
   ];
 
   return (
@@ -97,11 +101,17 @@ export function ProfilePage() {
 
       <section
         aria-label="Profile"
-        className="grid overflow-hidden rounded-lg bg-ticket-paper text-ticket-ink shadow-[0_14px_32px_-20px_rgba(0,0,0,0.6)] [color-scheme:light] md:grid-cols-[minmax(0,1fr)_15rem] md:ticket-notch md:[--tear:calc(100%-15rem)]"
+        className={`grid overflow-hidden ${paper} md:grid-cols-[minmax(0,1fr)_15rem] md:ticket-notch md:[--tear:calc(100%-15rem)]`}
       >
-        <div className="grid gap-6 p-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:p-8">
+        <div className="grid items-center gap-6 p-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:p-8">
           <div className="grid justify-items-center gap-3">
-            <Avatar name={profile.name} avatar={profile.avatar} size="lg" />
+            <Avatar
+              name={profile.name}
+              avatar={profile.avatar}
+              firstName={profile.firstName}
+              lastName={profile.lastName}
+              size="lg"
+            />
             <input
               ref={fileInput}
               type="file"
@@ -121,7 +131,7 @@ export function ProfilePage() {
                 type="button"
                 className="text-sm font-semibold underline underline-offset-4"
                 disabled={pending}
-                onClick={() => void save({ avatar: null }, 'Photo removed')}
+                onClick={() => void savePhoto(null, 'Photo removed')}
               >
                 Remove photo
               </button>
@@ -129,38 +139,21 @@ export function ProfilePage() {
           </div>
 
           <div className="min-w-0">
-            <form onSubmit={saveName} className="flex flex-wrap items-end gap-3">
-              <label className="min-w-0 flex-1">
-                <span className="mb-1 block font-board text-[11px] font-semibold uppercase tracking-wide">Name</span>
-                <input
-                  className="block min-h-11 w-full rounded-sm border-2 border-ticket-ink bg-[#f3f2ef] px-3 font-board text-ticket-ink"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  maxLength={100}
-                />
-              </label>
-              <button type="submit" className="btn bg-ticket-action text-white" disabled={pending || name.trim() === profile.name}>
-                Save name
-              </button>
-            </form>
-            <dl className="mt-5 grid gap-3 font-board text-sm">
-              <div>
-                <dt className="text-[11px] font-semibold uppercase tracking-wide text-ticket-ink/60">Email</dt>
-                <dd>{profile.email}</dd>
-              </div>
-              <div>
-                <dt className="text-[11px] font-semibold uppercase tracking-wide text-ticket-ink/60">Account</dt>
-                <dd>
-                  <span className="rounded-full bg-ticket-ink px-2 py-0.5 text-xs font-semibold text-white">
-                    {profile.role === 'ADMIN' ? 'Admin' : 'Traveller'}
-                  </span>
-                </dd>
-              </div>
+            <p className="font-board text-[11px] font-semibold uppercase tracking-wide text-ticket-ink/60">Passenger</p>
+            <h2 className="break-words font-board text-3xl font-semibold leading-tight sm:text-4xl">{profile.name}</h2>
+            <dl className="mt-4 grid gap-x-8 gap-y-3 font-board text-sm sm:grid-cols-2">
+              <Detail label="Email">{profile.email}</Detail>
+              <Detail label="Account">
+                <span className="rounded-full bg-ticket-ink px-2 py-0.5 text-xs font-semibold text-white">
+                  {profile.role === 'ADMIN' ? 'Admin' : 'Traveller'}
+                </span>
+              </Detail>
+              {profile.socialHandle && <Detail label="Social">{profile.socialHandle}</Detail>}
             </dl>
             {memberSince(profile.createdAt) && <p className="mt-4 text-sm text-ticket-ink/70">{memberSince(profile.createdAt)}</p>}
-            {formError && (
+            {photoError && (
               <p role="alert" className="mt-3 rounded-sm bg-ticket-ink px-3 py-2 text-sm font-semibold text-white">
-                {formError}
+                {photoError}
               </p>
             )}
           </div>
@@ -179,8 +172,150 @@ export function ProfilePage() {
         </div>
       </section>
 
-      <ChangePasswordForm />
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <ContactDetailsForm key={profile.name + (profile.socialHandle ?? '') + (profile.address ?? '')} profile={profile} onSave={save} />
+        <ChangePasswordForm />
+      </div>
     </>
+  );
+}
+
+function Detail({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[11px] font-semibold uppercase tracking-wide text-ticket-ink/60">{label}</dt>
+      <dd className="break-words">{children}</dd>
+    </div>
+  );
+}
+
+/** A paper panel with a title row and a perforated line under it, like the ticket above. */
+function Panel({ id, title, hint, children }: { id: string; title: string; hint: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className={paper}>
+      <header className="border-b-2 border-dashed border-ticket-ink/20 px-6 py-4">
+        <h2 id={id} className="font-board text-lg font-semibold">
+          {title}
+        </h2>
+        <p className="text-sm text-ticket-ink/60">{hint}</p>
+      </header>
+      <div className="p-6">{children}</div>
+    </section>
+  );
+}
+
+type ContactFields = Required<Omit<ProfileChanges, 'avatar'>>;
+
+/** Older accounts may have no first and last name yet, so start from the display name. */
+function contactFieldsOf(profile: User): ContactFields {
+  const [first = '', ...rest] = profile.name.trim().split(/\s+/);
+  return {
+    prefix: profile.prefix ?? '',
+    firstName: profile.firstName ?? first,
+    lastName: profile.lastName ?? (profile.firstName ? '' : rest.join(' ')),
+    suffix: profile.suffix ?? '',
+    socialHandle: profile.socialHandle ?? '',
+    address: profile.address ?? '',
+  };
+}
+
+function ContactDetailsForm({
+  profile,
+  onSave,
+}: {
+  profile: User;
+  onSave: (changes: ProfileChanges, message: string) => Promise<void>;
+}) {
+  const initial = contactFieldsOf(profile);
+  const [form, setForm] = useState(initial);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const set = (key: keyof ContactFields) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const trimmed = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v.trim()])) as ContactFields;
+  const preview = [trimmed.prefix, trimmed.firstName, trimmed.lastName, trimmed.suffix].filter(Boolean).join(' ');
+  const changed = (Object.keys(form) as (keyof ContactFields)[]).some((key) => trimmed[key] !== initial[key]);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!trimmed.firstName) return setError('First name is required.');
+    if (/\s/.test(trimmed.socialHandle)) return setError('Social handle cannot contain spaces.');
+    setPending(true);
+    setError(null);
+    try {
+      await onSave(trimmed, 'Details saved');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save your details.');
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <Panel id="contact-title" title="Contact details" hint="Your name as it appears on tickets, plus optional ways to reach you.">
+      <form onSubmit={submit} className="grid gap-4" noValidate>
+        <div className="grid gap-4 sm:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)_6rem]">
+          <label>
+            <span className={labelClass}>Prefix</span>
+            <input className={fieldClass} list="name-prefixes" value={form.prefix} onChange={set('prefix')} maxLength={20} />
+            <datalist id="name-prefixes">
+              {['Mr', 'Ms', 'Mrs', 'Mx', 'Dr', 'Prof'].map((p) => (
+                <option key={p} value={p} />
+              ))}
+            </datalist>
+          </label>
+          <label>
+            <span className={labelClass}>First name</span>
+            <input className={fieldClass} autoComplete="given-name" value={form.firstName} onChange={set('firstName')} maxLength={60} />
+          </label>
+          <label>
+            <span className={labelClass}>Last name</span>
+            <input className={fieldClass} autoComplete="family-name" value={form.lastName} onChange={set('lastName')} maxLength={60} />
+          </label>
+          <label>
+            <span className={labelClass}>Suffix</span>
+            <input className={fieldClass} placeholder="Jr, PhD" value={form.suffix} onChange={set('suffix')} maxLength={20} />
+          </label>
+        </div>
+
+        <p className="text-sm text-ticket-ink/70">
+          Shown as <span className="font-board font-semibold text-ticket-ink">{preview || '…'}</span>
+        </p>
+
+        <label>
+          <span className={labelClass}>Social handle (optional)</span>
+          <input
+            className={fieldClass}
+            placeholder="@yourname"
+            value={form.socialHandle}
+            onChange={set('socialHandle')}
+            maxLength={100}
+          />
+        </label>
+        <label>
+          <span className={labelClass}>Address (optional)</span>
+          <textarea
+            className={`${fieldClass} min-h-24 py-2`}
+            autoComplete="street-address"
+            value={form.address}
+            onChange={set('address')}
+            maxLength={300}
+            rows={3}
+          />
+        </label>
+
+        {error && (
+          <p role="alert" className="rounded-sm bg-ticket-ink px-3 py-2 text-sm font-semibold text-white">
+            {error}
+          </p>
+        )}
+        <div>
+          <button type="submit" className={saveButton} disabled={pending || !changed}>
+            {pending ? 'Saving…' : 'Save details'}
+          </button>
+        </div>
+      </form>
+    </Panel>
   );
 }
 
@@ -209,36 +344,32 @@ function ChangePasswordForm() {
     }
   }
 
-  const field = 'block min-h-11 w-full rounded-md border border-hairline bg-panel px-3 text-ink';
   return (
-    <section aria-labelledby="password-title" className="mt-8 max-w-xl rounded-lg border border-hairline p-6">
-      <h2 id="password-title" className="mb-4 font-board text-lg font-semibold">
-        Change password
-      </h2>
+    <Panel id="password-title" title="Change password" hint="At least 8 characters, different from your current one.">
       <form onSubmit={submit} className="grid gap-4" noValidate>
         <label>
-          <span className="label">Current password</span>
-          <input type="password" autoComplete="current-password" className={field} value={form.current} onChange={set('current')} />
+          <span className={labelClass}>Current password</span>
+          <input type="password" autoComplete="current-password" className={fieldClass} value={form.current} onChange={set('current')} />
         </label>
         <label>
-          <span className="label">New password</span>
-          <input type="password" autoComplete="new-password" className={field} value={form.next} onChange={set('next')} />
+          <span className={labelClass}>New password</span>
+          <input type="password" autoComplete="new-password" className={fieldClass} value={form.next} onChange={set('next')} />
         </label>
         <label>
-          <span className="label">Repeat new password</span>
-          <input type="password" autoComplete="new-password" className={field} value={form.repeat} onChange={set('repeat')} />
+          <span className={labelClass}>Repeat new password</span>
+          <input type="password" autoComplete="new-password" className={fieldClass} value={form.repeat} onChange={set('repeat')} />
         </label>
         {error && (
-          <p role="alert" className="text-sm text-stop-text">
+          <p role="alert" className="rounded-sm bg-ticket-ink px-3 py-2 text-sm font-semibold text-white">
             {error}
           </p>
         )}
         <div>
-          <button type="submit" className="btn-primary" disabled={pending || !form.current || !form.next}>
+          <button type="submit" className={saveButton} disabled={pending || !form.current || !form.next}>
             {pending ? 'Changing…' : 'Change password'}
           </button>
         </div>
       </form>
-    </section>
+    </Panel>
   );
 }

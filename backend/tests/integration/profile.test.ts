@@ -24,6 +24,15 @@ describe('GET /api/users/me', () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ id: riya.id, name: 'Riya Sharma', email: 'riya@example.com', role: 'USER', avatar: null });
+    // The name given at sign-up is split into first and last name; the other contact details start empty.
+    expect(res.body).toMatchObject({
+      firstName: 'Riya',
+      lastName: 'Sharma',
+      prefix: null,
+      suffix: null,
+      socialHandle: null,
+      address: null,
+    });
     expect(res.body.createdAt).toEqual(expect.any(String));
     expect(res.body).not.toHaveProperty('passwordHash');
   });
@@ -35,12 +44,41 @@ describe('GET /api/users/me', () => {
 });
 
 describe('PATCH /api/users/me', () => {
-  it('changes my name and profile photo', async () => {
-    const res = await update(riya.token, { name: 'Riya S.', avatar: PHOTO });
+  it('changes my contact details and builds my display name from them', async () => {
+    const res = await update(riya.token, {
+      prefix: 'Dr',
+      firstName: 'Riya',
+      lastName: 'Kapoor',
+      suffix: 'PhD',
+      socialHandle: '@riya.travels',
+      address: '12 Marine Drive\nMumbai 400002',
+    });
 
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ name: 'Riya S.', avatar: PHOTO });
-    expect((await me(riya.token)).body).toMatchObject({ name: 'Riya S.', avatar: PHOTO });
+    expect(res.body).toMatchObject({
+      name: 'Dr Riya Kapoor PhD',
+      prefix: 'Dr',
+      firstName: 'Riya',
+      lastName: 'Kapoor',
+      suffix: 'PhD',
+      socialHandle: '@riya.travels',
+      address: '12 Marine Drive\nMumbai 400002',
+    });
+    expect((await me(riya.token)).body).toMatchObject({ name: 'Dr Riya Kapoor PhD', socialHandle: '@riya.travels' });
+  });
+
+  it('clears optional details sent as empty text', async () => {
+    await update(riya.token, { prefix: 'Ms', socialHandle: '@riya' });
+    const res = await update(riya.token, { prefix: '', lastName: '  ', socialHandle: '' });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ name: 'Riya', prefix: null, lastName: null, socialHandle: null });
+  });
+
+  it('changes my profile photo', async () => {
+    const res = await update(riya.token, { avatar: PHOTO });
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ name: 'Riya Sharma', avatar: PHOTO });
   });
 
   it('removes my profile photo', async () => {
@@ -50,15 +88,19 @@ describe('PATCH /api/users/me', () => {
   });
 
   it('never changes my role or email', async () => {
-    const res = await update(riya.token, { name: 'Riya', role: 'ADMIN', email: 'new@example.com' });
-    expect(res.body).toMatchObject({ role: 'USER', email: 'riya@example.com' });
+    const res = await update(riya.token, { firstName: 'Riya', role: 'ADMIN', email: 'new@example.com', name: 'Hacker' });
+    expect(res.body).toMatchObject({ role: 'USER', email: 'riya@example.com', name: 'Riya Sharma' });
   });
 
   it.each([
     ['a web link', { avatar: 'https://example.com/me.png' }],
     ['a non-image data link', { avatar: 'data:text/html;base64,PHNjcmlwdD4=' }],
     ['a photo that is too large', { avatar: `data:image/png;base64,${'A'.repeat(80_000)}` }],
-    ['an empty name', { name: '  ' }],
+    ['an empty first name', { firstName: '  ' }],
+    ['a first name that is too long', { firstName: 'R'.repeat(61) }],
+    ['a prefix that is too long', { prefix: 'P'.repeat(21) }],
+    ['a social handle with spaces', { socialHandle: 'riya travels' }],
+    ['an address that is too long', { address: 'A'.repeat(301) }],
     ['nothing to change', {}],
   ])('rejects %s', async (_label, body) => {
     const res = await update(riya.token, body);

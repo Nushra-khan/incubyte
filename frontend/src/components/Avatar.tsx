@@ -1,7 +1,9 @@
 const SIZES = { sm: 'h-8 w-8 text-xs', md: 'h-10 w-10 text-sm', lg: 'h-28 w-28 text-3xl' } as const;
 const COLOURS = ['bg-ticket-concert', 'bg-ticket-conference', 'bg-ticket-sports', 'bg-ticket-theatre'];
 
-function initials(name: string): string {
+/** "Riya Kapoor" → "RK". First and last name win when known, so a prefix or suffix never becomes an initial. */
+function initials(name: string, firstName?: string | null, lastName?: string | null): string {
+  if (firstName) return (firstName[0] + (lastName?.[0] ?? firstName[1] ?? '')).toUpperCase();
   const parts = name.trim().split(/\s+/).filter(Boolean);
   const letters = parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0] ?? '?').slice(0, 2);
   return letters.toUpperCase();
@@ -18,11 +20,15 @@ function colourFor(name: string): string {
 export function Avatar({
   name,
   avatar,
+  firstName,
+  lastName,
   size = 'md',
   className = '',
 }: {
   name: string;
   avatar?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
   size?: keyof typeof SIZES;
   className?: string;
 }) {
@@ -30,7 +36,7 @@ export function Avatar({
   if (avatar) return <img src={avatar} alt={name} className={`${base} object-cover`} />;
   return (
     <span className={`${base} ${colourFor(name)} font-board font-semibold text-ticket-ink`} title={name}>
-      {initials(name)}
+      {initials(name, firstName, lastName)}
     </span>
   );
 }

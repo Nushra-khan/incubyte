@@ -7,14 +7,36 @@ const avatar = z
   .regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/, 'The photo must be a PNG, JPEG or WebP image.')
   .nullable();
 
-// Unknown keys such as role or email are stripped, so they can never be changed here.
+/** Optional text: trimmed, and empty text means "clear it" (stored as null). */
+const optionalText = (max: number, label: string) =>
+  z
+    .string()
+    .trim()
+    .max(max, `${label} can be at most ${max} characters.`)
+    .nullable()
+    .transform((value) => (value ? value : null));
+
+// Unknown keys such as role, email or name are stripped, so they can never be changed here.
+// The display name is rebuilt from prefix, first name, last name and suffix.
 export const updateProfileSchema = z
   .object({
-    name: z.string().trim().min(1, 'Name is required.').max(100).optional(),
+    prefix: optionalText(20, 'Prefix').optional(),
+    firstName: z
+      .string()
+      .trim()
+      .min(1, 'First name is required.')
+      .max(60, 'First name can be at most 60 characters.')
+      .optional(),
+    lastName: optionalText(60, 'Last name').optional(),
+    suffix: optionalText(20, 'Suffix').optional(),
+    socialHandle: optionalText(100, 'Social handle')
+      .refine((value) => value === null || !/\s/.test(value), 'Social handle cannot contain spaces.')
+      .optional(),
+    address: optionalText(300, 'Address').optional(),
     avatar: avatar.optional(),
   })
-  .refine((input) => input.name !== undefined || input.avatar !== undefined, {
-    message: 'Provide a name or a photo to update.',
+  .refine((input) => Object.values(input).some((value) => value !== undefined), {
+    message: 'Provide at least one detail to update.',
   });
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;

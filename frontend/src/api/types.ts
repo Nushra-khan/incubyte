@@ -11,7 +11,24 @@ export interface User {
   role: Role;
   /** Profile photo as an image data URL, or null for none. */
   avatar?: string | null;
+  prefix?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  suffix?: string | null;
+  socialHandle?: string | null;
+  address?: string | null;
   createdAt?: string;
+}
+
+/** What the profile page can change. Empty text clears an optional detail. */
+export interface ProfileChanges {
+  prefix?: string;
+  firstName?: string;
+  lastName?: string;
+  suffix?: string;
+  socialHandle?: string;
+  address?: string;
+  avatar?: string | null;
 }
 
 export interface AuthResponse {

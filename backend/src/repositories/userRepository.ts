@@ -8,8 +8,30 @@ export interface User {
   role: Role;
   /** Profile photo as an image data URL, or null. */
   avatar: string | null;
+  prefix: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  suffix: string | null;
+  socialHandle: string | null;
+  address: string | null;
   createdAt: Date;
 }
+
+/** The profile columns that can be changed, by their API name. */
+export type ProfileChanges = Partial<
+  Pick<User, 'name' | 'avatar' | 'prefix' | 'firstName' | 'lastName' | 'suffix' | 'socialHandle' | 'address'>
+>;
+
+const PROFILE_COLUMNS: Record<keyof ProfileChanges, string> = {
+  name: 'name',
+  avatar: 'avatar',
+  prefix: 'prefix',
+  firstName: 'first_name',
+  lastName: 'last_name',
+  suffix: 'suffix',
+  socialHandle: 'social_handle',
+  address: 'address',
+};
 
 export interface UserWithPassword extends User {
   passwordHash: string;
@@ -21,6 +43,12 @@ interface UserRow {
   email: string;
   role: Role;
   avatar: string | null;
+  prefix: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  suffix: string | null;
+  social_handle: string | null;
+  address: string | null;
   created_at: Date;
   password_hash: string;
 }
@@ -32,6 +60,12 @@ function toUser(row: UserRow): UserWithPassword {
     email: row.email,
     role: row.role,
     avatar: row.avatar,
+    prefix: row.prefix,
+    firstName: row.first_name,
+    lastName: row.last_name,
+    suffix: row.suffix,
+    socialHandle: row.social_handle,
+    address: row.address,
     createdAt: row.created_at,
     passwordHash: row.password_hash,
   };
@@ -64,28 +98,27 @@ export class UserRepository {
   }
 
   /** Inserts a user. Returns null if the email is already taken (unique constraint). */
+  /** The name given at sign-up is also split into first name (first word) and last name (the rest). */
   async create(input: { name: string; email: string; passwordHash: string; role?: Role }): Promise<User | null> {
+    const [firstName = input.name, ...rest] = input.name.trim().split(/\s+/);
     const { rows } = await this.db.query<UserRow>(
-      `INSERT INTO users (name, email, password_hash, role)
-       VALUES ($1, $2, $3, $4)
+      `INSERT INTO users (name, email, password_hash, role, first_name, last_name)
+       VALUES ($1, $2, $3, $4, $5, $6)
        ON CONFLICT (email) DO NOTHING
        RETURNING *`,
-      [input.name, input.email, input.passwordHash, input.role ?? 'USER'],
+      [input.name, input.email, input.passwordHash, input.role ?? 'USER', firstName.slice(0, 60), rest.join(' ').slice(0, 60) || null],
     );
     return rows[0] ? withoutPassword(toUser(rows[0])) : null;
   }
 
-  /** Changes only the fields given (name and/or photo). Returns null if the user no longer exists. */
-  async updateProfile(id: string, changes: { name?: string; avatar?: string | null }): Promise<User | null> {
+  /** Changes only the fields given. Returns null if the user no longer exists. */
+  async updateProfile(id: string, changes: ProfileChanges): Promise<User | null> {
     const sets: string[] = [];
     const params: unknown[] = [id];
-    if (changes.name !== undefined) {
-      params.push(changes.name);
-      sets.push(`name = $${params.length}`);
-    }
-    if (changes.avatar !== undefined) {
-      params.push(changes.avatar);
-      sets.push(`avatar = $${params.length}`);
+    for (const [key, column] of Object.entries(PROFILE_COLUMNS) as [keyof ProfileChanges, string][]) {
+      if (changes[key] === undefined) continue;
+      params.push(changes[key]);
+      sets.push(`${column} = $${params.length}`);
     }
     const { rows } = await this.db.query<UserRow>(
       `UPDATE users SET ${sets.join(', ')} WHERE id = $1 RETURNING *`,

@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet } from 'react-router';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../hooks/useTheme';
 import { Avatar } from './Avatar';
+import { Footer } from './Footer';
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `rounded-md px-3 py-2 text-sm font-semibold ${isActive ? 'bg-panel text-ink shadow-[inset_0_-3px_0_var(--signal)]' : 'text-muted hover:text-ink'}`;
@@ -11,7 +12,7 @@ export function Layout() {
   const { theme, toggle } = useTheme();
 
   return (
-    <div className="min-h-screen">
+    <div className="flex min-h-screen flex-col">
       <header className="border-b border-hairline print:hidden">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <Link to="/" className="flex items-center gap-2" aria-label="Departures, event tickets, home">
@@ -57,7 +58,7 @@ export function Layout() {
                   }
                   aria-label={`Your profile, ${user.name}`}
                 >
-                  <Avatar name={user.name} avatar={user.avatar} size="sm" />
+                  <Avatar name={user.name} avatar={user.avatar} firstName={user.firstName} lastName={user.lastName} size="sm" />
                   <span className="hidden max-w-[10rem] truncate sm:inline">{user.name}</span>
                   {isAdmin && (
                     <span className="hidden rounded-full bg-platform px-2 py-0.5 text-xs font-semibold text-on-platform sm:inline">
@@ -73,9 +74,10 @@ export function Layout() {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-[1240px] px-4 py-6 sm:py-10">
+      <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 py-6 sm:py-10">
         <Outlet />
       </main>
+      <Footer />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import type {
   BookingWithEvent,
   EventFilters,
   EventInput,
+  ProfileChanges,
   TicketEvent,
   User,
 } from './types';
@@ -97,7 +98,7 @@ export const api = {
   eventBookings: (eventId: string) => request<BookingWithAttendee[]>('GET', `/events/${eventId}/bookings`),
 
   myProfile: () => request<User>('GET', '/users/me'),
-  updateProfile: (changes: { name?: string; avatar?: string | null }) => request<User>('PATCH', '/users/me', changes),
+  updateProfile: (changes: ProfileChanges) => request<User>('PATCH', '/users/me', changes),
   changePassword: (input: { currentPassword: string; newPassword: string }) =>
     request<void>('POST', '/users/me/password', input),
 };

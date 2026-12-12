@@ -340,17 +340,38 @@ describe('ProfilePage', () => {
     expect(await screen.findByText('₹2,400')).toBeInTheDocument();
   });
 
-  it('saves a new name', async () => {
-    mocked.updateProfile.mockResolvedValue({ ...riya, name: 'Riya Sharma', avatar: null });
+  it('saves my contact details and shows the new display name', async () => {
+    mocked.updateProfile.mockResolvedValue({ ...riya, name: 'Dr Riya Sharma', prefix: 'Dr', firstName: 'Riya', lastName: 'Sharma' });
     renderPage(<ProfilePage />, { user: riya });
 
-    const name = await screen.findByLabelText('Name');
-    await userEvent.clear(name);
-    await userEvent.type(name, 'Riya Sharma');
-    await userEvent.click(screen.getByRole('button', { name: 'Save name' }));
+    await userEvent.type(await screen.findByLabelText('Prefix'), 'Dr');
+    await userEvent.type(screen.getByLabelText('Last name'), 'Sharma');
+    await userEvent.type(screen.getByLabelText(/Social handle/), '@riya.travels');
+    await userEvent.type(screen.getByLabelText(/Address/), '12 Marine Drive');
+    expect(screen.getByText('Dr Riya Sharma')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Save details' }));
 
-    await waitFor(() => expect(mocked.updateProfile).toHaveBeenCalledWith({ name: 'Riya Sharma' }));
-    expect(JSON.parse(localStorage.getItem('user')!).name).toBe('Riya Sharma');
+    await waitFor(() =>
+      expect(mocked.updateProfile).toHaveBeenCalledWith({
+        prefix: 'Dr',
+        firstName: 'Riya',
+        lastName: 'Sharma',
+        suffix: '',
+        socialHandle: '@riya.travels',
+        address: '12 Marine Drive',
+      }),
+    );
+    expect(JSON.parse(localStorage.getItem('user')!).name).toBe('Dr Riya Sharma');
+  });
+
+  it('needs a first name before saving details', async () => {
+    renderPage(<ProfilePage />, { user: riya });
+
+    await userEvent.clear(await screen.findByLabelText('First name'));
+    await userEvent.click(screen.getByRole('button', { name: 'Save details' }));
+
+    expect(await screen.findByText('First name is required.')).toBeInTheDocument();
+    expect(mocked.updateProfile).not.toHaveBeenCalled();
   });
 
   it('removes my photo', async () => {
@@ -367,7 +388,7 @@ describe('ProfilePage', () => {
     renderPage(<ProfilePage />, { user: riya });
 
     await userEvent.type(await screen.findByLabelText('Current password'), 'old-password');
-    await userEvent.type(screen.getByLabelText('New password'), 'new-password-1');
+    await userEvent.type(screen.getByLabelText('New password', { exact: true }), 'new-password-1');
     await userEvent.type(screen.getByLabelText('Repeat new password'), 'new-password-2');
     await userEvent.click(screen.getByRole('button', { name: 'Change password' }));
     expect(await screen.findByText('The new passwords do not match.')).toBeInTheDocument();

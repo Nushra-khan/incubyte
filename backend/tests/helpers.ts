@@ -5,6 +5,7 @@ import { pool } from '../src/db/pool.js';
 import { runMigrations } from '../src/db/migrator.js';
 import { hashPassword } from '../src/lib/password.js';
 import { signToken } from '../src/lib/jwt.js';
+import { UserRepository } from '../src/repositories/userRepository.js';
 
 /** A clock the tests can move forward to simulate time passing. */
 export class TestClock {
@@ -26,17 +27,20 @@ export function buildApp(clock = new TestClock()): { app: Express; clock: TestCl
   return { app: createApp({ clock }), clock };
 }
 
-/** Inserts a user directly and returns it with a valid token. */
+/** Inserts a user through the repository (as sign-up does) and returns it with a valid token. */
 export async function createUser(
   overrides: { name?: string; email?: string; role?: 'USER' | 'ADMIN' } = {},
 ): Promise<{ id: string; email: string; role: 'USER' | 'ADMIN'; token: string }> {
   const email = overrides.email ?? `user${Math.random().toString(36).slice(2, 8)}@example.com`;
   const role = overrides.role ?? 'USER';
-  const { rows } = await pool.query<{ id: string }>(
-    'INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, $4) RETURNING id',
-    [overrides.name ?? 'Test User', email, await hashPassword('password123'), role],
-  );
-  const id = rows[0].id;
+  const user = await new UserRepository(pool).create({
+    name: overrides.name ?? 'Test User',
+    email,
+    passwordHash: await hashPassword('password123'),
+    role,
+  });
+  if (!user) throw new Error(`Test user ${email} already exists`);
+  const id = user.id;
   return { id, email, role, token: signToken({ sub: id, role }) };
 }
 
