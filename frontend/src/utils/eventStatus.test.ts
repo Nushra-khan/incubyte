@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bookability, canCancel, LOW_SEATS_THRESHOLD, seatsLabel } from './eventStatus';
+import { bookability, canCancel, isNewEvent, LOW_SEATS_THRESHOLD, NEW_EVENT_DAYS, seatsLabel } from './eventStatus';
 
 const now = new Date('2027-01-10T12:00:00Z');
 const event = { startsAt: '2027-02-14T14:00:00Z', seatsAvailable: 20 };
@@ -52,5 +52,22 @@ describe('canCancel', () => {
 
   it('does not allow cancelling once the event has started', () => {
     expect(canCancel({ ...booking, event: { startsAt: '2027-01-09T00:00:00Z' } }, now)).toBe(false);
+  });
+});
+
+describe('bookability of a cancelled event', () => {
+  it('cannot be booked once cancelled', () => {
+    expect(bookability({ ...event, cancelledAt: '2027-01-09T12:00:00Z' }, now)).toEqual({ canBook: false, reason: 'Cancelled' });
+  });
+});
+
+describe('isNewEvent', () => {
+  it(`is new for ${NEW_EVENT_DAYS} days after it was added`, () => {
+    expect(isNewEvent({ createdAt: '2027-01-08T12:00:01Z' }, now)).toBe(true);
+    expect(isNewEvent({ createdAt: '2027-01-07T12:00:00Z' }, now)).toBe(false);
+  });
+
+  it('is not new when the date is unknown', () => {
+    expect(isNewEvent({}, now)).toBe(false);
   });
 });

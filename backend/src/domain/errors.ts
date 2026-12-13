@@ -36,6 +36,7 @@ export const Errors = {
         : `Only ${available} ${available === 1 ? 'seat is' : 'seats are'} left. Choose ${available} or fewer.`,
     ),
   eventStarted: () => new AppError(409, 'EVENT_ALREADY_STARTED', 'This event has already started.'),
+  eventCancelled: () => new AppError(409, 'EVENT_CANCELLED', 'This event has been cancelled.'),
   alreadyCancelled: () => new AppError(409, 'ALREADY_CANCELLED', 'This booking is already cancelled.'),
   tooManyAttempts: (retryAfterSeconds: number) =>
     new AppError(

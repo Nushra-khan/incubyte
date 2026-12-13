@@ -49,6 +49,37 @@ export interface TicketEvent {
   organiserUrl?: string | null;
   /** Optional free text for the event details page. */
   description?: string | null;
+  /** When an admin cancelled the event, or null. */
+  cancelledAt?: string | null;
+  /** When the event was added, used for the "New" badge. */
+  createdAt?: string;
+}
+
+export type NotificationType =
+  | 'EVENT_ADDED'
+  | 'EVENT_UPDATED'
+  | 'EVENT_CANCELLED'
+  | 'BOOKING_CONFIRMED'
+  | 'BOOKING_CANCELLED'
+  | 'ALMOST_SOLD_OUT'
+  | 'STARTING_SOON'
+  | 'ADMIN_BOOKING'
+  | 'ADMIN_CANCELLATION';
+
+/** One in-app notification under the bell. */
+export interface AppNotification {
+  id: string;
+  type: NotificationType;
+  title: string;
+  body: string;
+  eventId: string | null;
+  createdAt: string;
+  readAt: string | null;
+}
+
+export interface NotificationList {
+  notifications: AppNotification[];
+  unreadCount: number;
 }
 
 export interface Booking {
@@ -81,4 +112,4 @@ export interface EventFilters {
   maxPrice?: string;
 }
 
-export type EventInput = Omit<TicketEvent, 'id'>;
+export type EventInput = Omit<TicketEvent, 'id' | 'cancelledAt' | 'createdAt'>;

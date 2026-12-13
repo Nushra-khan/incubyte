@@ -5,6 +5,7 @@ import type {
   BookingWithEvent,
   EventFilters,
   EventInput,
+  NotificationList,
   ProfileChanges,
   TicketEvent,
   User,
@@ -91,6 +92,11 @@ export const api = {
     request<TicketEvent>('PUT', `/events/${id}`, input),
   deleteEvent: (id: string) => request<void>('DELETE', `/events/${id}`),
   addSeats: (id: string, seats: number) => request<TicketEvent>('POST', `/events/${id}/add-seats`, { seats }),
+  cancelEvent: (id: string) => request<TicketEvent>('POST', `/events/${id}/cancel`),
+
+  notifications: () => request<NotificationList>('GET', '/notifications'),
+  markNotificationRead: (id: string) => request<void>('POST', `/notifications/${id}/read`),
+  markAllNotificationsRead: () => request<void>('POST', '/notifications/read-all'),
 
   book: (eventId: string, tickets: number) => request<Booking>('POST', `/events/${eventId}/book`, { tickets }),
   myBookings: () => request<BookingWithEvent[]>('GET', '/bookings/me'),

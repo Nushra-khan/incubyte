@@ -20,7 +20,7 @@ export class TestClock {
 
 export async function resetDatabase(): Promise<void> {
   await runMigrations(pool);
-  await pool.query('TRUNCATE bookings, events, users RESTART IDENTITY CASCADE');
+  await pool.query('TRUNCATE notifications, bookings, events, users RESTART IDENTITY CASCADE');
 }
 
 export function buildApp(clock = new TestClock()): { app: Express; clock: TestClock } {

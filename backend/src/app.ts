@@ -10,15 +10,18 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { rateLimit } from './middleware/rateLimit.js';
 import { BookingRepository } from './repositories/bookingRepository.js';
 import { EventRepository } from './repositories/eventRepository.js';
+import { NotificationRepository } from './repositories/notificationRepository.js';
 import { UserRepository } from './repositories/userRepository.js';
 import { authRoutes } from './routes/authRoutes.js';
 import { bookingRoutes, eventBookingRoutes } from './routes/bookingRoutes.js';
 import { eventRoutes } from './routes/eventRoutes.js';
+import { notificationRoutes } from './routes/notificationRoutes.js';
 import { profileRoutes } from './routes/profileRoutes.js';
 import { AccountService } from './services/accountService.js';
 import { AuthService } from './services/authService.js';
 import { BookingService } from './services/bookingService.js';
 import { EventService } from './services/eventService.js';
+import { NotificationService } from './services/notificationService.js';
 import { ProfileService } from './services/profileService.js';
 
 export interface AppDependencies {
@@ -33,12 +36,14 @@ export function createApp({ clock = systemClock }: AppDependencies = {}): Expres
   const users = new UserRepository(pool);
   const events = new EventRepository(pool);
   const bookings = new BookingRepository(pool);
+  const notifications = new NotificationRepository(pool);
 
+  const notificationService = new NotificationService(notifications, clock);
   const authService = new AuthService(users, new LoginThrottle(clock));
-  const eventService = new EventService(events, clock);
-  const bookingService = new BookingService(bookings, events, clock, withTransaction);
+  const eventService = new EventService(events, bookings, notificationService, clock, withTransaction);
+  const bookingService = new BookingService(bookings, events, users, notificationService, clock, withTransaction);
   const profileService = new ProfileService(users);
-  const accountService = new AccountService(users, bookings, clock, withTransaction);
+  const accountService = new AccountService(users, bookings, notifications, clock, withTransaction);
 
   const app = express();
   // On Render (and most hosts) one proxy sits in front of the API; trust it for the client address.
@@ -60,6 +65,7 @@ export function createApp({ clock = systemClock }: AppDependencies = {}): Expres
   app.use('/api/events', eventBookingRoutes(bookingService));
   app.use('/api/events', eventRoutes(eventService));
   app.use('/api/bookings', bookingRoutes(bookingService));
+  app.use('/api/notifications', notificationRoutes(notificationService));
   app.use('/api/users', profileRoutes(profileService, authService, accountService));
 
   app.use(notFoundHandler);

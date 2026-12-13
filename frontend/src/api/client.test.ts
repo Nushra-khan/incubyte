@@ -60,4 +60,24 @@ describe('api client', () => {
     mockFetch(204);
     await expect(api.deleteEvent('evt-1')).resolves.toBeUndefined();
   });
+
+  it('reads and marks notifications', async () => {
+    const fetchMock = mockFetch(200, { notifications: [], unreadCount: 0 });
+    await api.notifications();
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/notifications');
+
+    mockFetch(204);
+    await api.markNotificationRead('ntf-1');
+    expect(vi.mocked(fetch).mock.calls[0]).toEqual(['/api/notifications/ntf-1/read', expect.objectContaining({ method: 'POST' })]);
+
+    mockFetch(204);
+    await api.markAllNotificationsRead();
+    expect(vi.mocked(fetch).mock.calls[0][0]).toBe('/api/notifications/read-all');
+  });
+
+  it('cancels an event', async () => {
+    const fetchMock = mockFetch(200, {});
+    await api.cancelEvent('evt-1');
+    expect(fetchMock.mock.calls[0]).toEqual(['/api/events/evt-1/cancel', expect.objectContaining({ method: 'POST' })]);
+  });
 });

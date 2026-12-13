@@ -12,6 +12,8 @@ export interface Event {
   seatsAvailable: number;
   organiserUrl: string | null;
   description: string | null;
+  /** Set when an admin cancelled the event. Cancelled events leave the board and can't be booked. */
+  cancelledAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -27,6 +29,7 @@ interface EventRow {
   seats_available: number;
   organiser_url: string | null;
   description: string | null;
+  cancelled_at: Date | null;
   created_at: Date;
   updated_at: Date;
 }
@@ -43,6 +46,7 @@ export function toEvent(row: EventRow): Event {
     seatsAvailable: row.seats_available,
     organiserUrl: row.organiser_url,
     description: row.description,
+    cancelledAt: row.cancelled_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -87,9 +91,9 @@ export class EventRepository {
     return toEvent(rows[0]);
   }
 
-  /** Upcoming events matching every given filter, soonest first. */
+  /** Upcoming events matching every given filter, soonest first. Cancelled events are left out. */
   async search(filters: SearchEventsInput, now: Date): Promise<Event[]> {
-    const conditions = ['starts_at > $1'];
+    const conditions = ['starts_at > $1', 'cancelled_at IS NULL'];
     const params: unknown[] = [now];
     const add = (sql: string, value: unknown) => {
       params.push(value);
@@ -143,6 +147,14 @@ export class EventRepository {
   async findByIdForUpdate(id: string, db: Queryable): Promise<Event | null> {
     const { rows } = await db.query<EventRow>('SELECT * FROM events WHERE id = $1 FOR UPDATE', [id]);
     return rows[0] ? toEvent(rows[0]) : null;
+  }
+
+  async markCancelled(id: string, cancelledAt: Date, db: Queryable): Promise<Event> {
+    const { rows } = await db.query<EventRow>(
+      'UPDATE events SET cancelled_at = $2, updated_at = now() WHERE id = $1 RETURNING *',
+      [id, cancelledAt],
+    );
+    return toEvent(rows[0]);
   }
 
   async removeSeats(id: string, seats: number, db: Queryable): Promise<void> {

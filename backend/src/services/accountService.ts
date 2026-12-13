@@ -2,6 +2,7 @@ import { Errors } from '../domain/errors.js';
 import type { Clock } from '../lib/clock.js';
 import { verifyPassword } from '../lib/password.js';
 import type { BookingRepository, BookingWithEvent } from '../repositories/bookingRepository.js';
+import type { Notification, NotificationRepository } from '../repositories/notificationRepository.js';
 import type { User, UserRepository } from '../repositories/userRepository.js';
 import type { DeleteAccountInput } from '../schemas/auth.js';
 import type { RunInTransaction } from './bookingService.js';
@@ -10,6 +11,7 @@ export interface DataExport {
   exportedAt: string;
   profile: User;
   bookings: BookingWithEvent[];
+  notifications: Notification[];
 }
 
 /** Your rights over your own data: download a copy, or delete the account. */
@@ -17,6 +19,7 @@ export class AccountService {
   constructor(
     private readonly users: UserRepository,
     private readonly bookings: BookingRepository,
+    private readonly notifications: NotificationRepository,
     private readonly clock: Clock,
     private readonly inTransaction: RunInTransaction,
   ) {}
@@ -29,6 +32,7 @@ export class AccountService {
       exportedAt: this.clock.now().toISOString(),
       profile,
       bookings: await this.bookings.findByUser(userId),
+      notifications: await this.notifications.listForUser(userId, Number.MAX_SAFE_INTEGER),
     };
   }
 
@@ -48,6 +52,7 @@ export class AccountService {
     const now = this.clock.now();
     await this.inTransaction(async (tx) => {
       await this.bookings.cancelUpcomingForUser(userId, now, tx);
+      await this.notifications.deleteForUser(userId, tx);
       await this.users.anonymise(userId, now, tx);
     });
   }

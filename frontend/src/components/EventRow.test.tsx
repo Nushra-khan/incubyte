@@ -71,4 +71,14 @@ describe('FlapWord accessibility', () => {
     expect(container.firstChild).toHaveAttribute('aria-hidden', 'true');
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
+
+  it('marks an event added in the last few days as new', () => {
+    renderRow(makeEvent({ createdAt: '2027-01-09T12:00:00.000Z' }));
+    expect(screen.getByText('New')).toBeInTheDocument();
+  });
+
+  it('does not mark older events as new', () => {
+    renderRow(makeEvent({ createdAt: '2026-12-01T12:00:00.000Z' }));
+    expect(screen.queryByText('New')).not.toBeInTheDocument();
+  });
 });

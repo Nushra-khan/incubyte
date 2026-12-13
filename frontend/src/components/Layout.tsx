@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../hooks/useTheme';
 import { Avatar } from './Avatar';
 import { Footer } from './Footer';
+import { NotificationBell } from './NotificationBell';
 import { playSound, setSoundEnabled, soundEnabled, soundFor } from '../utils/sound';
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -71,6 +72,7 @@ export function Layout() {
             </nav>
           )}
           <div className="ml-auto flex items-center gap-2">
+            {user && <NotificationBell />}
             <button
               type="button"
               className="btn-quiet min-h-9 px-3 text-sm"

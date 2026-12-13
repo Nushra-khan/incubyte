@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { categoryCode, formatPrice, paiseToRupees, rupeesToPaise } from './format';
+import { categoryCode, formatPrice, paiseToRupees, rupeesToPaise, timeAgo } from './format';
 
 describe('formatPrice', () => {
   it('formats paise as Indian rupees without decimals for whole amounts', () => {
@@ -39,5 +39,16 @@ describe('categoryCode', () => {
     expect(categoryCode('CONFERENCE')).toBe('CNF');
     expect(categoryCode('SPORTS')).toBe('SPT');
     expect(categoryCode('THEATRE')).toBe('THR');
+  });
+});
+
+describe('timeAgo', () => {
+  const now = new Date('2027-01-10T12:00:00Z');
+  it('reads like a person would say it', () => {
+    expect(timeAgo('2027-01-10T11:59:40Z', now)).toBe('Just now');
+    expect(timeAgo('2027-01-10T11:55:00Z', now)).toBe('5 min ago');
+    expect(timeAgo('2027-01-10T09:00:00Z', now)).toBe('3 h ago');
+    expect(timeAgo('2027-01-09T09:00:00Z', now)).toBe('Yesterday');
+    expect(timeAgo('2027-01-06T09:00:00Z', now)).toBe('4 days ago');
   });
 });
