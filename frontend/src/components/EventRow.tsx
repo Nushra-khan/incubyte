@@ -1,7 +1,7 @@
 import type { TicketEvent } from '../api/types';
 import { ticketColour } from '../utils/categoryStyle';
 import { departsIn } from '../utils/departures';
-import { bookability, seatsLabel } from '../utils/eventStatus';
+import { bookability, isNewEvent, seatsLabel } from '../utils/eventStatus';
 import { boardDate, categoryName, formatPrice } from '../utils/format';
 import { Link } from 'react-router';
 import { RouteBullet } from './RouteBullet';
@@ -42,6 +42,9 @@ export function EventRow({ event, now, onBook }: EventRowProps) {
         <div className="mb-2 flex items-center gap-2">
           <RouteBullet category={event.category} />
           <span className="font-board text-xs font-semibold uppercase">{categoryName(event.category)}</span>
+          {isNewEvent(event, now) && (
+            <span className="rounded-sm bg-ticket-action px-1.5 py-0.5 font-board text-[11px] font-semibold text-white">New</span>
+          )}
           {countdown && (
             <span className="ml-auto rounded-full border-2 border-ticket-ink px-2 font-board text-xs font-semibold">
               {countdown}

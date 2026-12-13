@@ -87,6 +87,8 @@ The interface is a train station. The site is called Departures: visitors arrive
 | 🌗 | **Day and night boards** (light and dark themes) | Comfortable at any hour |
 | 🚆 | **Split-flap splash screen** and a train loading animation, with reduced-motion support | The station feel, from the first second |
 | 🚉 | **Landing page** for visitors who aren't logged in, with Sign up and Log in in the header | People see what the site is before they make an account |
+| 🔔 | **In-app notifications** under a bell in the header: new events, changes to or cancellation of an event you booked, your own bookings, almost sold out, a reminder a day before, and booking alerts for admins. Recently added events carry a **New** badge | People hear about what matters to them without checking the board |
+| 🛑 | **Cancel an event** (admins): it leaves the board, its bookings are cancelled and everyone who booked is told | Events with bookings can't be deleted, so this is how one is called off |
 | 🔊 | **Split-flap click sounds** on buttons, made in the browser, with a Sounds switch in the header | Every press feels like a departures board |
 
 ### Security, speed and search (also extras)
@@ -299,9 +301,13 @@ All endpoints except register, login and health need an `Authorization: Bearer <
 | DELETE | `/api/events/:id` | Admin | Refused with 409 if the event has bookings |
 | POST | `/api/events/:id/book` | User | `{ "tickets": 2 }` |
 | POST | `/api/events/:id/add-seats` | Admin | `{ "seats": 50 }` |
+| POST | `/api/events/:id/cancel` | Admin | Cancel an event and its bookings, and notify the people who booked *(extra)* |
 | GET | `/api/events/:id/bookings` | Admin | Who booked, with photos *(extra)* |
 | GET | `/api/bookings/me` | User | Your bookings with event details, newest first |
 | POST | `/api/bookings/:id/cancel` | Owner | Cancel your booking |
+| GET | `/api/notifications` | User | Your latest notifications and the unread count *(extra)* |
+| POST | `/api/notifications/:id/read` | Owner | Mark one notification read → 204 *(extra)* |
+| POST | `/api/notifications/read-all` | User | Mark all read → 204 *(extra)* |
 | GET | `/api/users/me` | User | Your profile *(extra)* |
 | PATCH | `/api/users/me` | User | Change your photo and contact details. Email and role can't change *(extra)* |
 | POST | `/api/users/me/password` | User | `{ currentPassword, newPassword }` → 204 *(extra)* |

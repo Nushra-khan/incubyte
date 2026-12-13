@@ -16,10 +16,11 @@ type Dialog =
   | { kind: 'edit'; event: TicketEvent }
   | { kind: 'seats'; event: TicketEvent }
   | { kind: 'delete'; event: TicketEvent }
+  | { kind: 'cancel'; event: TicketEvent }
   | { kind: 'bookings'; event: TicketEvent }
   | null;
 
-/** Admin-only: add, edit and delete events, and add seats. */
+/** Admin-only: add, edit, cancel and delete events, and add seats. */
 export function AdminPage() {
   usePageTitle('Manage events');
   const toast = useToast();
@@ -113,6 +114,13 @@ export function AdminPage() {
                   <button
                     type="button"
                     className="btn-quiet min-h-9 px-3 text-sm text-stop-text"
+                    onClick={() => setDialog({ kind: 'cancel', event })}
+                  >
+                    Cancel event
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-quiet min-h-9 px-3 text-sm text-stop-text"
                     onClick={() => setDialog({ kind: 'delete', event })}
                   >
                     Delete
@@ -138,6 +146,16 @@ export function AdminPage() {
         />
       )}
       {dialog?.kind === 'bookings' && <AttendeesModal event={dialog.event} onClose={close} />}
+      {dialog?.kind === 'cancel' && (
+        <CancelEventModal
+          event={dialog.event}
+          onClose={close}
+          onConfirm={async () => {
+            await api.cancelEvent(dialog.event.id);
+            await done(`Cancelled ${dialog.event.name}`);
+          }}
+        />
+      )}
       {dialog?.kind === 'delete' && (
         <DeleteModal
           event={dialog.event}
@@ -190,6 +208,43 @@ function AddSeatsModal(props: { event: TicketEvent; onSave: (seats: number) => P
           {pending ? 'Adding…' : 'Add seats'}
         </button>
       </form>
+    </Modal>
+  );
+}
+
+function CancelEventModal(props: { event: TicketEvent; onConfirm: () => Promise<void>; onClose: () => void }) {
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  async function confirm() {
+    setPending(true);
+    try {
+      await props.onConfirm();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not cancel the event.');
+      setPending(false);
+    }
+  }
+
+  return (
+    <Modal title="Cancel this event?" tone="stop" onClose={props.onClose}>
+      <p className="mb-5 text-muted">
+        <span className="font-semibold text-ink">{props.event.name}</span> will come off the board and every booking for it
+        will be cancelled. Everyone who booked gets a notification. This can&apos;t be undone.
+      </p>
+      {error && (
+        <p role="alert" className="mb-4 text-stop-text">
+          {error}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-3">
+        <button type="button" className="btn-danger" onClick={confirm} disabled={pending}>
+          {pending ? 'Cancelling…' : 'Cancel event'}
+        </button>
+        <button type="button" className="btn-quiet" onClick={props.onClose}>
+          Keep event
+        </button>
+      </div>
     </Modal>
   );
 }
