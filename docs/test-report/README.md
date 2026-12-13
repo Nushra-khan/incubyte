@@ -5,7 +5,7 @@ Generated with `npm run test:coverage -- --reporter=verbose` in each app. The fu
 | Suite | Test files | Tests | Statements | Branches | Functions | Lines |
 |---|---|---|---|---|---|---|
 | Backend (Vitest + Supertest, real PostgreSQL) | 9 | 148 passed | 96.9% | 90.8% | 98.7% | 98.8% |
-| Frontend (Vitest + Testing Library) | 15 | 112 passed | 84.2% | 79.9% | 84.6% | 86.0% |
+| Frontend (Vitest + Testing Library) | 16 | 122 passed | 84.8% | 80.7% | 85.1% | 86.6% |
 
 ## What the backend tests cover
 
@@ -20,4 +20,4 @@ Generated with `npm run test:coverage -- --reporter=verbose` in each app. The fu
 
 ## What the frontend tests cover
 
-Book button states (sold out, started), filters folding on phones, decorative flaps hidden from screen readers, the booking modal's limits and total, Cancel only on cancellable bookings, route guards, filters, every page with a mocked API (including event details, the printable ticket with its QR code, and the profile's contact details and password forms), the footer links for visitors, travellers and admins, the terms checkbox, downloading your data and deleting your account, focus staying inside dialogs, the skip link, the sound switch and which controls make which sound, the privacy, terms and cookie pages, and the API client.
+Book button states (sold out, started), filters folding on phones, decorative flaps hidden from screen readers, the booking modal's limits and total, Cancel only on cancellable bookings, route guards, filters, every page with a mocked API (including event details, the printable ticket with its QR code, and the profile's contact details and password forms), the footer links for visitors, travellers and admins, the terms checkbox, downloading your data and deleting your account, focus staying inside dialogs, the skip link, the sound switch and which controls make which sound, the privacy, terms and cookie pages, the landing page for visitors (and the events board for logged-in users at the same address), and the API client.

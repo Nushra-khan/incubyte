@@ -18,7 +18,7 @@
   <a href="#platform-12--my-ai-usage">My AI Usage</a>
 </p>
 
-<img alt="Admit one boarding pass. From a failing test to a passing test. 260 tests passing, 97% API and 84% UI statement coverage. React, Express and Postgres in TypeScript. Platform TDD: red, green, refactor." src="docs/readme/boarding-pass.svg" width="100%">
+<img alt="Admit one boarding pass. From a failing test to a passing test. 270 tests passing, 97% API and 85% UI statement coverage. React, Express and Postgres in TypeScript. Platform TDD: red, green, refactor." src="docs/readme/boarding-pass.svg" width="100%">
 
 ## Timetable
 
@@ -45,7 +45,7 @@ Every section of this README is a stop on the line. The **Status** column shows 
 
 People register, log in, search upcoming events and book tickets. They can see their bookings, cancel the ones that haven't started, and print a ticket with a QR code. Admins add, edit and delete events, add seats and see who booked.
 
-The interface is a train station. The site is called Departures: the home page has a metro map where each category is its own line, events sit on a railway track in date order, every event is an admit-one ticket in its category's colour, and dates flip on split-flap tiles like a departures board.
+The interface is a train station. The site is called Departures: visitors arrive on a landing page with a flipping departures board and a train, and once logged in the home page has a metro map where each category is its own line, events sit on a railway track in date order, every event is an admit-one ticket in its category's colour, and dates flip on split-flap tiles like a departures board.
 
 | Line | Colour |
 |---|---|
@@ -86,6 +86,7 @@ The interface is a train station. The site is called Departures: the home page h
 | 🔑 | **Change password** on the profile page | Basic account safety |
 | 🌗 | **Day and night boards** (light and dark themes) | Comfortable at any hour |
 | 🚆 | **Split-flap splash screen** and a train loading animation, with reduced-motion support | The station feel, from the first second |
+| 🚉 | **Landing page** for visitors who aren't logged in, with Sign up and Log in in the header | People see what the site is before they make an account |
 | 🔊 | **Split-flap click sounds** on buttons, made in the browser, with a Sounds switch in the header | Every press feels like a departures board |
 
 ### Privacy, legal and accessibility (also extras)
@@ -101,6 +102,10 @@ The interface is a train station. The site is called Departures: the home page h
 | ♿ | **Accessibility** | An axe-core scan (WCAG 2.1 A and AA) of every page and dialog, in both themes, reports no violations. Skip link, focus kept inside dialogs, labelled form errors and no sideways scrolling at 360 px |
 
 ## Platform 3 · Screenshots
+
+<img src="docs/screenshots/16-landing.png" alt="Landing page with the headline Your next event leaves from here, a departures board for the four lines and a long train in the line colours" width="100%">
+
+<p align="center"><b>Landing page.</b> What visitors see before they log in</p>
 
 <table>
   <tr>
@@ -219,7 +224,7 @@ npm run test:coverage             # in either folder, for a coverage report
 | Suite | Test files | Tests | Statements | Branches | Lines |
 |---|:---:|:---:|:---:|:---:|:---:|
 | Backend: Vitest and Supertest against a real PostgreSQL | 9 | **148 passed** | 96.9% | 90.8% | 98.8% |
-| Frontend: Vitest and Testing Library | 15 | **112 passed** | 84.2% | 79.9% | 86.0% |
+| Frontend: Vitest and Testing Library | 16 | **122 passed** | 84.8% | 80.7% | 86.6% |
 
 The full output, with every test name and the coverage tables, is in [`docs/test-report`](docs/test-report/README.md). GitHub Actions runs both suites on every push.
 
@@ -347,7 +352,7 @@ backend/
 frontend/
   src/
     components/    tickets, metro map, flaps, modals, filters, footer
-    pages/         login, register, events, event details, bookings, ticket, profile, admin
+    pages/         landing, login, register, events, event details, bookings, ticket, profile, admin, legal
     api/           typed API client
     context/       auth and toast state
     hooks/         current time, theme

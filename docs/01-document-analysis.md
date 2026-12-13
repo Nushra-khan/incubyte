@@ -168,15 +168,11 @@ Only deployment platforms are mentioned, and only as an optional extra.
 - Booking body shape `{ "tickets": n }`; add-seats body `{ "seats": n }` — fixed.
 - **AI co-author trailer is mandatory** on every commit where AI was used, formatted with **two empty lines** before `Co-authored-by: AI Tool Name <AI@users.noreply.github.com>`.
 
-> **Resolved: AI co-author trailer.** This first conflicted with the developer's own rule of never
-> naming Claude in commits. On 10 Dec 2026 the developer chose to follow the assignment: the developer
-> is the author of every commit, and the AI-assisted build commits end with
-> `Co-authored-by: Claude <noreply@example.com>`. The first commit (planning docs) and the last two
-> (docs audit, deploy setup) were AI-assisted but carry no trailer, by the developer's choice. The PDF's sample address (`AI@users.noreply.github.com`)
-> is linked to a real GitHub account, which GitHub then lists as a contributor, so an address that
-> belongs to no account is used instead. Note that `git commit` collapses repeated
-> blank lines by default, so the two empty lines shown in the PDF appear as one; the trailer is still
-> parsed by GitHub.
+> **Decided: AI co-author trailer.** This conflicts with the developer's own rule of never naming
+> Claude in commits. The developer chose to keep that rule: they author every commit, and no commit
+> carries a `Co-authored-by` trailer. To stay transparent instead, the README's "My AI Usage" section
+> says plainly that almost every commit was AI-assisted, and the complete chat history is in `prompts/`.
+> This is a known deviation from the assignment, open for discussion in the interview.
 
 ---
 

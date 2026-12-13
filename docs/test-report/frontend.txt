@@ -1,89 +1,103 @@
 
+> event-ticket-booking-frontend@1.0.0 test:coverage
+> vitest run --coverage --reporter=verbose
+
+
  RUN  v5.1.2 ./frontend
       Coverage enabled with v8
 
- ✓ src/components/Modal.test.tsx > Modal > focuses the first control and keeps Tab inside the dialog 168ms
- ✓ src/components/Modal.test.tsx > Modal > wraps from the last control back to the first 33ms
- ✓ src/components/Modal.test.tsx > Modal > skips disabled controls when choosing what to focus first 12ms
- ✓ src/components/Modal.test.tsx > Modal > closes on Escape 10ms
- ✓ src/components/FilterBar.test.tsx > FilterBar > sends the filters with prices converted to paise 336ms
- ✓ src/components/FilterBar.test.tsx > FilterBar > turns a date range into whole local days 112ms
- ✓ src/pages/pages.test.tsx > LoginPage > logs in and stores the session 298ms
- ✓ src/components/FilterBar.test.tsx > FilterBar > explains a reversed price range instead of searching 99ms
- ✓ src/components/FilterBar.test.tsx > FilterBar > rejects prices that are not numbers 89ms
- ✓ src/pages/pages.test.tsx > LoginPage > shows the error from the server 168ms
- ✓ src/components/FilterBar.test.tsx > FilterBar > clears every filter 72ms
- ✓ src/components/FilterBar.test.tsx > FilterBar on small screens > folds the filters behind a Filters button 31ms
- ✓ src/pages/pages.test.tsx > RegisterPage > checks the password length before calling the server 242ms
- ✓ src/pages/pages.test.tsx > RegisterPage > shows field errors from the server next to the field 210ms
- ✓ src/pages/pages.test.tsx > RegisterPage > can show the password while typing it 47ms
- ✓ src/components/BookingModal.test.tsx > BookingModal > starts at 1 ticket and shows the total 89ms
- ✓ src/pages/pages.test.tsx > RegisterPage > needs the terms accepted, with the box unticked to start 258ms
- ✓ src/components/BookingModal.test.tsx > BookingModal > updates the total as the quantity changes 77ms
- ✓ src/components/BookingModal.test.tsx > BookingModal > cannot go below 1 or above the seats available 30ms
- ✓ src/components/BookingModal.test.tsx > BookingModal > says how many tickets can be booked 9ms
- ✓ src/components/BookingModal.test.tsx > BookingModal > books the chosen number of tickets 50ms
- ✓ src/components/BookingModal.test.tsx > BookingModal > shows the server error if booking fails 34ms
- ✓ src/pages/pages.test.tsx > RegisterPage > creates the account once the terms are accepted 223ms
- ✓ src/pages/pages.test.tsx > EventsPage > shows the upcoming events on the board 88ms
- ✓ src/pages/pages.test.tsx > EventsPage > books tickets and refreshes the board 102ms
- ✓ src/pages/pages.test.tsx > EventsPage > searches with the filters 102ms
- ✓ src/pages/LegalPages.test.tsx > Legal pages > explains what is collected and how to download or delete it 162ms
- ✓ src/pages/LegalPages.test.tsx > Legal pages > shows the terms for accounts and bookings 15ms
- ✓ src/pages/LegalPages.test.tsx > Legal pages > lists every item kept in browser storage and says why there is no banner 18ms
- ✓ src/pages/pages.test.tsx > EventsPage > says how many events match the filters 101ms
- ✓ src/pages/pages.test.tsx > EventsPage > offers a retry when the board cannot load 56ms
- ✓ src/pages/pages.test.tsx > MyBookingsPage > shows an empty state with a link to the board 9ms
- ✓ src/pages/pages.test.tsx > MyBookingsPage > splits upcoming bookings from past and cancelled ones, with a summary 22ms
- ✓ src/pages/pages.test.tsx > MyBookingsPage > asks for confirmation, then cancels the booking 63ms
- ✓ src/pages/pages.test.tsx > MyBookingsPage > shows the server error if cancelling fails 70ms
- ✓ src/pages/pages.test.tsx > AdminPage > adds an event with the price converted to paise 561ms
- ✓ src/components/EventRow.test.tsx > EventRow > shows the event name, venue, category code and price 67ms
- ✓ src/pages/pages.test.tsx > AdminPage > shows a duplicate code error on the code field 120ms
- ✓ src/pages/pages.test.tsx > AdminPage > adds seats 62ms
- ✓ src/components/EventRow.test.tsx > EventRow > opens booking when Book is pressed 123ms
- ✓ src/components/EventRow.test.tsx > EventRow > disables Book and says why when the event is sold out 10ms
- ✓ src/components/EventRow.test.tsx > EventRow > disables Book once the event has started 8ms
- ✓ src/components/EventRow.test.tsx > EventRow > counts down to events in the next two weeks 8ms
- ✓ src/components/EventRow.test.tsx > EventRow > links to the organiser's site in a new tab when the event has one 11ms
- ✓ src/components/EventRow.test.tsx > EventRow > shows no organiser link when the event has none 8ms
- ✓ src/components/EventRow.test.tsx > EventRow > warns when only a few seats are left 10ms
- ✓ src/components/EventRow.test.tsx > FlapWord accessibility > hides purely decorative flaps from screen readers 6ms
- ✓ src/pages/pages.test.tsx > AdminPage > refuses a non-whole number of seats 61ms
- ✓ src/pages/pages.test.tsx > AdminPage > explains why an event with bookings cannot be deleted 52ms
- ✓ src/components/Footer.test.tsx > Footer > offers log in and sign up to visitors 96ms
- ✓ src/pages/pages.test.tsx > AdminPage > shows who booked an event, with their photo 37ms
- ✓ src/pages/pages.test.tsx > ProfilePage > shows my details and booking totals 34ms
- ✓ src/components/Footer.test.tsx > Footer > links a traveller to their bookings and profile 26ms
- ✓ src/components/Footer.test.tsx > Footer > adds Manage events for admins 31ms
- ✓ src/components/Footer.test.tsx > Footer > links to the privacy, terms and cookie pages 22ms
- ✓ src/components/Footer.test.tsx > Footer > says payment happens on the organiser site 16ms
- ✓ src/pages/pages.test.tsx > ProfilePage > saves my contact details and shows the new display name 245ms
- ✓ src/pages/pages.test.tsx > ProfilePage > needs a first name before saving details 66ms
- ✓ src/pages/pages.test.tsx > ProfilePage > removes my photo 48ms
- ✓ src/pages/pages.test.tsx > ProfilePage > changes my password once the new one is typed twice 285ms
- ✓ src/pages/pages.test.tsx > ProfilePage: your data > downloads my data as a JSON file 40ms
- ✓ src/pages/pages.test.tsx > ProfilePage: your data > deletes my account after I enter my password, then logs me out 120ms
- ✓ src/pages/pages.test.tsx > ProfilePage: your data > does not offer account deletion to admins 32ms
- ✓ src/pages/pages.test.tsx > EventDetailsPage > shows the full description, the organiser link and Book 21ms
- ✓ src/pages/pages.test.tsx > EventDetailsPage > says so when the event does not exist 14ms
- ✓ src/pages/pages.test.tsx > TicketPage > shows a printable ticket with a QR code 48ms
- ✓ src/components/BookingRow.test.tsx > BookingRow > shows tickets, total and a Confirmed status 50ms
- ✓ src/components/BookingRow.test.tsx > BookingRow > offers Cancel on a confirmed booking for an upcoming event 104ms
- ✓ src/components/BookingRow.test.tsx > BookingRow > does not offer Cancel on a cancelled booking 6ms
+ ✓ src/components/BookingModal.test.tsx > BookingModal > starts at 1 ticket and shows the total 67ms
+ ✓ src/components/BookingModal.test.tsx > BookingModal > updates the total as the quantity changes 54ms
+ ✓ src/components/BookingModal.test.tsx > BookingModal > cannot go below 1 or above the seats available 24ms
+ ✓ src/components/BookingModal.test.tsx > BookingModal > says how many tickets can be booked 6ms
+ ✓ src/components/BookingModal.test.tsx > BookingModal > books the chosen number of tickets 43ms
+ ✓ src/components/BookingModal.test.tsx > BookingModal > shows the server error if booking fails 31ms
+ ✓ src/components/FilterBar.test.tsx > FilterBar > sends the filters with prices converted to paise 251ms
+ ✓ src/components/FilterBar.test.tsx > FilterBar > turns a date range into whole local days 109ms
+ ✓ src/components/FilterBar.test.tsx > FilterBar > explains a reversed price range instead of searching 68ms
+ ✓ src/pages/pages.test.tsx > LoginPage > logs in and stores the session 288ms
+ ✓ src/components/FilterBar.test.tsx > FilterBar > rejects prices that are not numbers 56ms
+ ✓ src/components/FilterBar.test.tsx > FilterBar > clears every filter 73ms
+ ✓ src/components/FilterBar.test.tsx > FilterBar on small screens > folds the filters behind a Filters button 24ms
+ ✓ src/pages/pages.test.tsx > LoginPage > shows the error from the server 142ms
+ ✓ src/pages/pages.test.tsx > RegisterPage > checks the password length before calling the server 204ms
+ ✓ src/pages/pages.test.tsx > RegisterPage > checks every field at once and moves focus to the first problem 47ms
+ ✓ src/pages/pages.test.tsx > RegisterPage > catches an invalid email before calling the server, and clears the message while typing 225ms
+ ✓ src/pages/LandingPage.test.tsx > HomePage > shows the landing page to visitors who are not logged in 159ms
+ ✓ src/pages/LandingPage.test.tsx > HomePage > shows the events board to logged-in users 44ms
+ ✓ src/pages/LandingPage.test.tsx > LandingPage > sends visitors to sign up or log in 47ms
+ ✓ src/pages/pages.test.tsx > RegisterPage > offers to log in instead when the email already has an account 234ms
+ ✓ src/pages/LandingPage.test.tsx > LandingPage > explains the three steps in order 53ms
+ ✓ src/pages/LandingPage.test.tsx > LandingPage > shows the four lines 25ms
+ ✓ src/pages/LandingPage.test.tsx > LandingPage > says booking is free and payment happens on the organiser site 36ms
+ ✓ src/pages/pages.test.tsx > RegisterPage > shows field errors from the server next to the field 185ms
+ ✓ src/components/Modal.test.tsx > Modal > focuses the first control and keeps Tab inside the dialog 165ms
+ ✓ src/components/Modal.test.tsx > Modal > wraps from the last control back to the first 31ms
+ ✓ src/components/Modal.test.tsx > Modal > skips disabled controls when choosing what to focus first 9ms
+ ✓ src/components/Modal.test.tsx > Modal > closes on Escape 9ms
+ ✓ src/pages/pages.test.tsx > RegisterPage > can show the password while typing it 35ms
+ ✓ src/pages/pages.test.tsx > RegisterPage > needs the terms accepted, with the box unticked to start 178ms
+ ✓ src/pages/pages.test.tsx > RegisterPage > creates the account once the terms are accepted 171ms
+ ✓ src/pages/pages.test.tsx > EventsPage > shows the upcoming events on the board 50ms
+ ✓ src/pages/pages.test.tsx > EventsPage > books tickets and refreshes the board 126ms
+ ✓ src/pages/pages.test.tsx > EventsPage > searches with the filters 94ms
+ ✓ src/pages/pages.test.tsx > EventsPage > says how many events match the filters 76ms
+ ✓ src/components/Layout.test.tsx > Layout > starts with a skip link to the main content 87ms
+ ✓ src/components/Layout.test.tsx > Layout > offers log in and sign up to visitors 15ms
+ ✓ src/components/Layout.test.tsx > Layout > turns button sounds off and on, remembering the choice 56ms
+ ✓ src/pages/pages.test.tsx > EventsPage > offers a retry when the board cannot load 55ms
+ ✓ src/pages/pages.test.tsx > MyBookingsPage > shows an empty state with a link to the board 8ms
+ ✓ src/pages/pages.test.tsx > MyBookingsPage > splits upcoming bookings from past and cancelled ones, with a summary 16ms
+ ✓ src/pages/pages.test.tsx > MyBookingsPage > asks for confirmation, then cancels the booking 43ms
+ ✓ src/components/Footer.test.tsx > Footer > offers log in and sign up to visitors 78ms
+ ✓ src/components/Footer.test.tsx > Footer > links a traveller to their bookings and profile 16ms
+ ✓ src/pages/pages.test.tsx > MyBookingsPage > shows the server error if cancelling fails 44ms
+ ✓ src/components/Footer.test.tsx > Footer > adds Manage events for admins 10ms
+ ✓ src/components/Footer.test.tsx > Footer > links to the privacy, terms and cookie pages 13ms
+ ✓ src/components/Footer.test.tsx > Footer > says payment happens on the organiser site 8ms
+ ✓ src/pages/pages.test.tsx > AdminPage > adds an event with the price converted to paise 408ms
+ ✓ src/pages/pages.test.tsx > AdminPage > shows a duplicate code error on the code field 83ms
+ ✓ src/pages/pages.test.tsx > AdminPage > adds seats 51ms
+ ✓ src/pages/pages.test.tsx > AdminPage > refuses a non-whole number of seats 47ms
+ ✓ src/components/BookingRow.test.tsx > BookingRow > shows tickets, total and a Confirmed status 35ms
+ ✓ src/components/BookingRow.test.tsx > BookingRow > offers Cancel on a confirmed booking for an upcoming event 74ms
+ ✓ src/components/BookingRow.test.tsx > BookingRow > does not offer Cancel on a cancelled booking 5ms
  ✓ src/components/BookingRow.test.tsx > BookingRow > does not offer Cancel once the event has started 4ms
- ✓ src/components/Layout.test.tsx > Layout > starts with a skip link to the main content 123ms
- ✓ src/components/Layout.test.tsx > Layout > turns button sounds off and on, remembering the choice 70ms
- ✓ src/components/ProtectedRoute.test.tsx > ProtectedRoute > sends visitors who are not logged in to the login page 36ms
+ ✓ src/pages/pages.test.tsx > AdminPage > explains why an event with bookings cannot be deleted 40ms
+ ✓ src/pages/pages.test.tsx > AdminPage > shows who booked an event, with their photo 32ms
+ ✓ src/pages/pages.test.tsx > ProfilePage > shows my details and booking totals 18ms
+ ✓ src/components/EventRow.test.tsx > EventRow > shows the event name, venue, category code and price 37ms
+ ✓ src/pages/pages.test.tsx > ProfilePage > saves my contact details and shows the new display name 178ms
+ ✓ src/pages/pages.test.tsx > ProfilePage > needs a first name before saving details 39ms
+ ✓ src/pages/pages.test.tsx > ProfilePage > removes my photo 26ms
+ ✓ src/components/EventRow.test.tsx > EventRow > opens booking when Book is pressed 66ms
+ ✓ src/components/EventRow.test.tsx > EventRow > disables Book and says why when the event is sold out 6ms
+ ✓ src/components/EventRow.test.tsx > EventRow > disables Book once the event has started 5ms
+ ✓ src/components/EventRow.test.tsx > EventRow > counts down to events in the next two weeks 5ms
+ ✓ src/components/EventRow.test.tsx > EventRow > links to the organiser's site in a new tab when the event has one 6ms
+ ✓ src/components/EventRow.test.tsx > EventRow > shows no organiser link when the event has none 6ms
+ ✓ src/components/EventRow.test.tsx > EventRow > warns when only a few seats are left 4ms
+ ✓ src/components/EventRow.test.tsx > FlapWord accessibility > hides purely decorative flaps from screen readers 11ms
+ ✓ src/pages/pages.test.tsx > ProfilePage > changes my password once the new one is typed twice 226ms
+ ✓ src/pages/pages.test.tsx > ProfilePage: your data > downloads my data as a JSON file 25ms
+ ✓ src/pages/pages.test.tsx > ProfilePage: your data > deletes my account after I enter my password, then logs me out 94ms
+ ✓ src/pages/pages.test.tsx > ProfilePage: your data > does not offer account deletion to admins 15ms
+ ✓ src/pages/pages.test.tsx > EventDetailsPage > shows the full description, the organiser link and Book 13ms
+ ✓ src/pages/pages.test.tsx > EventDetailsPage > says so when the event does not exist 6ms
+ ✓ src/pages/pages.test.tsx > TicketPage > shows a printable ticket with a QR code 43ms
+ ✓ src/pages/LegalPages.test.tsx > Legal pages > explains what is collected and how to download or delete it 92ms
+ ✓ src/pages/LegalPages.test.tsx > Legal pages > shows the terms for accounts and bookings 9ms
+ ✓ src/pages/LegalPages.test.tsx > Legal pages > lists every item kept in browser storage and says why there is no banner 15ms
+ ✓ src/components/ProtectedRoute.test.tsx > ProtectedRoute > sends visitors who are not logged in to the login page 26ms
  ✓ src/components/ProtectedRoute.test.tsx > ProtectedRoute > shows the page to a logged-in user 3ms
- ✓ src/components/ProtectedRoute.test.tsx > ProtectedRoute > keeps regular users out of admin pages 4ms
+ ✓ src/components/ProtectedRoute.test.tsx > ProtectedRoute > keeps regular users out of admin pages 3ms
  ✓ src/components/ProtectedRoute.test.tsx > ProtectedRoute > lets admins into admin pages 2ms
- ✓ src/utils/sound.test.ts > button sounds > are on until turned off, and the choice is remembered 5ms
- ✓ src/utils/sound.test.ts > button sounds > pick a sound for each kind of control 26ms
- ✓ src/utils/sound.test.ts > button sounds > stay quiet for disabled buttons and plain text 3ms
- ✓ src/utils/sound.test.ts > button sounds > use the button around an icon or label that was clicked 3ms
+ ✓ src/utils/sound.test.ts > button sounds > are on until turned off, and the choice is remembered 2ms
+ ✓ src/utils/sound.test.ts > button sounds > pick a sound for each kind of control 11ms
+ ✓ src/utils/sound.test.ts > button sounds > stay quiet for disabled buttons and plain text 1ms
+ ✓ src/utils/sound.test.ts > button sounds > use the button around an icon or label that was clicked 1ms
  ✓ src/api/client.test.ts > api client > sends the token and a JSON body 4ms
- ✓ src/api/client.test.ts > api client > builds a search query from the filters that are set 1ms
+ ✓ src/api/client.test.ts > api client > builds a search query from the filters that are set 0ms
  ✓ src/api/client.test.ts > api client > turns an error response into an ApiError 2ms
  ✓ src/api/client.test.ts > api client > logs out when a stored token is rejected 1ms
  ✓ src/api/client.test.ts > api client > reports a network failure clearly 1ms
@@ -97,14 +111,14 @@
  ✓ src/utils/departures.test.ts > splitBookings > puts cancelled bookings and events that have started in Past, most recent event first 0ms
  ✓ src/utils/departures.test.ts > bookingSummary > totals tickets and money across bookings 0ms
  ✓ src/utils/departures.test.ts > bookingSummary > is all zeros for no bookings 0ms
- ✓ src/utils/format.test.ts > formatPrice > formats paise as Indian rupees without decimals for whole amounts 3ms
+ ✓ src/utils/format.test.ts > formatPrice > formats paise as Indian rupees without decimals for whole amounts 2ms
  ✓ src/utils/format.test.ts > formatPrice > keeps paise when there are any 0ms
  ✓ src/utils/format.test.ts > formatPrice > shows free events as Free 0ms
  ✓ src/utils/format.test.ts > rupee and paise conversion > converts rupees typed in a form to paise 0ms
  ✓ src/utils/format.test.ts > rupee and paise conversion > returns NaN for input that is not a number 0ms
  ✓ src/utils/format.test.ts > rupee and paise conversion > converts paise back to a rupee string for editing 0ms
  ✓ src/utils/format.test.ts > categoryCode > gives each category a three-letter board code 0ms
- ✓ src/utils/eventStatus.test.ts > bookability > can be booked when there are seats and it has not started 3ms
+ ✓ src/utils/eventStatus.test.ts > bookability > can be booked when there are seats and it has not started 2ms
  ✓ src/utils/eventStatus.test.ts > bookability > cannot be booked when sold out 0ms
  ✓ src/utils/eventStatus.test.ts > bookability > cannot be booked once it has started, even with seats left 0ms
  ✓ src/utils/eventStatus.test.ts > bookability > reports "Started" before "Sold out" when both apply 0ms
@@ -115,12 +129,12 @@
  ✓ src/utils/eventStatus.test.ts > canCancel > does not allow cancelling a cancelled booking 0ms
  ✓ src/utils/eventStatus.test.ts > canCancel > does not allow cancelling once the event has started 0ms
 
- Test Files  15 passed (15)
-      Tests  112 passed (112)
-   Start at  19:37:59
-   Duration  7.14s (environment 44%, tests 35%, setup 13%, import 4%, worker 3%, transform 2%)
+ Test Files  16 passed (16)
+      Tests  122 passed (122)
+   Start at  10:01:01
+   Duration  5.99s (environment 40%, tests 38%, setup 12%, import 5%, worker 3%, transform 1%)
 
-Environment  jsdom was created 15 times · 8.03s total, 44% of tracked time
+Environment  jsdom was created 16 times · 5.97s total, 40% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 
@@ -128,19 +142,19 @@ Environment  jsdom was created 15 times · 8.03s total, 44% of tracked time
 -------------------|---------|----------|---------|---------|-------------------
 File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -------------------|---------|----------|---------|---------|-------------------
-All files          |   84.18 |    79.93 |   84.64 |   85.96 |                   
+All files          |   84.83 |    80.67 |   85.14 |   86.59 |                   
  src               |       0 |      100 |       0 |       0 |                   
   App.tsx          |       0 |      100 |       0 |       0 | 16-27             
  src/api           |   72.54 |     86.2 |   44.44 |   72.34 |                   
   client.ts        |   72.54 |     86.2 |   44.44 |   72.34 | ...9-91,93,97-105 
- src/components    |   95.11 |    87.82 |    96.1 |   97.48 |                   
+ src/components    |   95.23 |    88.41 |   96.29 |   97.56 |                   
   Avatar.tsx       |     100 |    76.92 |     100 |     100 | 6-8               
   BookingModal.tsx |   88.88 |    85.71 |   71.42 |   93.33 | 53                
   BookingRow.tsx   |     100 |    85.71 |     100 |     100 | 40-56             
   ...FormModal.tsx |   82.05 |    84.48 |      90 |   90.62 | 48,69,73          
   FilterBar.tsx    |   96.55 |    97.36 |     100 |      96 | 32                
-  Flap.tsx         |     100 |    77.77 |     100 |     100 | 35-44             
-  Layout.tsx       |     100 |       75 |     100 |     100 | 21,66,88,95-103   
+  Flap.tsx         |     100 |    88.88 |     100 |     100 | 35                
+  Layout.tsx       |     100 |    77.27 |     100 |     100 | 21,66,88,105-113  
   Modal.tsx        |   96.87 |       84 |     100 |     100 | 25,34-37,55       
  src/context       |   81.81 |    86.66 |   72.72 |   91.11 |                   
   AuthContext.tsx  |    93.1 |    83.33 |     100 |   96.29 | 24                
@@ -148,11 +162,12 @@ All files          |   84.18 |    79.93 |   84.64 |   85.96 |
  src/hooks         |   61.11 |       40 |   66.66 |      60 |                   
   useNow.ts        |    87.5 |      100 |      80 |     100 |                   
   useTheme.ts      |      40 |       25 |      50 |      40 | 12-20             
- src/pages         |   88.94 |    75.23 |   89.47 |   90.83 |                   
+ src/pages         |   89.52 |    76.55 |   89.47 |   91.44 |                   
   AdminPage.tsx    |    90.9 |    76.47 |      96 |   90.32 | ...45,166-167,241 
-  AuthPages.tsx    |   97.01 |    87.71 |     100 |     100 | 8,97,157-185,209  
+  AuthPages.tsx    |   97.84 |    89.04 |     100 |   98.64 | 198               
   ...tailsPage.tsx |   72.72 |    59.25 |   42.85 |   74.19 | 39-46,115-124     
-  EventsPage.tsx   |   91.42 |    80.76 |      80 |   93.54 | 57,101            
+  EventsPage.tsx   |   91.42 |    84.61 |      80 |   93.54 | 57,101            
+  LandingPage.tsx  |   88.46 |    83.33 |   84.61 |     100 | 44                
   LegalPages.tsx   |     100 |       75 |     100 |     100 | 9                 
   ...kingsPage.tsx |   87.09 |    75.75 |   77.77 |      90 | 57,133-143        
   ProfilePage.tsx  |   87.24 |    74.48 |    92.1 |   89.14 | ...03,430,449-450 
@@ -163,8 +178,8 @@ All files          |   84.18 |    79.93 |   84.64 |   85.96 |
 -------------------|---------|----------|---------|---------|-------------------
 
 =============================== Coverage summary ===============================
-Statements   : 84.18% ( 756/898 )
-Branches     : 79.93% ( 526/658 )
-Functions    : 84.64% ( 237/280 )
-Lines        : 85.96% ( 674/784 )
+Statements   : 84.83% ( 811/956 )
+Branches     : 80.67% ( 551/683 )
+Functions    : 85.14% ( 258/303 )
+Lines        : 86.59% ( 717/828 )
 ================================================================================

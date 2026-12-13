@@ -51,7 +51,7 @@ Text on `signal` and `go` fills is always `on-signal` charcoal. Text on `stop` i
 | Board: flaps, dates, times, event names on the board, codes, seat counts, prices | **Martian Mono** 500–600 | Fixed width like real flap characters, so columns line up exactly. Its width axis (75–112.5) lets long event names condense instead of wrapping. |
 | Everything else: body, forms, buttons, toasts | **Hanken Grotesk** 400/600 | A plain, open grotesk that stays out of the board's way. |
 
-Load both from Google Fonts: `family=Martian+Mono:wdth,wght@75..112.5,400..600&family=Hanken+Grotesk:wght@400;600`.
+Both are self-hosted from npm (`@fontsource-variable/martian-mono` and `@fontsource/hanken-grotesk`), so no font request leaves the site.
 
 Scale: `flap-xl` 40 (the booking quantity, the hero date) / `board-title` 28 / `flap` 20 / `board-row` 15 / `body` 16 / `small` 14. Text never goes below 13px.
 
