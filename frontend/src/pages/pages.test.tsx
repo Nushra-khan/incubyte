@@ -367,6 +367,19 @@ describe('AdminPage', () => {
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('cannot be deleted');
   });
 
+  it('cancels an event after a warning', async () => {
+    mocked.cancelEvent.mockResolvedValue(upcoming({ cancelledAt: '2027-01-10T12:00:00.000Z' }));
+    renderPage(<AdminPage />, { user: admin });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel event' }));
+    const dialog = screen.getByRole('dialog', { name: 'Cancel this event?' });
+    expect(dialog).toHaveTextContent('Everyone who booked gets a notification');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel event' }));
+
+    await waitFor(() => expect(mocked.cancelEvent).toHaveBeenCalledWith('evt-1'));
+    expect(await screen.findByText('Cancelled Rock Night Live')).toBeInTheDocument();
+  });
+
   it('shows who booked an event, with their photo', async () => {
     mocked.eventBookings.mockResolvedValue([
       {
