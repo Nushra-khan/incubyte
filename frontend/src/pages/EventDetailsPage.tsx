@@ -11,6 +11,7 @@ import { ticketColour } from '../utils/categoryStyle';
 import { departsIn } from '../utils/departures';
 import { bookability, seatsLabel } from '../utils/eventStatus';
 import { categoryName, formatPrice, longDate } from '../utils/format';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /** One event in full: description, date, venue, price, seats, the organiser link and Book. */
 export function EventDetailsPage() {
@@ -21,6 +22,7 @@ export function EventDetailsPage() {
   const [event, setEvent] = useState<TicketEvent | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [booking, setBooking] = useState(false);
+  usePageTitle(event?.name ?? 'Event');
 
   const load = useCallback(async () => {
     setError(null);

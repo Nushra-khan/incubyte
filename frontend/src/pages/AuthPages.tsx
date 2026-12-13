@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { ApiError } from '../api/client';
 import { FlapWord } from '../components/Flap';
 import { useAuth } from '../context/AuthContext';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 function fieldErrors(error: unknown): Record<string, string> {
   if (!(error instanceof ApiError)) return {};
@@ -76,6 +77,7 @@ function Field(props: {
 }
 
 export function LoginPage() {
+  usePageTitle('Log in');
   const { user, login } = useAuth();
   const navigate = useNavigate();
   const state = useLocation().state as { from?: string; email?: string } | null;
@@ -147,6 +149,7 @@ function focusFirstProblem(problems: Partial<Record<RegisterField, unknown>>) {
 }
 
 export function RegisterPage() {
+  usePageTitle('Create an account');
   const { user, register } = useAuth();
   const navigate = useNavigate();
   const [name, setName] = useState('');

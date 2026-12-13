@@ -11,6 +11,7 @@ import { useNow } from '../hooks/useNow';
 import { splitBookings } from '../utils/departures';
 import { formatPrice } from '../utils/format';
 import { photoToAvatar } from '../utils/image';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 function memberSince(iso?: string): string | null {
   if (!iso) return null;
@@ -26,6 +27,7 @@ const saveButton = 'btn bg-ticket-action text-white disabled:opacity-40';
 
 /** Your profile: photo and account on a ticket, then contact details and password. */
 export function ProfilePage() {
+  usePageTitle('Your profile');
   const { updateUser } = useAuth();
   const toast = useToast();
   const now = useNow();

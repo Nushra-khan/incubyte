@@ -30,6 +30,7 @@ services:
         value: Admin
       - key: ADMIN_EMAIL
         sync: false
+      # At least 12 characters. The API refuses to start with a weak or example password.
       - key: ADMIN_PASSWORD
         sync: false
 

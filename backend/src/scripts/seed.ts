@@ -6,6 +6,7 @@
  */
 import { pool } from '../db/pool.js';
 import { runMigrations } from '../db/migrator.js';
+import { assertProductionSecrets } from '../config/secrets.js';
 import { hashPassword } from '../lib/password.js';
 import { EventRepository } from '../repositories/eventRepository.js';
 import { UserRepository } from '../repositories/userRepository.js';
@@ -52,6 +53,11 @@ function requireEnv(name: string): string {
   if (!value) throw new Error(`Set ${name} in backend/.env before seeding.`);
   return value;
 }
+
+assertProductionSecrets(process.env.NODE_ENV === 'production', {
+  jwtSecret: requireEnv('JWT_SECRET'),
+  adminPassword: requireEnv('ADMIN_PASSWORD'),
+});
 
 await runMigrations(pool);
 

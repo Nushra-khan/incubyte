@@ -7,6 +7,7 @@ import { ErrorBoard, LoadingBoard } from '../components/BoardStates';
 import { RouteBullet } from '../components/RouteBullet';
 import { ticketColour } from '../utils/categoryStyle';
 import { categoryName, formatPrice, longDate } from '../utils/format';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /** What the QR code holds: enough for staff at the door to look the booking up. */
 function ticketText(booking: BookingWithEvent): string {
@@ -21,6 +22,7 @@ function ticketText(booking: BookingWithEvent): string {
 
 /** A printable ticket for one of your bookings, with a QR code. */
 export function TicketPage() {
+  usePageTitle('Your ticket');
   const { id = '' } = useParams();
   const [booking, setBooking] = useState<BookingWithEvent | null>(null);
   const [qr, setQr] = useState<string | null>(null);

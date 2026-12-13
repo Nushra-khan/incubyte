@@ -10,6 +10,7 @@ import { Hero } from '../components/Hero';
 import { useToast } from '../context/ToastContext';
 import { useNow } from '../hooks/useNow';
 import { ticketColour } from '../utils/categoryStyle';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const hasFilters = (filters: EventFilters) => Object.values(filters).some((value) => value);
 
@@ -20,6 +21,7 @@ function resultsLabel(count: number, filtered: boolean): string {
 
 /** The home page: every upcoming event as a ticket, with search and booking. */
 export function EventsPage() {
+  usePageTitle('Upcoming events');
   const now = useNow();
   const toast = useToast();
   const navigate = useNavigate();

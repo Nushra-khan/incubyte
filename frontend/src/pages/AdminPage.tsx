@@ -9,6 +9,7 @@ import { Modal } from '../components/Modal';
 import { RouteBullet } from '../components/RouteBullet';
 import { useToast } from '../context/ToastContext';
 import { boardDate, formatPrice, longDate } from '../utils/format';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 type Dialog =
   | { kind: 'create' }
@@ -20,6 +21,7 @@ type Dialog =
 
 /** Admin-only: add, edit and delete events, and add seats. */
 export function AdminPage() {
+  usePageTitle('Manage events');
   const toast = useToast();
   const [events, setEvents] = useState<TicketEvent[] | null>(null);
   const [error, setError] = useState<string | null>(null);

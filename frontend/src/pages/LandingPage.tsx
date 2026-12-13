@@ -7,6 +7,7 @@ import { LongTrainIcon } from '../components/TrainIcon';
 import { useAuth } from '../context/AuthContext';
 import { ticketColour } from '../utils/categoryStyle';
 import { EventsPage } from './EventsPage';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /** The home page: the events board for logged-in users, the landing page for everyone else. */
 export function HomePage() {
@@ -86,6 +87,7 @@ const secondary = 'btn-quiet px-6';
 
 /** What Departures is, for visitors who haven't logged in yet. No event data: the assignment keeps events behind login. */
 export function LandingPage() {
+  usePageTitle();
   return (
     <>
       <section aria-labelledby="landing-title" className="grid items-center gap-10 pt-2 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:pt-8">

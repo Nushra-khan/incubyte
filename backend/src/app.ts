@@ -7,6 +7,7 @@ import { systemClock, type Clock } from './lib/clock.js';
 import { LoginThrottle } from './lib/loginThrottle.js';
 import { rejectDeletedAccounts } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { rateLimit } from './middleware/rateLimit.js';
 import { BookingRepository } from './repositories/bookingRepository.js';
 import { EventRepository } from './repositories/eventRepository.js';
 import { UserRepository } from './repositories/userRepository.js';
@@ -40,6 +41,8 @@ export function createApp({ clock = systemClock }: AppDependencies = {}): Expres
   const accountService = new AccountService(users, bookings, clock, withTransaction);
 
   const app = express();
+  // On Render (and most hosts) one proxy sits in front of the API; trust it for the client address.
+  if (env.isProduction) app.set('trust proxy', 1);
   app.use(helmet());
   app.use(cors({ origin: env.corsOrigin }));
   app.use(express.json({ limit: '100kb' }));
@@ -47,8 +50,13 @@ export function createApp({ clock = systemClock }: AppDependencies = {}): Expres
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
+  // API answers hold personal data, so browsers and proxies must not keep copies.
+  app.use('/api', (_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
   app.use('/api', rejectDeletedAccounts((id) => users.isActive(id)));
-  app.use('/api/auth', authRoutes(authService));
+  app.use('/api/auth', rateLimit({ clock, limit: 50, windowMs: 15 * 60 * 1000 }), authRoutes(authService));
   app.use('/api/events', eventBookingRoutes(bookingService));
   app.use('/api/events', eventRoutes(eventService));
   app.use('/api/bookings', bookingRoutes(bookingService));

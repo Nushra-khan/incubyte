@@ -18,7 +18,7 @@
   <a href="#platform-12--my-ai-usage">My AI Usage</a>
 </p>
 
-<img alt="Admit one boarding pass. From a failing test to a passing test. 270 tests passing, 97% API and 85% UI statement coverage. React, Express and Postgres in TypeScript. Platform TDD: red, green, refactor." src="docs/readme/boarding-pass.svg" width="100%">
+<img alt="Admit one boarding pass. From a failing test to a passing test. 286 tests passing, 96% API and 83% UI statement coverage. React, Express and Postgres in TypeScript. Platform TDD: red, green, refactor." src="docs/readme/boarding-pass.svg" width="100%">
 
 ## Timetable
 
@@ -88,6 +88,17 @@ The interface is a train station. The site is called Departures: visitors arrive
 | 🚆 | **Split-flap splash screen** and a train loading animation, with reduced-motion support | The station feel, from the first second |
 | 🚉 | **Landing page** for visitors who aren't logged in, with Sign up and Log in in the header | People see what the site is before they make an account |
 | 🔊 | **Split-flap click sounds** on buttons, made in the browser, with a Sounds switch in the header | Every press feels like a departures board |
+
+### Security, speed and search (also extras)
+
+| | What | Details |
+|:---:|---|---|
+| 🛡️ | **Limits on sign-up and log-in** | 50 requests per address in 15 minutes, on top of the per-email password lock |
+| 🔐 | **No weak secrets in production** | The API and the seed script refuse to start with a short `JWT_SECRET`, an admin password under 12 characters, or the example values |
+| 🧱 | **Security headers** | Helmet on the API; on the site a strict Content Security Policy (no inline scripts), no framing, HSTS and a locked-down Permissions-Policy, all in `frontend/vercel.json`. API answers are marked `no-store` |
+| ⚡ | **Faster first load** | Pages most visitors don't open first (admin, profile, ticket, legal, event details) load on demand; the main bundle is about 99 kB gzipped. Built assets are cached for a year, since their names change with each build |
+| 🚧 | **Error screens** | A 404 page, a crash screen with Reload instead of a blank page, a Try again panel when the API can't be reached, and an expired login sends you back to Log in |
+| 🔎 | **Search and sharing** | A title for every page, a description, Open Graph tags and a share image, `robots.txt` that keeps account pages out of search, and a `sitemap.xml` when `VITE_SITE_URL` is set |
 
 ### Privacy, legal and accessibility (also extras)
 
@@ -223,8 +234,8 @@ npm run test:coverage             # in either folder, for a coverage report
 
 | Suite | Test files | Tests | Statements | Branches | Lines |
 |---|:---:|:---:|:---:|:---:|:---:|
-| Backend: Vitest and Supertest against a real PostgreSQL | 9 | **148 passed** | 96.9% | 90.8% | 98.8% |
-| Frontend: Vitest and Testing Library | 16 | **122 passed** | 84.8% | 80.7% | 86.6% |
+| Backend: Vitest and Supertest against a real PostgreSQL | 11 | **158 passed** | 96.0% | 89.3% | 98.2% |
+| Frontend: Vitest and Testing Library | 17 | **128 passed** | 83.1% | 80.8% | 85.2% |
 
 The full output, with every test name and the coverage tables, is in [`docs/test-report`](docs/test-report/README.md). GitHub Actions runs both suites on every push.
 
@@ -330,8 +341,8 @@ Gaps the assignment leaves open (registration fields, how admins are created, se
 
 The repository is ready for free hosting plans. Each step needs your own account.
 
-1. **API and database on Render.** Choose **New > Blueprint** and pick this repository. [`render.yaml`](render.yaml) creates a PostgreSQL 16 database and the API, and generates `JWT_SECRET`. Render asks for `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `CORS_ORIGIN` (the frontend URL from step 2; enter a placeholder first and update it later). On every start, `npm run start:deploy` applies migrations, creates the admin and sample events if missing, then starts the API. Check `https://<api>.onrender.com/api/health`.
-2. **Frontend on Vercel.** Import the repository, set **Root Directory** to `frontend` and add `VITE_API_URL=https://<api>.onrender.com`. [`frontend/vercel.json`](frontend/vercel.json) sends every path to `index.html` so refreshes work.
+1. **API and database on Render.** Choose **New > Blueprint** and pick this repository. [`render.yaml`](render.yaml) creates a PostgreSQL 16 database and the API, and generates `JWT_SECRET`. Render asks for `ADMIN_EMAIL`, `ADMIN_PASSWORD` (at least 12 characters; the API won't start with a weak one) and `CORS_ORIGIN` (the frontend URL from step 2; enter a placeholder first and update it later). On every start, `npm run start:deploy` applies migrations, creates the admin and sample events if missing, then starts the API. Check `https://<api>.onrender.com/api/health`.
+2. **Frontend on Vercel.** Import the repository, set **Root Directory** to `frontend` and add `VITE_API_URL=https://<api>.onrender.com` and `VITE_SITE_URL=https://<your-app>.vercel.app` (for the sitemap and link previews). [`frontend/vercel.json`](frontend/vercel.json) sends every path to `index.html` so refreshes work.
 3. Put the Vercel URL into `CORS_ORIGIN` on Render and redeploy the API.
 
 On free plans the Render API sleeps after 15 idle minutes, so the first request can take up to a minute, and a free Render database expires after 30 days.

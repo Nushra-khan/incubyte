@@ -9,6 +9,7 @@ import { useToast } from '../context/ToastContext';
 import { useNow } from '../hooks/useNow';
 import { bookingSummary, splitBookings } from '../utils/departures';
 import { formatPrice, longDate } from '../utils/format';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 function summaryLine(bookings: BookingWithEvent[]): string {
   const { bookings: count, tickets, totalPrice } = bookingSummary(bookings);
@@ -42,6 +43,7 @@ function BookingSection(props: {
 }
 
 export function MyBookingsPage() {
+  usePageTitle('My bookings');
   const now = useNow();
   const toast = useToast();
   const [bookings, setBookings] = useState<BookingWithEvent[] | null>(null);

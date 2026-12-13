@@ -3,21 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%225%22 fill=%22%232f333a%22/%3E%3Crect y=%2215.5%22 width=%2232%22 height=%221%22 fill=%22%2322252a%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-family=%22monospace%22 font-size=%2220%22 font-weight=%22700%22 fill=%22%23a48cff%22 text-anchor=%22middle%22%3ED%3C/text%3E%3C/svg%3E" />
-    <meta name="description" content="Browse upcoming events and book tickets." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Departures · Event tickets</title>
-    <script>
-      // Apply the saved or system theme before first paint to avoid a flash.
-      (function () {
-        try {
-          var saved = localStorage.getItem('theme');
-          var dark = saved ? saved === 'dark' : !window.matchMedia('(prefers-color-scheme: light)').matches;
-          document.documentElement.classList.toggle('dark', dark);
-        } catch (e) {
-          document.documentElement.classList.add('dark');
-        }
-      })();
-    </script>
+    <meta name="description" content="Book seats for concerts, conferences, sports and theatre on one station-style board. Free to book, with a printable QR ticket." />
+    <meta name="theme-color" content="#6a45f5" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Departures" />
+    <meta property="og:title" content="Departures · Event tickets" />
+    <meta property="og:description" content="Book seats for concerts, conferences, sports and theatre on one station-style board." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script src="/theme.js"></script>
     <style>
       /* Splash shown while the app loads: a split-flap board settling on DEPARTURES and a train crossing the line. */
       #splash {
@@ -110,38 +106,7 @@
         <p class="splash-caption">NOW BOARDING</p>
       </div>
     </div>
-    <script>
-      // Each flap spins through letters, then settles on its letter of DEPARTURES, left to right.
-      (function () {
-        window.__splashStart = Date.now();
-        var word = 'DEPARTURES';
-        var glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-        var box = document.getElementById('splash-flaps');
-        var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var flaps = word.split('').map(function (letter) {
-          var el = document.createElement('span');
-          el.className = 'splash-flap' + (still ? ' settled' : '');
-          el.textContent = still ? letter : ' ';
-          box.appendChild(el);
-          return el;
-        });
-        if (still) return;
-        var ticks = 0;
-        var timer = setInterval(function () {
-          ticks++;
-          flaps.forEach(function (el, i) {
-            if (el.className.indexOf('settled') > -1) return;
-            if (ticks > 6 + i * 2) {
-              el.textContent = word[i];
-              el.className += ' settled';
-            } else {
-              el.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
-            }
-          });
-          if (ticks > 6 + word.length * 2) clearInterval(timer);
-        }, 55);
-      })();
-    </script>
+    <script src="/splash.js"></script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /** Set VITE_CONTACT_EMAIL when deploying so people know where to send privacy questions. */
 const CONTACT_EMAIL: string | undefined = import.meta.env.VITE_CONTACT_EMAIL || undefined;
@@ -16,6 +17,7 @@ function Contact() {
 }
 
 function LegalPage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
+  usePageTitle(title);
   return (
     <article className="mx-auto max-w-3xl">
       <h1 className="font-board text-3xl font-semibold sm:text-4xl">{title}</h1>

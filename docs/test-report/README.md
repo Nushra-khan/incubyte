@@ -4,8 +4,8 @@ Generated with `npm run test:coverage -- --reporter=verbose` in each app. The fu
 
 | Suite | Test files | Tests | Statements | Branches | Functions | Lines |
 |---|---|---|---|---|---|---|
-| Backend (Vitest + Supertest, real PostgreSQL) | 9 | 148 passed | 96.9% | 90.8% | 98.7% | 98.8% |
-| Frontend (Vitest + Testing Library) | 16 | 122 passed | 84.8% | 80.7% | 85.1% | 86.6% |
+| Backend (Vitest + Supertest, real PostgreSQL) | 11 | 158 passed | 96.0% | 89.3% | 98.1% | 98.2% |
+| Frontend (Vitest + Testing Library) | 17 | 128 passed | 83.1% | 80.8% | 81.0% | 85.2% |
 
 ## What the backend tests cover
 
@@ -16,8 +16,9 @@ Generated with `npm run test:coverage -- --reporter=verbose` in each app. The fu
 - **Concurrency:** 10 people booking the last 5 seats at once gives exactly 5 bookings and 0 seats; two simultaneous cancels return seats once.
 - **Profiles (integration, extra):** read and update your own profile, contact details and the display name built from them, photo rules, email and role never change, the admin attendee list.
 - **Security (integration, extra):** login rate limiting with `Retry-After`, the count resetting after a correct login, and changing your password.
+- **Hardening (unit and integration, extra):** a per-address limit on sign-up and log-in (429 with `Retry-After`, reopening after 15 minutes, the rest of the API unaffected), `Cache-Control: no-store` on API answers, no `X-Powered-By` header, and the check that refuses weak or example secrets in production.
 - **Privacy (integration, extra):** the terms must be accepted at sign-up and the time is recorded, downloading your data, and deleting your account (password required, upcoming bookings cancelled with seats returned, past bookings kept anonymised, old tokens refused at once, admins can't delete themselves).
 
 ## What the frontend tests cover
 
-Book button states (sold out, started), filters folding on phones, decorative flaps hidden from screen readers, the booking modal's limits and total, Cancel only on cancellable bookings, route guards, filters, every page with a mocked API (including event details, the printable ticket with its QR code, and the profile's contact details and password forms), the footer links for visitors, travellers and admins, the terms checkbox, downloading your data and deleting your account, focus staying inside dialogs, the skip link, the sound switch and which controls make which sound, the privacy, terms and cookie pages, the landing page for visitors (and the events board for logged-in users at the same address), and the API client.
+Book button states (sold out, started), filters folding on phones, decorative flaps hidden from screen readers, the booking modal's limits and total, Cancel only on cancellable bookings, route guards, filters, every page with a mocked API (including event details, the printable ticket with its QR code, and the profile's contact details and password forms), the footer links for visitors, travellers and admins, the terms checkbox, downloading your data and deleting your account, focus staying inside dialogs, the skip link, the sound switch and which controls make which sound, the privacy, terms and cookie pages, the landing page for visitors (and the events board for logged-in users at the same address), the 404 page, the crash screen that replaces a blank page, page titles in the browser tab, and the API client.
