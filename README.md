@@ -222,7 +222,9 @@ npm install
 npm run dev               # app on http://localhost:5173
 ```
 
-Vite forwards `/api` to the backend, so nothing else needs configuring. Optionally, set `VITE_CONTACT_EMAIL` in `frontend/.env` to show a contact email on the Privacy Policy and Terms. Open http://localhost:5173 and register, or log in as the seeded admin or demo user.
+Vite forwards `/api` to the backend, so nothing else needs configuring. Optionally, set `VITE_CONTACT_EMAIL` in `frontend/.env` to show a contact email on the Privacy Policy and Terms.
+
+The checks for strong secrets (a `JWT_SECRET` of 32+ characters and an admin password of 12+, neither left at the example value) only run when `NODE_ENV=production`, so the example `.env` works as it is on your machine. Open http://localhost:5173 and register, or log in as the seeded admin or demo user.
 
 ## Platform 5 · Tests and the test report
 
@@ -246,7 +248,7 @@ The history follows Red, Green, Refactor: the core features were built as a fail
 ```mermaid
 flowchart LR
   subgraph Browser
-    UI["React pages<br/>events, bookings, ticket, profile, admin"]
+    UI["React pages<br/>landing, events, bookings, ticket, profile, admin"]
   end
   subgraph API["Express API"]
     R["routes<br/>parse and respond"] --> S["services<br/>use cases"]
@@ -287,7 +289,7 @@ All endpoints except register, login and health need an `Authorization: Bearer <
 
 | Method | Path | Access | Notes |
 |---|---|---|---|
-| POST | `/api/auth/register` | Public | `{ name, email, password, acceptTerms: true }` → `{ user, token }` |
+| POST | `/api/auth/register` | Public | `{ name, email, password, acceptTerms: true }` → `{ user, token }`. Sign-up and log-in share a limit of 50 requests per address in 15 minutes *(extra)* |
 | POST | `/api/auth/login` | Public | `{ email, password }` → `{ user, token }`. 429 after 5 wrong passwords in 15 minutes *(extra)* |
 | GET | `/api/events` | User | Upcoming events, soonest first |
 | GET | `/api/events/search` | User | Query: `name`, `venue`, `category`, `dateFrom`, `dateTo`, `minPrice`, `maxPrice` |
@@ -313,7 +315,7 @@ Every error has the same shape, with a stable code the frontend relies on:
 { "error": { "code": "INSUFFICIENT_SEATS", "message": "Only 3 seats are left. Choose 3 or fewer." } }
 ```
 
-Status codes: 400 for invalid input, 401 when not logged in, 403 for the wrong role or someone else's booking, 404 when not found, 409 when the request conflicts with the current state (duplicate code, not enough seats, event started, already cancelled, event has bookings), and 429 for too many wrong passwords.
+Status codes: 400 for invalid input, 401 when not logged in, 403 for the wrong role or someone else's booking, 404 when not found, 409 when the request conflicts with the current state (duplicate code, not enough seats, event started, already cancelled, event has bookings), and 429 for too many wrong passwords or too many sign-up and log-in requests from one address (with a `Retry-After` header).
 
 ## Platform 8 · Design decisions
 
@@ -334,6 +336,10 @@ Status codes: 400 for invalid input, 401 when not logged in, 403 for the wrong r
 | **Deleted accounts are anonymised, not removed** *(extra)* | Personal details are wiped while past bookings stay stored, as the assignment requires | The row remains, as "Deleted user" |
 | **Account check on every logged-in request** *(extra)* | A deleted account's token stops working at once, not after 24 hours | One small database lookup per request |
 | **Sounds made with the Web Audio API** *(extra)* | No audio files to download, and a switch to turn them off | They start after your first click, as browsers require |
+| **Per-address limit on sign-up and log-in, kept in memory** *(extra)* | Stops one address flooding the auth endpoints, with no extra service to run | Resets when the server restarts, and several servers would need a shared store |
+| **No inline scripts** *(extra)*: the theme and splash scripts are files in `public/` | The Content Security Policy can forbid inline scripts, which blocks most XSS that could read the stored token | Two extra small requests on first load |
+| **Pages loaded on demand** *(extra)* with `React.lazy` | A smaller first download for the landing page, board and log-in | A short loading train when opening a page for the first time |
+| **Sitemap and share links need `VITE_SITE_URL`** *(extra)* | Search engines and link previews get full addresses | Without it, the build skips the sitemap and the share image tag |
 
 Gaps the assignment leaves open (registration fields, how admins are created, search over past events, and so on) are listed with the choice made for each in [`docs/01-document-analysis.md`](docs/01-document-analysis.md#12-ambiguities-and-missing-information). Known limitations, each a deliberate trade-off (the token is kept in `localStorage`, the admin page lists upcoming events only, there's no pagination), are in [`docs/04-validation.md`](docs/04-validation.md#5-known-limitations-accepted-trade-offs).
 
@@ -356,17 +362,19 @@ backend/
     services/      use cases: auth, events, bookings, profiles
     repositories/  SQL queries
     routes/        HTTP endpoints (thin: parse, call a service, respond)
-    middleware/    authentication, roles, validation, error handling
+    middleware/    authentication, roles, validation, rate limits, error handling
+    config/        environment settings and the production secret check
     lib/           clock, JWT, passwords, login throttle
     db/            connection pool, transactions, migrations
   tests/           unit and integration tests
 frontend/
+  public/          favicon, share image, theme and splash scripts
   src/
-    components/    tickets, metro map, flaps, modals, filters, footer
-    pages/         landing, login, register, events, event details, bookings, ticket, profile, admin, legal
+    components/    tickets, metro map, flaps, modals, filters, footer, error boundary
+    pages/         landing, login, register, events, event details, bookings, ticket, profile, admin, legal, 404
     api/           typed API client
     context/       auth and toast state
-    hooks/         current time, theme
+    hooks/         current time, theme, page titles
 docs/              planning documents, design system, screenshots, test report
 prompts/           AI chat history (see "My AI Usage")
 render.yaml        Render Blueprint for the API and database
@@ -390,6 +398,7 @@ The planning trail is in [`docs/`](docs/README.md): the requirement analysis, th
 - **Extras.** I asked for features I felt a real booking site needs: printable QR tickets, an event details page, profiles with contact details, an attendee list, login rate limiting and password change. Claude built each one test-first, and I tried them in the browser.
 - **Privacy and accessibility.** I asked Claude to check the site against privacy and accessibility basics. It audited what the site stores, wrote the legal pages to match, added sign-up consent, data download and account deletion, moved the fonts off Google's servers, and ran an automated accessibility scan on every page until it came back clean. The legal pages are a sensible starting point, not legal advice.
 - **Debugging.** When something broke on my machine, such as a page that said "Something went wrong" because a database column was missing, or a missing package after an update, I sent Claude the screenshot and it found the cause. The missing column led to the server applying migrations on start.
+- **Final checks.** Before submitting I asked Claude to check every requirement against the code and run a production-style build. That found a real deploy bug (Render would have skipped TypeScript when building), which it fixed. I also had it review security, speed, error screens and SEO, which added the auth rate limit, the weak-secret check, security headers, on-demand pages, the 404 and crash screens, and page titles. Last, I asked it to rewrite the site's wording so it reads naturally.
 - **Reviewing.** I asked Claude to audit the documents against the assignment and the finished code, and to keep this README and the test report in step with what was built.
 
 I made every commit myself. The commits in this repository don't carry a `Co-authored-by` trailer for Claude, so this section and the full chat history in [`prompts/`](prompts/) are the complete record of where AI was used: in practice, almost every commit.
