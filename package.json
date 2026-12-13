@@ -1,0 +1,9 @@
+{
+  "name": "departures",
+  "private": true,
+  "type": "module",
+  "description": "Deploys the website and the API together on Vercel. Each app has its own package.json in backend/ and frontend/.",
+  "engines": {
+    "node": "22.x"
+  }
+}

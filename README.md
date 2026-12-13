@@ -345,10 +345,31 @@ Gaps the assignment leaves open (registration fields, how admins are created, se
 
 ## Platform 9 · Deploying it
 
-The repository is ready for free hosting plans. Each step needs your own account.
+### Option A: everything on Vercel (recommended)
+
+The website and the API deploy together as one Vercel project. The site is served from Vercel's CDN, and the API runs as one serverless function ([`api/index.mjs`](api/index.mjs)) on the same address, so there's no CORS to set up and no `VITE_API_URL` to set.
+
+1. **Import the repository.** In Vercel choose **Add New > Project** and import this repository. Leave **Root Directory** as the repository root; [`vercel.json`](vercel.json) holds the install and build commands.
+2. **Add a database.** Open the project's **Storage** tab, add **Neon** (serverless PostgreSQL, free plan) and connect it to the project. Neon adds `DATABASE_URL` for you.
+3. **Add the environment variables** under **Settings > Environment Variables**:
+
+   | Name | Value |
+   |---|---|
+   | `JWT_SECRET` | A long random string, at least 32 characters (for example the output of `openssl rand -hex 32`) |
+   | `ADMIN_EMAIL` | The email you'll log in with as admin |
+   | `ADMIN_PASSWORD` | At least 12 characters, not the example value |
+   | `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD` | Optional: a ready-made user account for reviewers |
+
+4. **Deploy.** The build compiles the API, applies database migrations, creates the admin and the 18 sample events if they're missing, then builds the site. Check `https://<your-app>.vercel.app/api/health`.
+
+The sitemap and link previews use the project's production address automatically. Set `VITE_SITE_URL` only if you use a custom domain.
+
+Two things to know: the API refuses to start, and the build fails, if `JWT_SECRET` or `ADMIN_PASSWORD` is weak; and on serverless the sign-up and log-in limits are counted per running instance, so they're looser than on a single server.
+
+### Option B: API on Render, website on Vercel
 
 1. **API and database on Render.** Choose **New > Blueprint** and pick this repository. [`render.yaml`](render.yaml) creates a PostgreSQL 16 database and the API, and generates `JWT_SECRET`. Render asks for `ADMIN_EMAIL`, `ADMIN_PASSWORD` (at least 12 characters; the API won't start with a weak one) and `CORS_ORIGIN` (the frontend URL from step 2; enter a placeholder first and update it later). On every start, `npm run start:deploy` applies migrations, creates the admin and sample events if missing, then starts the API. Check `https://<api>.onrender.com/api/health`.
-2. **Frontend on Vercel.** Import the repository, set **Root Directory** to `frontend` and add `VITE_API_URL=https://<api>.onrender.com` and `VITE_SITE_URL=https://<your-app>.vercel.app` (for the sitemap and link previews). [`frontend/vercel.json`](frontend/vercel.json) sends every path to `index.html` so refreshes work.
+2. **Website on Vercel.** Import the repository, set **Root Directory** to `frontend` and add `VITE_API_URL=https://<api>.onrender.com` and `VITE_SITE_URL=https://<your-app>.vercel.app`. [`frontend/vercel.json`](frontend/vercel.json) sends every path to `index.html` and sets the security headers.
 3. Put the Vercel URL into `CORS_ORIGIN` on Render and redeploy the API.
 
 On free plans the Render API sleeps after 15 idle minutes, so the first request can take up to a minute, and a free Render database expires after 30 days.
@@ -375,9 +396,11 @@ frontend/
     api/           typed API client
     context/       auth and toast state
     hooks/         current time, theme, page titles
+api/index.mjs      the API as one Vercel serverless function (deploy option A)
+vercel.json        Vercel build, routing and security headers for option A
 docs/              planning documents, design system, screenshots, test report
 prompts/           AI chat history (see "My AI Usage")
-render.yaml        Render Blueprint for the API and database
+render.yaml        Render Blueprint for the API and database (deploy option B)
 ```
 
 ## Platform 11 · Documentation

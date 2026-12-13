@@ -40,8 +40,14 @@ function seo(siteUrl: string | undefined): Plugin {
   };
 }
 
+/** VITE_SITE_URL if set; on Vercel, the project's production address, which Vercel provides. */
+function siteUrl(mode: string): string | undefined {
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  return loadEnv(mode, process.cwd(), 'VITE_').VITE_SITE_URL || (vercel ? `https://${vercel}` : undefined);
+}
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss(), seo(loadEnv(mode, process.cwd(), 'VITE_').VITE_SITE_URL)],
+  plugins: [react(), tailwindcss(), seo(siteUrl(mode))],
   server: {
     port: 5173,
     // In development the API runs on :4000; proxying avoids CORS and keeps URLs relative.
