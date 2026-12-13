@@ -21,14 +21,15 @@ export function assertValidTicketCount(tickets: unknown): asserts tickets is num
 
 /**
  * Business rules for booking: a whole number of tickets of at least 1,
- * no more than the seats available, and only for events that have not started.
+ * no more than the seats available, and only for events that have not started or been cancelled.
  */
 export function assertCanBook(
-  event: { startsAt: Date; seatsAvailable: number },
+  event: { startsAt: Date; seatsAvailable: number; cancelledAt?: Date | null },
   tickets: number,
   now: Date,
 ): void {
   assertValidTicketCount(tickets);
+  if (event.cancelledAt) throw Errors.eventCancelled();
   if (hasStarted(event.startsAt, now)) throw Errors.eventStarted();
   if (tickets > event.seatsAvailable) throw Errors.insufficientSeats(event.seatsAvailable);
 }

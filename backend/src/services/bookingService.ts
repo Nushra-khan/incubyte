@@ -9,6 +9,8 @@ import type {
   BookingWithEvent,
 } from '../repositories/bookingRepository.js';
 import type { EventRepository } from '../repositories/eventRepository.js';
+import type { UserRepository } from '../repositories/userRepository.js';
+import type { NotificationService } from './notificationService.js';
 
 export type RunInTransaction = <T>(work: (client: pg.PoolClient) => Promise<T>) => Promise<T>;
 
@@ -16,9 +18,15 @@ export class BookingService {
   constructor(
     private readonly bookings: BookingRepository,
     private readonly events: EventRepository,
+    private readonly users: Pick<UserRepository, 'findById'>,
+    private readonly notify: NotificationService,
     private readonly clock: Clock,
     private readonly inTransaction: RunInTransaction,
   ) {}
+
+  private async nameOf(userId: string): Promise<string> {
+    return (await this.users.findById(userId))?.name ?? 'Someone';
+  }
 
   /**
    * Books tickets for an event.
@@ -29,6 +37,8 @@ export class BookingService {
   async book(userId: string, eventId: string, tickets: unknown): Promise<Booking> {
     // Checked before opening a transaction so invalid requests never touch the database.
     assertValidTicketCount(tickets);
+    // Looked up before the transaction so it never waits for a second pool connection.
+    const userName = await this.nameOf(userId);
 
     return this.inTransaction(async (tx) => {
       const event = await this.events.findByIdForUpdate(eventId, tx);
@@ -38,7 +48,7 @@ export class BookingService {
       assertCanBook(event, tickets, now);
 
       await this.events.removeSeats(eventId, tickets, tx);
-      return this.bookings.create(
+      const booking = await this.bookings.create(
         {
           userId,
           eventId,
@@ -49,6 +59,12 @@ export class BookingService {
         },
         tx,
       );
+      await this.notify.booked(
+        { userId, userName, tickets },
+        { ...event, seatsBefore: event.seatsAvailable, seatsAfter: event.seatsAvailable - tickets },
+        tx,
+      );
+      return booking;
     });
   }
 
@@ -67,6 +83,7 @@ export class BookingService {
    * The booking row is locked, so two simultaneous cancel requests cannot both return seats.
    */
   async cancel(userId: string, bookingId: string): Promise<Booking> {
+    const userName = await this.nameOf(userId);
     return this.inTransaction(async (tx) => {
       const booking = await this.bookings.findByIdForUpdate(bookingId, tx);
       if (!booking) throw Errors.notFound('Booking');
@@ -76,6 +93,11 @@ export class BookingService {
 
       const cancelled = await this.bookings.markCancelled(bookingId, now, tx);
       await this.events.addSeats(booking.eventId, booking.tickets, tx);
+      await this.notify.bookingCancelled(
+        { userId, userName, tickets: booking.tickets },
+        booking.event,
+        tx,
+      );
       return cancelled;
     });
   }
