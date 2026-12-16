@@ -31,6 +31,10 @@ describe('calculateTotalPrice', () => {
   it('is zero for free events', () => {
     expect(calculateTotalPrice(0, 5)).toBe(0);
   });
+
+  it.each([0, -1, 2.5, Number.NaN, '2' as unknown as number])('rejects %s tickets as invalid', (tickets) => {
+    expectAppError(() => calculateTotalPrice(120000, tickets), 'INVALID_TICKET_COUNT', 400);
+  });
 });
 
 describe('hasStarted', () => {

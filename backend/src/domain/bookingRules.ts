@@ -2,8 +2,12 @@ import { Errors } from './errors.js';
 
 export type BookingStatus = 'CONFIRMED' | 'CANCELLED';
 
-/** Total price is always computed on the server from the event's current price (stored in paise). */
+/**
+ * Total price is always computed on the server from the event's current price (stored in paise).
+ * The ticket count is checked here too, so a fractional or negative count can never produce a price.
+ */
 export function calculateTotalPrice(ticketPrice: number, tickets: number): number {
+  assertValidTicketCount(tickets);
   return ticketPrice * tickets;
 }
 
