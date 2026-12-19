@@ -7,7 +7,7 @@
 
 <p align="center">
   <b>Departures</b> is a full-stack event ticket booking system, built test-first for the Incubyte TDD kata.<br>
-  Find an event, book seats, print your ticket. Admins run the board..
+  Find an event, book seats, print your ticket. Admins run the board....
 </p>
 
 <p align="center">
